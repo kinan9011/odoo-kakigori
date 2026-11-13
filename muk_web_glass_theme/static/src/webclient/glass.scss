@@ -1,48 +1,5 @@
 // Frost glass theme: fonts, keyframes, page background and blob layer (backend bundle).
-// Component/screen styling starts in W2. No external resources: fonts are bundled (OFL).
-
-@font-face {
-    font-family: 'Geist';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('/muk_web_glass_theme/static/src/fonts/geist/Geist-Regular.woff2') format('woff2');
-}
-@font-face {
-    font-family: 'Geist';
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-    src: url('/muk_web_glass_theme/static/src/fonts/geist/Geist-Medium.woff2') format('woff2');
-}
-@font-face {
-    font-family: 'Geist';
-    font-style: normal;
-    font-weight: 600;
-    font-display: swap;
-    src: url('/muk_web_glass_theme/static/src/fonts/geist/Geist-SemiBold.woff2') format('woff2');
-}
-@font-face {
-    font-family: 'Geist';
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-    src: url('/muk_web_glass_theme/static/src/fonts/geist/Geist-Bold.woff2') format('woff2');
-}
-@font-face {
-    font-family: 'Geist Mono';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('/muk_web_glass_theme/static/src/fonts/geist/GeistMono-Regular.woff2') format('woff2');
-}
-@font-face {
-    font-family: 'Geist Mono';
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-    src: url('/muk_web_glass_theme/static/src/fonts/geist/GeistMono-Medium.woff2') format('woff2');
-}
+// Component/screen styling: W2 components, W3 shell, W4 views. Fonts live in scss/fonts.scss.
 
 @keyframes glass-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes glass-zoom { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
@@ -86,18 +43,5 @@ html[data-glass-variant] {
     .o-mail-Chatter-content,
     .o-mail-Thread {
         background: transparent;
-    }
-
-    .o_control_panel {
-        background: var(--glass);
-        -webkit-backdrop-filter: var(--glass-bf);
-        backdrop-filter: var(--glass-bf);
-        border-bottom: 1px solid var(--border);
-    }
-
-    .o_form_sheet {
-        background: var(--card);
-        border: 1px solid var(--border);
-        box-shadow: var(--shadow), var(--hl);
     }
 }

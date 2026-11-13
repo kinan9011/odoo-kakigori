@@ -1,0 +1,44 @@
+// Frost glass theme: bundled fonts (OFL, no external resources). Shared by the backend and frontend (login) bundles.
+
+@font-face {
+    font-family: 'Geist';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/muk_web_glass_theme/static/src/fonts/geist/Geist-Regular.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Geist';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/muk_web_glass_theme/static/src/fonts/geist/Geist-Medium.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Geist';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/muk_web_glass_theme/static/src/fonts/geist/Geist-SemiBold.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Geist';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/muk_web_glass_theme/static/src/fonts/geist/Geist-Bold.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Geist Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/muk_web_glass_theme/static/src/fonts/geist/GeistMono-Regular.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Geist Mono';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/muk_web_glass_theme/static/src/fonts/geist/GeistMono-Medium.woff2') format('woff2');
+}

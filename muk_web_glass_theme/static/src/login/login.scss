@@ -1,0 +1,96 @@
+// Frost glass theme (W4): login page base card (shared login template). Design: GlassTheme L48-89.
+// Frontend bundle: every rule is scoped to :root[data-glass-variant], which only templates/login.xml sets on
+// web.login_layout, so website / portal pages are untouched. Static Clear tokens (light): the per-company login
+// look is W6. No data is read: the attribute is a literal.
+
+@include glass-tokens("light");
+
+:root[data-glass-variant] {
+    --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--acc);
+    background: var(--bg);
+
+    body {
+        // documented !important: Odoo sets body_classname "bg-100", a Bootstrap utility that is !important
+        background: transparent !important;
+        color: var(--fg);
+        font-family: var(--glass-font);
+        font-size: 13px;
+        -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: var(--blob-o);
+        background:
+            radial-gradient(circle 420px at 200px 100px, oklch(var(--b-l) .14 var(--b1h)), oklch(var(--b-l) .14 var(--b1h) / 0)),
+            radial-gradient(circle 380px at calc(100% - 190px) calc(100% - 70px), oklch(var(--b-l) .12 var(--b2h)), oklch(var(--b-l) .12 var(--b2h) / 0));
+    }
+
+    .o_database_list {
+        @include glass-surface(calc(var(--r) + 8px));
+        background: var(--glass) !important; // documented: the core card carries the bg-100 utility (!important)
+        width: 100%;
+        max-width: 400px !important; // documented: core sets an inline style="max-width: 300px"
+        padding: 0;
+        color: var(--fg);
+
+        .card-body {
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .border-bottom,
+        .border-top {
+            border-color: var(--border);
+        }
+
+        label,
+        .form-label {
+            color: var(--fg);
+            font-weight: 500;
+        }
+        .form-control {
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            background: var(--hover);
+            color: var(--fg);
+            font-size: 13px;
+            box-shadow: none;
+            &:focus {
+                border-color: var(--acc);
+                box-shadow: 0 0 0 2px var(--acc-soft);
+                background: var(--hover);
+            }
+        }
+        .btn-primary {
+            height: 40px;
+            border: 0;
+            border-radius: var(--btn-r);
+            background: var(--glass-btn-bg);
+            color: var(--glass-btn-fg);
+            font-weight: 500;
+            &:hover,
+            &:focus-visible {
+                background: var(--glass-btn-bg-h, var(--glass-btn-bg));
+                color: var(--glass-btn-fg);
+            }
+        }
+        .btn-link,
+        a {
+            color: var(--acc);
+        }
+        .alert {
+            border-radius: var(--r-sm);
+        }
+        .small {
+            color: var(--muted);
+        }
+    }
+}

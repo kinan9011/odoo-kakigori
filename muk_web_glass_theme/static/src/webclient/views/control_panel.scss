@@ -1,0 +1,115 @@
+// Frost glass theme (W4): control panel, search box with facet chips, pager area.
+// Design: GlassTheme L270-301. The bar is a blurred chrome surface (the design blurs it); chips and inputs are flat.
+// Screens stack at most the header, sidebar, this bar and one aside / action bar (<= 5 layers, see HANDOFF).
+
+:root[data-glass-variant] {
+    .o_control_panel {
+        @include glass-surface(calc(var(--r) + 6px));
+        margin: 0 0 10px;
+        padding: 12px 14px;
+        gap: 10px;
+        // core adds a bottom border/background through its own variables
+        --ControlPanel-border-bottom: 1px solid var(--border);
+
+        .o_control_panel_main,
+        .o_control_panel_actions,
+        .o_control_panel_navigation,
+        .o_control_panel_breadcrumbs {
+            gap: 8px;
+            row-gap: 8px;
+        }
+
+        .o_control_panel_main_buttons .btn {
+            height: 34px;
+        }
+    }
+
+    // Search box
+    .o_cp_searchview .o_searchview {
+        min-height: 36px;
+        padding: 0 4px 0 10px;
+        gap: 8px;
+        align-items: center;
+        border: 1px solid var(--border-strong);
+        border-radius: calc(var(--r) - 3px);
+        background: var(--glass-2);
+        color: var(--fg);
+
+        &:focus-within {
+            border-color: var(--acc);
+            box-shadow: 0 0 0 2px var(--acc-soft);
+        }
+
+        .o_searchview_icon,
+        .o_searchview_dropdown_toggler {
+            color: var(--muted);
+        }
+        .o_searchview_dropdown_toggler {
+            border: 0;
+            background: transparent;
+            border-radius: 6px;
+            &:hover {
+                background: var(--hover);
+                color: var(--fg);
+            }
+        }
+
+        .o_searchview_input_container {
+            gap: 6px;
+            .o_searchview_input {
+                background: transparent;
+                color: var(--fg);
+                border: 0;
+                box-shadow: none;
+                font-size: calc(13px * var(--fz));
+                &::placeholder {
+                    color: var(--muted);
+                }
+            }
+        }
+    }
+
+    // Facet chip (filter / group by / search term)
+    .o_searchview .o_searchview_facet {
+        height: 24px;
+        padding: 0 6px 0 8px;
+        gap: 4px;
+        border: 0;
+        border-radius: calc(var(--r) - 6px);
+        background: var(--acc-soft);
+        color: var(--acc);
+        font-size: calc(12px * var(--fz));
+        font-weight: 500;
+        white-space: nowrap;
+
+        .o_searchview_facet_label,
+        .o_facet_values,
+        .o_facet_value {
+            background: transparent;
+            color: inherit;
+            border: 0;
+        }
+        .o_facet_remove {
+            color: inherit;
+            opacity: .75;
+            &:hover {
+                opacity: 1;
+                background: var(--hover);
+            }
+        }
+    }
+
+    // Pager: counters are tabular (type.scss); only the spacing is ours.
+    .o_cp_pager {
+        gap: 6px;
+        .o_pager {
+            gap: 2px;
+        }
+    }
+
+    // Embedded actions / filter tabs inside the bar follow the W2 tab styling.
+    .o_control_panel .o_embedded_actions {
+        gap: 4px;
+        padding-top: 4px;
+    }
+}

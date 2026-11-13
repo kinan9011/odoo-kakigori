@@ -137,5 +137,5 @@ class TestGlassAssets(HttpCase):
         for name in names:
             self.assertEqual((FONTS / name).read_bytes()[:4], b'wOF2', name)
         self.assertIn('SIL OPEN FONT LICENSE', (FONTS / 'OFL.txt').read_text())
-        scss = (MODULE / 'static/src/webclient/glass.scss').read_text()
+        scss = (MODULE / 'static/src/scss/fonts.scss').read_text()  # moved out of glass.scss in W4 (shared with the login bundle)
         self.assertEqual(sorted(re.findall(r'geist/([\w-]+\.woff2)', scss)), sorted(names))

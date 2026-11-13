@@ -1,0 +1,142 @@
+// Frost glass theme (W4): chatter, beside (aside) or below the sheet. Design: GlassTheme L588-626.
+// Position comes from muk_web_chatter's `chatter_position` (it swaps core's aside / below DOM): both layouts are styled
+// here and nothing depends on that module. One blur layer: the aside itself. Messages and activities are flat.
+
+:root[data-glass-variant] {
+    // Beside: 360px glass aside (muk's resize variable still wins)
+    // (muk's below layout keeps the o-aside class on its clone inside the sheet background: exclude it)
+    .o-mail-Form-chatter.o-aside:not(.o-isInFormSheetBg) {
+        --Chatter-asideExtraWidth: 0px;
+        width: var(--mk-Chatter-width, 360px);
+        flex: none;
+        min-width: 0;
+        margin: 0 0 0 10px;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--r) + 4px);
+        background: var(--glass);
+        -webkit-backdrop-filter: var(--glass-bf);
+        backdrop-filter: var(--glass-bf);
+        box-shadow: var(--shadow), var(--hl);
+        overflow: hidden;
+
+        .mk_chatter_resize {
+            border-left-color: transparent;
+        }
+    }
+
+    // Below: card under the sheet (core layout, or muk's clone inside the sheet background)
+    .o-mail-Form-chatter:not(.o-aside),
+    .o-mail-Form-chatter.o-isInFormSheetBg {
+        margin-top: 10px;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--r) + 4px);
+        background: var(--card);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .o-mail-Chatter {
+        color: var(--fg);
+        background: transparent;
+    }
+
+    // Toolbar: send / log note / activity, followers, attachments
+    .o-mail-Chatter-top {
+        padding: 12px;
+        gap: 6px;
+        border-bottom: 1px solid var(--border);
+        background: transparent;
+
+        .btn {
+            height: 30px;
+            font-size: calc(12.5px * var(--fz));
+        }
+    }
+    .o-mail-Chatter-topbar {
+        gap: 6px;
+        background: transparent;
+    }
+    .o-mail-Followers .btn,
+    .o-mail-Chatter-attachFiles,
+    .o-mail-Followers-counter {
+        color: var(--muted);
+        font-size: calc(12px * var(--fz));
+    }
+    .o-mail-Followers-button {
+        color: var(--ok);
+    }
+
+    // Composer
+    .o-mail-Composer {
+        padding: 12px 14px;
+        .o-mail-Composer-input,
+        .o-mail-Composer-inputStyle {
+            background: var(--solid);
+            color: var(--fg);
+            border: 1px solid var(--border-strong);
+            border-radius: calc(var(--r) + 2px);
+        }
+        .o-mail-Composer-send {
+            border-radius: var(--btn-r);
+        }
+    }
+
+    // Message rows: 30px avatar, bubble = --card
+    .o-mail-Message {
+        padding: 8px 14px;
+        color: var(--fg);
+        &:hover {
+            background: var(--hover);
+        }
+        .o-mail-Message-avatarContainer,
+        .o-mail-Message-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+        .o-mail-Message-author,
+        .o-mail-Message-header strong {
+            font-weight: 600;
+            color: var(--fg);
+        }
+        .o-mail-Message-date {
+            color: var(--muted);
+            font-size: calc(11.5px * var(--fz));
+        }
+        .o-mail-Message-bubble {
+            border: 1px solid var(--border);
+            border-radius: calc(var(--r) - 2px);
+            background: var(--card);
+            color: var(--fg);
+        }
+    }
+
+    // Date separators
+    .o-mail-DateSection,
+    .o-mail-Thread .o-mail-Thread-date {
+        color: var(--muted);
+        font-size: calc(11.5px * var(--fz));
+    }
+
+    // Activities
+    .o-mail-ActivityList,
+    .o-mail-Chatter-activity {
+        padding: 0 14px;
+    }
+    .o-mail-Activity {
+        padding: 10px;
+        margin: 6px 0;
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        background: var(--card);
+        color: var(--fg);
+        .o-mail-Activity-user,
+        .o-mail-Activity-info {
+            color: var(--muted);
+        }
+    }
+    .o-mail-Chatter-content .o-mail-Chatter-activity .o-mail-Activity-markDone,
+    .o-mail-Activity-edit {
+        color: var(--acc);
+    }
+}

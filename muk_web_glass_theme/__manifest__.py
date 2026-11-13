@@ -24,6 +24,7 @@
     'data': [
         'security/ir.model.access.csv',
         'templates/webclient.xml',
+        'templates/login.xml',
     ],
     'assets': {
         'web._assets_primary_variables': [
@@ -34,10 +35,15 @@
             ),
         ],
         'web.assets_backend': [
+            'muk_web_glass_theme/static/src/scss/fonts.scss',
             'muk_web_glass_theme/static/src/webclient/**/*.scss',
             'muk_web_glass_theme/static/src/webclient/**/*.js',
             'muk_web_glass_theme/static/src/webclient/**/*.xml',
             'muk_web_glass_theme/static/src/core/**/*.js',
+        ],
+        'web.assets_frontend': [
+            'muk_web_glass_theme/static/src/scss/fonts.scss',
+            'muk_web_glass_theme/static/src/login/login.scss',
         ],
         'web.assets_web_dark': [
             'muk_web_glass_theme/static/src/scss/dark.scss',

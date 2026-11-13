@@ -1,0 +1,133 @@
+// Frost glass theme (W4): form view. Design: GlassTheme L498-586.
+// Action bar = the statusbar row (one blur layer), sheet = flat --card.
+
+:root[data-glass-variant] {
+    // Action bar: buttons + stage arrows
+    .o_form_view .o_form_statusbar {
+        @include glass-surface(calc(var(--r) + 6px));
+        margin: 0 0 10px;
+        padding: 10px 12px;
+        gap: 8px;
+        flex: none; // the sheet background is a flex column: never let the bar shrink below its buttons
+        align-items: center;
+        flex-wrap: wrap;
+
+        .o_statusbar_buttons {
+            gap: 8px;
+            .btn {
+                height: 32px;
+            }
+        }
+    }
+
+    .o_form_view .o_form_sheet_bg {
+        padding-top: 0;
+        border: 0;
+        background: transparent;
+        max-width: none;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    // Sheet
+    .o_form_view .o_form_sheet {
+        --formView-sheet-padding-y: 28px;
+        --formView-sheet-padding-x: 32px;
+        --formView-sheet-margin-x: 0;
+        --formView-sheet-border-width: 1px;
+        --formView-sheet-border-radius: calc(var(--r) + 4px);
+        margin: 0;
+        padding: 28px 32px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: calc(var(--r) + 4px);
+        box-shadow: var(--shadow);
+        color: var(--fg);
+        gap: 22px;
+    }
+
+    // Title: mono, 30px
+    .o_form_view .oe_title h1,
+    .o_form_view .oe_title .h1 {
+        font-family: var(--glass-font-mono);
+        font-size: calc(30px * var(--fz));
+        font-weight: 600;
+        letter-spacing: -.02em;
+        color: var(--fg);
+    }
+
+    // Labels: 130px column, muted, 500
+    .o_form_view .o_inner_group {
+        --o-group-label-width: 130px;
+        gap: 12px;
+        .o_wrap_label,
+        .o_td_label {
+            width: 130px;
+            min-width: 130px;
+            padding-top: 7px;
+        }
+        .o_form_label {
+            color: var(--muted);
+            font-weight: 500;
+        }
+    }
+    .o_form_view .o_group {
+        column-gap: 40px;
+    }
+
+    // Notebook
+    .o_form_view .o_notebook {
+        margin-top: 4px;
+        .tab-content {
+            padding-top: 12px;
+        }
+    }
+
+    // Lines table (one2many): bordered rounded box, 38px header
+    // inside forms (one2many) the list is part of the sheet card: a bordered box, not a second card
+    .o_form_view .o_field_x2many_list .o_list_renderer {
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        box-shadow: none;
+        .o_list_table thead th {
+            height: 38px;
+        }
+    }
+
+    // Totals
+    .o_form_view .oe_subtotal_footer,
+    .o_form_view .o_tax_totals {
+        width: 280px;
+        max-width: 100%;
+        margin-left: auto;
+        font-variant-numeric: tabular-nums;
+        .oe_subtotal_footer_separator,
+        .o_tax_total_row:last-child {
+            padding-top: 6px;
+            border-top: 1px solid var(--border);
+            font-size: calc(18px * var(--fz));
+            font-weight: 600;
+        }
+        .o_form_label,
+        .o_td_label label {
+            color: var(--muted);
+        }
+    }
+
+    // Button box (smart buttons)
+    .o_form_view .oe_button_box .oe_stat_button {
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm);
+        background: var(--glass-2);
+        color: var(--fg);
+        &:hover {
+            background: var(--solid);
+        }
+    }
+
+    // Read-only values / alerts
+    .o_form_view .alert {
+        border-radius: var(--r);
+    }
+}
