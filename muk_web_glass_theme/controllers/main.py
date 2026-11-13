@@ -4,11 +4,30 @@ import base64
 import hashlib
 
 from odoo import http
+from odoo.addons.mail.controllers.webmanifest import WebManifest
 from odoo.addons.web.controllers.home import Home
 from odoo.http import request
 from odoo.tools import config
 
-from ..tools import image_mimetype
+from ..tools import PWA_IMAGE_RULES, image_mimetype
+
+
+def glass_image_response(data: bytes):
+    """Response for a stored, validated picture: mimetype from the magic bytes, ``nosniff``, locked CSP, ETag.
+
+    Returns ``None`` when ``data`` is not a PNG / JPEG (nothing else is ever served by these routes).
+    """
+    mimetype = image_mimetype(data)
+    if not mimetype:
+        return None
+    response = request.make_response(data, headers=[
+        ('Content-Type', mimetype),
+        ('X-Content-Type-Options', 'nosniff'),
+        ('Content-Security-Policy', "default-src 'none'"),
+        ('Cache-Control', 'no-cache'),  # always revalidate: a removed / replaced picture is never served stale
+    ])
+    response.set_etag(hashlib.sha1(data).hexdigest())
+    return response.make_conditional(request.httprequest)
 
 
 class GlassHome(Home):
@@ -62,15 +81,57 @@ class GlassLoginController(http.Controller):
         company = request.env.company.sudo().with_context(bin_size=False)  # sudo: one picture shown publicly by design
         if company.glass_login_bg != 'picture' or not company.glass_login_bg_image:
             raise request.not_found()
-        data = base64.b64decode(company.glass_login_bg_image)
-        mimetype = image_mimetype(data)
-        if not mimetype:
+        response = glass_image_response(base64.b64decode(company.glass_login_bg_image))
+        if response is None:
             raise request.not_found()
-        response = request.make_response(data, headers=[
-            ('Content-Type', mimetype),
-            ('X-Content-Type-Options', 'nosniff'),
-            ('Content-Security-Policy', "default-src 'none'"),
-            ('Cache-Control', 'no-cache'),  # always revalidate: a removed / replaced picture is never served stale
-        ])
-        response.set_etag(hashlib.sha1(data).hexdigest())
-        return response.make_conditional(request.httprequest)
+        return response
+
+
+class GlassWebManifest(WebManifest):
+    """Brand the core web app manifest (``/web/manifest.webmanifest``) with the company PWA options."""
+
+    @http.route()
+    def webmanifest(self):
+        response = super().webmanifest()
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        return response
+
+    def _get_webmanifest(self):
+        """Overlay validated company values on the core manifest. The result is serialized by core with
+        ``json.dumps`` (never string concatenation); scope, shortcuts and the service worker stay core's."""
+        manifest = super()._get_webmanifest()
+        values = request.env['ir.http']._glass_active_company()._glass_pwa_values()
+        if values['name']:
+            manifest['name'] = values['name']
+        if values['short_name']:
+            manifest['short_name'] = values['short_name']
+        manifest.update({
+            'start_url': values['start_url'],
+            'display': values['display'],
+            'theme_color': values['theme_color'],
+            'background_color': values['bg_color'],
+        })
+        icons = []
+        pictures = values['pictures']
+        # ``type`` is required by Chrome for installability; both manifest icons are stored as PNG (tools.PWA_IMAGE_RULES)
+        if 'icon' in pictures:  # replaces the core 192 / 512 entries: one matching 512 x 512 picture
+            icons.append({'src': pictures['icon'], 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'})
+        if 'icon_maskable' in pictures:
+            icons.append({'src': pictures['icon_maskable'], 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'})
+        if icons:
+            manifest['icons'] = icons if 'icon' in pictures else [*manifest['icons'], *icons]
+        return manifest
+
+    @http.route('/web/glass/pwa/<string:slot>', type='http', auth='public', methods=['GET'], sitemap=False, readonly=True)
+    def glass_pwa_picture(self, slot, **_kw):
+        """Serve one PWA picture of the current company. The slot is one of four fixed names (no record id,
+        so nothing can be enumerated); the field is system-only, so it is read through ``sudo`` on that single
+        field: app icons are public by nature (the browser fetches them without admin rights)."""
+        if slot not in PWA_IMAGE_RULES:
+            raise request.not_found()
+        company = request.env['ir.http']._glass_active_company().sudo().with_context(bin_size=False)
+        value = company[f'glass_pwa_{slot}']
+        response = glass_image_response(base64.b64decode(value)) if value else None
+        if response is None:
+            raise request.not_found()
+        return response

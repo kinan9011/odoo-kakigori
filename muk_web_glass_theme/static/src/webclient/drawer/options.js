@@ -48,7 +48,14 @@ export const GLASS_JSON = {
         "login_mode": "light",
         "login_headline": "Welcome back",
         "login_subtext": "Sign in to continue.",
-        "login_logo": true
+        "login_logo": true,
+        "font_family": "geist",
+        "pwa_name": "",
+        "pwa_short_name": "",
+        "pwa_theme_color": "#2f5bd3",
+        "pwa_bg_color": "#ffffff",
+        "pwa_start": "home",
+        "pwa_display": "standalone"
     },
     "presets": {
         "clear": {
@@ -172,6 +179,35 @@ export const GLASS_JSON = {
             "light",
             "dark",
             "auto"
+        ],
+        "font_family": [
+            "geist",
+            "inter",
+            "plus_jakarta_sans",
+            "manrope",
+            "dm_sans",
+            "ibm_plex_sans",
+            "outfit",
+            "figtree",
+            "work_sans",
+            "rubik",
+            "source_sans_3",
+            "nunito_sans",
+            "lato",
+            "open_sans",
+            "noto_sans",
+            "onest"
+        ],
+        "pwa_start": [
+            "home",
+            "discuss",
+            "calendar",
+            "contacts"
+        ],
+        "pwa_display": [
+            "standalone",
+            "fullscreen",
+            "minimal-ui"
         ]
     },
     "templates": [
@@ -271,6 +307,72 @@ export const GLASS_JSON = {
             255,
             0.06
         ]
+    ],
+    "fonts": [
+        [
+            "geist",
+            "Geist"
+        ],
+        [
+            "inter",
+            "Inter"
+        ],
+        [
+            "plus_jakarta_sans",
+            "Plus Jakarta Sans"
+        ],
+        [
+            "manrope",
+            "Manrope"
+        ],
+        [
+            "dm_sans",
+            "DM Sans"
+        ],
+        [
+            "ibm_plex_sans",
+            "IBM Plex Sans"
+        ],
+        [
+            "outfit",
+            "Outfit"
+        ],
+        [
+            "figtree",
+            "Figtree"
+        ],
+        [
+            "work_sans",
+            "Work Sans"
+        ],
+        [
+            "rubik",
+            "Rubik"
+        ],
+        [
+            "source_sans_3",
+            "Source Sans 3"
+        ],
+        [
+            "nunito_sans",
+            "Nunito Sans"
+        ],
+        [
+            "lato",
+            "Lato"
+        ],
+        [
+            "open_sans",
+            "Open Sans"
+        ],
+        [
+            "noto_sans",
+            "Noto Sans"
+        ],
+        [
+            "onest",
+            "Onest"
+        ]
     ]
 };
 // glass-json:end
@@ -283,6 +385,7 @@ export const DEFAULTS = Object.freeze({
 export const PRESETS = GLASS_JSON.presets;
 export const SELECTIONS = GLASS_JSON.selections;
 export const TEMPLATES = GLASS_JSON.templates;
+export const FONT_FAMILIES = GLASS_JSON.fonts;
 export const FONT_SIZE_RANGE = [12, 16];
 
 /** Option key -> `<html>` dataset key; the single list of attributes a preview may touch. */
@@ -298,6 +401,7 @@ export const ATTRS = Object.freeze({
     popup_anim: 'glassPopupAnim',
     accent_template: 'glassAccent',
     font_size: 'glassFontSize',
+    font_family: 'glassFontFamily',
 });
 
 /** W6 branding keys (server: `glass_<key>`; `favicon` / `login_bg_image` are uploads, see `UPLOAD_KEYS`). */
@@ -324,13 +428,46 @@ export const LOGIN_KEYS = Object.freeze([
     'login_subtext',
     'login_logo',
 ]);
+/** W7: PWA tab keys (server: `glass_<key>`). Colours are strict `#rrggbb`. */
+export const PWA_KEYS = Object.freeze([
+    'pwa_name',
+    'pwa_short_name',
+    'pwa_theme_color',
+    'pwa_bg_color',
+    'pwa_start',
+    'pwa_display',
+]);
+export const PWA_COLOR_KEYS = Object.freeze(['pwa_theme_color', 'pwa_bg_color']);
+/** Kept by layout presets / reset: everything that is not part of a layout. */
+export const NON_PRESET_KEYS = Object.freeze(['font_family', ...BRANDING_KEYS, ...LOGIN_KEYS, ...PWA_KEYS]);
 /** Upload key (draft) -> server key. Sent only when the admin picked or removed a file. */
 export const UPLOAD_KEYS = Object.freeze({
     favicon: 'glass_favicon',
     login_bg_image: 'glass_login_bg_image',
+    pwa_icon: 'glass_pwa_icon',
+    pwa_icon_maskable: 'glass_pwa_icon_maskable',
+    pwa_icon_ios: 'glass_pwa_icon_ios',
+    pwa_splash: 'glass_pwa_splash',
 });
+/** Upload key -> "has a picture" flag of `session_info`. */
+export const HAS_FLAGS = Object.freeze({
+    favicon: 'has_favicon',
+    login_bg_image: 'has_login_bg',
+    pwa_icon: 'has_pwa_icon',
+    pwa_icon_maskable: 'has_pwa_icon_maskable',
+    pwa_icon_ios: 'has_pwa_icon_ios',
+    pwa_splash: 'has_pwa_splash',
+});
+/** Adaptive icons must be PNG (the server checks again, with the exact dimensions of each slot). */
+export const UPLOAD_TYPES_BY_KEY = Object.freeze({ pwa_icon_maskable: ['image/png'] });
 /** Text caps (mirror `GLASS_TEXT_FIELDS`; the server is the authority). */
-export const TEXT_LIMITS = Object.freeze({ brand_name: 40, login_headline: 120, login_subtext: 240 });
+export const TEXT_LIMITS = Object.freeze({
+    brand_name: 40,
+    login_headline: 120,
+    login_subtext: 240,
+    pwa_name: 60,
+    pwa_short_name: 12,
+});
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 export const UPLOAD_TYPES = Object.freeze(['image/png', 'image/jpeg', 'image/webp']);
 export const HELP_URL_MAX = 2048;
@@ -349,11 +486,17 @@ export const SAVE_KEYS = Object.freeze([
         'lang_switch',
         ...BRANDING_KEYS,
         ...LOGIN_KEYS,
+        ...PWA_KEYS,
     ]),
 ]);
 
 export function isHex(value) {
     return typeof value === 'string' && HEX_REGEX.test(value);
+}
+
+/** Strict `#rrggbb` (PWA colours: no shorthand). */
+export function isHex6(value) {
+    return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
 }
 
 /** UX check only (the server validates again): an https address with a host, no spaces, no credentials. */
@@ -370,12 +513,13 @@ export function isHttpsUrl(value) {
 }
 
 /** Why `file` is not an acceptable upload (UX check only; the server sniffs the bytes), else `''`. */
-export function uploadError(file) {
+export function uploadError(file, key = '') {
     if (!file) {
         return '';
     }
-    if (!UPLOAD_TYPES.includes(file.type)) {
-        return _t('Use a PNG, JPEG or WEBP image.');
+    const types = UPLOAD_TYPES_BY_KEY[key] || UPLOAD_TYPES;
+    if (!types.includes(file.type)) {
+        return types.length === 1 ? _t('Use a PNG image.') : _t('Use a PNG, JPEG or WEBP image.');
     }
     if (file.size > MAX_UPLOAD_BYTES) {
         return _t('The image is too large (maximum 2 MB).');
@@ -621,6 +765,33 @@ export function fontSizes() {
         [15, _t('15 px')],
         [16, _t('16 px')],
     ];
+}
+
+/** W7 PWA tab: upload rows (design copy) and the "Opens on" / "Window" choices (keys = server selections). */
+export function pwaSections() {
+    return {
+        uploads: [
+            ['pwa_icon', _t('Android icon'), _t('Square PNG, 512 × 512')],
+            ['pwa_icon_maskable', _t('Android adaptive icon'), _t('PNG, 512 × 512, logo inside the middle 80%')],
+            ['pwa_icon_ios', _t('iPhone and iPad icon'), _t('Square PNG, 180 × 180 or larger')],
+            ['pwa_splash', _t('iPhone start screen'), _t('Portrait PNG, 1170 × 2532')],
+        ],
+        colours: [
+            ['pwa_theme_color', _t('Top bar')],
+            ['pwa_bg_color', _t('Start screen')],
+        ],
+        starts: [
+            ['home', _t('Home')],
+            ['discuss', _t('Discuss')],
+            ['calendar', _t('Calendar')],
+            ['contacts', _t('Contacts')],
+        ],
+        displays: [
+            ['standalone', _t('App window')],
+            ['fullscreen', _t('Full screen')],
+            ['minimal-ui', _t('With browser buttons')],
+        ],
+    };
 }
 
 /** Branding / Login tab choices (labels = design copy; keys = server selections). */

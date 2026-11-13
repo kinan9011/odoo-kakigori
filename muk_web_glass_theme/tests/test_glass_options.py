@@ -186,7 +186,7 @@ class TestGlassOptions(TransactionCase):
             {
                 'data-glass-variant', 'data-glass-menu', 'data-glass-topbar', 'data-glass-tabs',
                 'data-glass-buttons', 'data-glass-checkbox', 'data-glass-radio', 'data-glass-field',
-                'data-glass-popup-anim', 'data-glass-accent', 'data-glass-font-size',
+                'data-glass-popup-anim', 'data-glass-accent', 'data-glass-font-size', 'data-glass-font-family',
             },
         )
         # no custom colors in the HTML at all

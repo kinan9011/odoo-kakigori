@@ -376,22 +376,35 @@
     .o_glass_preview_login { align-self: flex-start; height: 34px; padding: 0 14px; }
     .o_glass_dim { opacity: .45; }
 
-    // Placeholder tabs (Branding / Login / PWA: later waves)
-    .o_glass_placeholder {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+    // Fonts tab (W7): one tile per bundled family; the sample uses the family through the generated map
+    .o_glass_fonts {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 6px;
-        padding: 36px 20px;
-        border: 1px dashed var(--border-strong);
-        border-radius: var(--r);
-        background: var(--hover);
-        color: var(--muted);
-        text-align: center;
-        opacity: .85;
-        .fa { font-size: calc(20px * var(--fz)); }
     }
-    .o_glass_placeholder_title { color: var(--fg); font-weight: 600; }
+    .o_glass_font {
+        flex-direction: column;
+        gap: 2px;
+        height: 62px;
+        padding: 6px 4px;
+        justify-content: center;
+        text-align: center;
+        border-radius: var(--r-sm);
+        .o_glass_tile_label { font-size: calc(10.5px * var(--fz)); }
+    }
+    .o_glass_font_aa { font-size: calc(20px * var(--fz)); line-height: 1.1; font-weight: 600; }
+    @each $key, $family in $glass-font-families {
+        .o_glass_font[data-font="#{$key}"] .o_glass_font_aa {
+            font-family: '#{$family}', 'Geist', ui-sans-serif, system-ui, sans-serif;
+        }
+    }
+
+    // PWA tab (W7)
+    .o_glass_pwa_upload { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .o_glass_pwa_count { display: flex; justify-content: space-between; gap: 8px; }
+    .o_glass_pwa_len { white-space: nowrap; flex-shrink: 0; }
+    .o_glass_pwa_len, .o_glass_pwa_hex { font-family: var(--glass-font-mono); font-size: calc(11.5px * var(--fz)); color: var(--muted); }
+    .o_glass_pwa_hex { text-transform: uppercase; }
 
     // Error, footer
     .o_glass_drawer_error {
@@ -480,5 +493,6 @@
         border-radius: 0;
         .o_glass_tiles[style*="--glass-cols: 5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .o_glass_swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .o_glass_fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 }

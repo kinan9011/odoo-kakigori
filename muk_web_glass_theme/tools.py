@@ -118,6 +118,72 @@ def glass_check_image(env, value, max_bytes: int = MAX_IMAGE_BYTES, max_side: in
     return base64.b64encode(encoded)
 
 
+# W7: PWA picture slots. ``formats`` = accepted *uploaded* formats; ``stored`` = formats kept after the pipeline
+# (WEBP always becomes PNG; the manifest icons are stored as PNG because Chrome only accepts a manifest icon that
+# declares ``type: image/png``); ``size`` = ('exact', w, h) or ('min_square', n).
+_ANY = {'PNG', 'JPEG', 'WEBP'}
+PWA_IMAGE_RULES = {
+    'icon': {'label': 'Android icon', 'formats': _ANY, 'stored': {'PNG'}, 'size': ('exact', 512, 512)},
+    'icon_maskable': {'label': 'Android adaptive icon', 'formats': {'PNG'}, 'stored': {'PNG'}, 'size': ('exact', 512, 512)},
+    'icon_ios': {'label': 'iPhone and iPad icon', 'formats': _ANY, 'stored': {'PNG', 'JPEG'}, 'size': ('min_square', 180)},
+    'splash': {'label': 'iPhone start screen', 'formats': _ANY, 'stored': {'PNG', 'JPEG'}, 'size': ('exact', 1170, 2532)},
+}
+
+
+def _pwa_size_ok(rule: dict, width: int, height: int) -> bool:
+    kind, *args = rule['size']
+    if kind == 'exact':
+        return (width, height) == tuple(args)
+    return width == height and width >= args[0]
+
+
+def _pwa_size_text(rule: dict) -> str:
+    kind, *args = rule['size']
+    return '%s x %s' % tuple(args) if kind == 'exact' else 'square, at least %s x %s' % (args[0], args[0])
+
+
+def pwa_image_ok(data: bytes, slot: str) -> bool:
+    """Whether *stored* (already re-encoded) bytes satisfy the format and dimension rule of ``slot``."""
+    rule = PWA_IMAGE_RULES.get(slot)
+    if rule is None or sniff_image_format(data) not in rule['stored']:
+        return False
+    try:
+        with Image.open(io.BytesIO(data)) as image:  # header only: no pixels are decoded
+            width, height = image.size
+    except Exception:  # noqa: BLE001
+        return False
+    return _pwa_size_ok(rule, width, height)
+
+
+def check_pwa_image(env, value, slot: str):
+    """Validate a PWA picture upload for ``slot`` and return the re-encoded base64 bytes (``False`` removes).
+
+    Runs the shared W6 pipeline (``glass_check_image``) first, then the slot rules: the *uploaded* format
+    must be allowed (adaptive icons: PNG only) and the dimensions must match exactly (icons, start screen)
+    or be a large enough square (iOS). Errors name the slot and the required size, never the input.
+    """
+    rule = PWA_IMAGE_RULES[slot]
+    encoded = glass_check_image(env, value)
+    if not encoded:
+        return False
+    original = value.encode('ascii') if isinstance(value, str) else bytes(value)
+    fmt = sniff_image_format(base64.b64decode(original[:16]))
+    label = env._(rule['label'])
+    if fmt not in rule['formats']:
+        raise ValidationError(env._('%s must be a PNG picture.', label))
+    with Image.open(io.BytesIO(base64.b64decode(encoded))) as image:
+        width, height = image.size
+        if not _pwa_size_ok(rule, width, height):
+            raise ValidationError(env._('%(label)s must be %(size)s pixels.', label=label, size=_pwa_size_text(rule)))
+        if 'JPEG' not in rule['stored'] and sniff_image_format(base64.b64decode(encoded[:16])) == 'JPEG':
+            out = io.BytesIO()
+            image.convert('RGB').save(out, format='PNG', optimize=True)
+            if len(out.getvalue()) > MAX_IMAGE_BYTES:
+                raise ValidationError(env._('The image is too large (maximum %s MB).', MAX_IMAGE_BYTES // (1024 * 1024)))
+            encoded = base64.b64encode(out.getvalue())
+    return encoded
+
+
 def image_mimetype(data: bytes) -> str | None:
     """Mimetype of validated stored bytes (png/jpeg only; WEBP is re-encoded to PNG on upload)."""
     return {'PNG': 'image/png', 'JPEG': 'image/jpeg'}.get(sniff_image_format(data))

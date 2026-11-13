@@ -131,7 +131,7 @@ class TestBrandingValidation(TransactionCase):
         self.assertEqual(self.company.sudo()._glass_clean(), before)
 
     def test_unknown_and_foreign_keys_are_refused(self):
-        for key in ('name', 'favicon', 'glass_login_bg_image2', 'glass_debrand_x', 'glass_brand_name ', 'glass_pwa_name'):
+        for key in ('name', 'favicon', 'glass_login_bg_image2', 'glass_debrand_x', 'glass_brand_name ', 'glass_pwa_nme', 'glass_pwa_icon2'):
             with self.subTest(key=key):
                 with self.assertRaises(ValidationError):
                     self._save({key: 'x'})
@@ -198,7 +198,7 @@ class TestBrandingValidation(TransactionCase):
         values = self.company.with_user(self.portal)._glass_login_values()
         self.assertEqual(
             set(values),
-            {'variant', 'accent', 'design', 'bg', 'mode', 'headline', 'subtext', 'logo', 'brand', 'brand_shown',
+            {'variant', 'accent', 'font_family', 'design', 'bg', 'mode', 'headline', 'subtext', 'logo', 'brand', 'brand_shown',
              'bg_image', 'show_powered', 'show_db', 'title'},
         )
         for key, value in values.items():

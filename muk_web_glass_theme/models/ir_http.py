@@ -58,6 +58,7 @@ class IrHttp(models.AbstractModel):
             **(html_data or {}),
             'data-glass-variant': values['variant'],
             'data-glass-accent': values['accent'],
+            'data-glass-font-family': values['font_family'],
             'data-glass-login-design': values['design'],
             'data-glass-login-bg': values['bg'],
             'data-glass-login-mode': values['mode'],
@@ -68,6 +69,16 @@ class IrHttp(models.AbstractModel):
         """Return the brand name for the backend ``<title>`` when "Remove Odoo branding" covers it, else ``False``."""
         company = self._glass_active_company()
         return company._glass_brand() if company._glass_debrand_on('title') else False
+
+    @api.model
+    def _glass_pwa_head(self) -> dict:
+        """Return the validated values of the backend ``<head>`` PWA tags (colors, same-origin picture URLs)."""
+        values = self._glass_active_company()._glass_pwa_values()
+        return {
+            'theme_color': values['theme_color'],
+            'apple_icon': values['pictures'].get('icon_ios'),
+            'splash': values['pictures'].get('splash'),
+        }
 
     # ----------------------------------------------------------
     # Functions

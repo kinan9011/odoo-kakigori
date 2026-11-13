@@ -99,20 +99,48 @@ without a stored picture falls back to aurora.
   A constraint on `favicon` / `glass_login_bg_image` refuses non-raster content from any other
   write path.
 
-## Fonts (Geist, bundled)
+## Fonts (16 bundled families, W7)
 
-`static/src/fonts/geist/` holds Geist 400/500/600/700 and Geist Mono 400/500 (woff2) with the
-SIL OFL 1.1 text (`OFL.txt`). There is **no runtime fetch**. One-time build step used to
-obtain them (npm package `geist` 1.9.2, tarball sha512
-`UU1x2q5Khob0+i4csFvXk1Ki4DePdu7xISuXyEcj1tzQMg64oN7Kbuy4e5z5QhcUWbbvOMJNs3ZxYQqpsEMV3w==`):
+`static/fonts/<family>/` holds the woff2 files and the license of each of the 16 families of the picker
+(Geist, Inter, Plus Jakarta Sans, Manrope, DM Sans, IBM Plex Sans, Outfit, Figtree, Work Sans, Rubik,
+Source Sans 3, Nunito Sans, Lato, Open Sans, Noto Sans, Onest), all SIL OFL 1.1 (`LICENSE-OFL.txt` per
+family). There is **no runtime fetch** and **no free-text font field**: the company option
+`glass_font_family` is a Selection whose key only selects a rule generated from the constant SCSS map
+`$glass-font-families` (`scss/font_families.scss`), i.e. no database value is ever written into CSS.
 
-```sh
-curl -sSO https://registry.npmjs.org/geist/-/geist-1.9.2.tgz   # verify the sha512 above
-tar -xzf geist-1.9.2.tgz package/dist/fonts package/LICENSE.txt
-# copy dist/fonts/geist-sans/Geist-{Regular,Medium,SemiBold,Bold}.woff2 and
-# dist/fonts/geist-mono/GeistMono-{Regular,Medium}.woff2 to static/src/fonts/geist/,
-# LICENSE.txt -> OFL.txt
-```
+- `static/fonts/MANIFEST.json`: package@version, license, file names, sha256 and size of every file
+  (`tests/test_fonts.py` checks them). Total **1.35 MB** of woff2 (budget 4 MB), latin + latin-ext
+  subsets only, normal style only, variable `wght` builds (Lato: static 400 / 700).
+- `scss/fonts.scss`: one `@font-face` per file with its `unicode-range`; faces are fetched only when text
+  uses them, so a page loads only the chosen family (verified per family in Chrome: one latin file, Geist
+  Mono for code, origin `127.0.0.1` only). The Fonts tab of the drawer previews every family, so opening
+  that tab loads the 15 latin files (about 0.7 MB) once.
+- Files were obtained one time (implementation, not at runtime) from the npm registry tarballs
+  `@fontsource-variable/<family>` 5.3.x (`@fontsource/lato` 5.3.0) and Geist from the `geist` package 1.9.2;
+  `package` + `sha256` per file are in `MANIFEST.json`. To add a family: add it to `FONT_FAMILIES`
+  (`res_company.py`), to `$glass-font-families` (`primary_variables.scss`), regenerate the `glass-json`
+  block of `drawer/options.js`, copy the woff2 + license, add the `@font-face` rules and the manifest entry.
+
+## Progressive web app (W7)
+
+Core already serves the manifest (`/web/manifest.webmanifest`), the service worker (scope `/odoo`), the
+`pwa` service and the "Install App" user menu item / notification prompt (`beforeinstallprompt`, hidden when
+unsupported or installed, state only in `localStorage`, no tracking). W7 brands that manifest per company
+(`GlassWebManifest._get_webmanifest`, serialized by core with `json.dumps`) instead of adding a route:
+
+| Option | Rule |
+| --- | --- |
+| `glass_pwa_name` / `glass_pwa_short_name` | plain text, 60 / 12 characters, no control characters |
+| `glass_pwa_theme_color` / `glass_pwa_bg_color` | strict `#rrggbb` |
+| `glass_pwa_start` | Selection home / discuss / calendar / contacts -> constant `/odoo`, `/odoo/discuss`, ... (`PWA_START_URLS`); an app whose module is not loaded opens `/odoo`; always inside the scope |
+| `glass_pwa_display` | standalone / fullscreen / `minimal-ui` ("With browser buttons"; `browser` would not be installable) |
+| `glass_pwa_icon` (512 x 512), `glass_pwa_icon_maskable` (512 x 512, PNG only), `glass_pwa_icon_ios` (square >= 180), `glass_pwa_splash` (1170 x 2532) | W6 upload pipeline (`tools.glass_check_image`: magic bytes, no SVG, caps, re-encode) + slot rules (`tools.check_pwa_image`); the manifest icons are stored as PNG because Chrome needs `type: image/png`; core's 1920 px attachment downsizing is skipped for these fields (`write` context `image_no_postprocess`) |
+
+Pictures are served by `GET /web/glass/pwa/<slot>` (four fixed slot names, no record id, current company, magic-byte
+mimetype, `nosniff`, `CSP default-src 'none'`, ETag): the fields are system-only, so `/web/image` could not serve
+them to the browser. The HTML head gets the `theme-color` meta, the iOS touch icon and the start image from the
+same validated values. Installability was checked in Chrome (`Page.getInstallabilityErrors` empty,
+`beforeinstallprompt` fired); Lighthouse 12 no longer has a PWA category.
 
 ## How it coexists with `muk_web_theme`
 

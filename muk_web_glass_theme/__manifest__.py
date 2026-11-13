@@ -38,6 +38,7 @@
         ],
         'web.assets_backend': [
             'muk_web_glass_theme/static/src/scss/fonts.scss',
+            'muk_web_glass_theme/static/src/scss/font_families.scss',
             'muk_web_glass_theme/static/src/webclient/**/*.scss',
             'muk_web_glass_theme/static/src/webclient/**/*.js',
             'muk_web_glass_theme/static/src/webclient/**/*.xml',
@@ -45,6 +46,7 @@
         ],
         'web.assets_frontend': [
             'muk_web_glass_theme/static/src/scss/fonts.scss',
+            'muk_web_glass_theme/static/src/scss/font_families.scss',
             'muk_web_glass_theme/static/src/login/login.scss',
         ],
         'web.assets_web_dark': [

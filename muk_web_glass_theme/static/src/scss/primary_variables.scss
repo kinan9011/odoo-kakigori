@@ -4,6 +4,28 @@
 // math on OKLCH, so every value is a quoted string that is interpolated verbatim.
 // Source: GlassTheme design (tokens light/dark, variants a/b/c, accent templates).
 
+// Bundled font families: key: CSS family name. Copy of FONT_FAMILIES in models/res_company.py
+// (tests/test_fonts.py asserts both tables are equal, keep one entry per line). The stored key only
+// selects a rule generated from this map in font_families.scss: no database value is written into CSS.
+$glass-font-families: (
+    "geist": "Geist",
+    "inter": "Inter",
+    "plus_jakarta_sans": "Plus Jakarta Sans",
+    "manrope": "Manrope",
+    "dm_sans": "DM Sans",
+    "ibm_plex_sans": "IBM Plex Sans",
+    "outfit": "Outfit",
+    "figtree": "Figtree",
+    "work_sans": "Work Sans",
+    "rubik": "Rubik",
+    "source_sans_3": "Source Sans 3",
+    "nunito_sans": "Nunito Sans",
+    "lato": "Lato",
+    "open_sans": "Open Sans",
+    "noto_sans": "Noto Sans",
+    "onest": "Onest",
+);
+
 // Accent templates: key: (hue, chroma). Copy of ACCENT_TEMPLATES in models/res_company.py
 // (tests/test_glass_options.py asserts both tables are equal, keep one entry per line).
 $glass-accent-templates: (

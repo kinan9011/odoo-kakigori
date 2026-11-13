@@ -114,12 +114,19 @@ class TestSaveOptions(TransactionCase):
             'glass_login_headline': 'Hello <b>there</b>',
             'glass_login_subtext': 'Please sign in',
             'glass_login_logo': False,
+            'glass_font_family': 'inter',
+            'glass_pwa_name': 'Acme <App>',
+            'glass_pwa_short_name': 'Acme',
+            'glass_pwa_theme_color': '#102030',
+            'glass_pwa_bg_color': '#F0E0D0',
+            'glass_pwa_start': 'discuss',
+            'glass_pwa_display': 'minimal-ui',
         }
         self.assertEqual(set(vals), set(GLASS_FIELDS))
         result = self._save(vals)
         expected = {k[len('glass_'):]: v for k, v in vals.items()}
         self.assertEqual({k: result[k] for k in expected}, expected)
-        self.assertEqual(set(result) - set(expected), {'has_favicon', 'has_login_bg'})
+        self.assertEqual(set(result) - set(expected), {'has_favicon', 'has_login_bg', 'has_pwa_icon', 'has_pwa_icon_maskable', 'has_pwa_icon_ios', 'has_pwa_splash'})
         self.assertEqual(result, self.company.sudo()._glass_client_values())
         self.assertEqual(self._stored(), vals)
 

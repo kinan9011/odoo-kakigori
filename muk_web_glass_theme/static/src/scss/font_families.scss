@@ -1,0 +1,10 @@
+// Frost glass theme: font family selection (backend and login bundles).
+// The value of ``data-glass-font-family`` is a validated Selection key; each rule below is generated from the
+// constant map ``$glass-font-families`` (primary_variables.scss), so the stored value never reaches CSS.
+// ``html:root[...]`` (0,2,1) wins over the token rules whatever the bundle order.
+
+@each $key, $family in $glass-font-families {
+    html:root[data-glass-font-family="#{$key}"] {
+        --glass-font: '#{$family}', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+}

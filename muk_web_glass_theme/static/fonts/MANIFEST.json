@@ -1,0 +1,287 @@
+{
+  "budget_bytes": 4194304,
+  "families": {
+    "dm_sans": {
+      "family": "DM Sans",
+      "files": {
+        "dm-sans-latin-ext-wght-normal.woff2": {
+          "bytes": 18228,
+          "sha256": "a5d38fe99f930275684999b462c7123faa063d9e44e73b4b241723d884aa0f49"
+        },
+        "dm-sans-latin-wght-normal.woff2": {
+          "bytes": 36932,
+          "sha256": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/dm-sans@5.3.0"
+    },
+    "figtree": {
+      "family": "Figtree",
+      "files": {
+        "figtree-latin-ext-wght-normal.woff2": {
+          "bytes": 10280,
+          "sha256": "bf7828e2c258cffcfa50a048ee388a36b95bc16b452e8d36fa797635dbe15965"
+        },
+        "figtree-latin-wght-normal.woff2": {
+          "bytes": 20156,
+          "sha256": "4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/figtree@5.3.0"
+    },
+    "geist": {
+      "family": "Geist",
+      "files": {
+        "Geist-Bold.woff2": {
+          "bytes": 46720,
+          "sha256": "3073475a111193ddb770e32e3ab32516a8a15d49b923840d44b4b6bdbb7d8c3f"
+        },
+        "Geist-Medium.woff2": {
+          "bytes": 46444,
+          "sha256": "5f0af5c55a6853b550e5b70bac054fb70aca977a1d7a3195f5c6953b6b19d553"
+        },
+        "Geist-Regular.woff2": {
+          "bytes": 45188,
+          "sha256": "9b2554b1bab7a16b7e592f24a2928776ee337c1038739f6d09be95e16afcd5aa"
+        },
+        "Geist-SemiBold.woff2": {
+          "bytes": 46420,
+          "sha256": "adde6a779fb07a4fd4b52bc93d61cdcc8e3a466e6216de8ba7a84ff93fe02068"
+        },
+        "GeistMono-Medium.woff2": {
+          "bytes": 51512,
+          "sha256": "247179b5a0a8baca5f46fd0e031bb7af475a5293ccbaeee21920ecab29806846"
+        },
+        "GeistMono-Regular.woff2": {
+          "bytes": 50476,
+          "sha256": "9f1fb60a7c2b9320990c8703c347508e814e010a5958cc610be4b020d18bb0c8"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "Vercel Geist (bundled since W1)"
+    },
+    "ibm_plex_sans": {
+      "family": "IBM Plex Sans",
+      "files": {
+        "ibm-plex-sans-latin-ext-wght-normal.woff2": {
+          "bytes": 30964,
+          "sha256": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81"
+        },
+        "ibm-plex-sans-latin-wght-normal.woff2": {
+          "bytes": 45712,
+          "sha256": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/ibm-plex-sans@5.3.0"
+    },
+    "inter": {
+      "family": "Inter",
+      "files": {
+        "inter-latin-ext-wght-normal.woff2": {
+          "bytes": 85068,
+          "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956"
+        },
+        "inter-latin-wght-normal.woff2": {
+          "bytes": 48256,
+          "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/inter@5.3.0"
+    },
+    "lato": {
+      "family": "Lato",
+      "files": {
+        "lato-latin-400-normal.woff2": {
+          "bytes": 23580,
+          "sha256": "918b7dc3e2e2d015c16ce08b57bcb64d2253bafc1707658f361e72865498e537"
+        },
+        "lato-latin-700-normal.woff2": {
+          "bytes": 23040,
+          "sha256": "c447dd7677b419db7b21dbdfc6277c7816a913ffda76fd2e52702df538de0e49"
+        },
+        "lato-latin-ext-400-normal.woff2": {
+          "bytes": 5612,
+          "sha256": "8b9fc9737043f88c1a9a7195c27a239bd329cc33d928ffb67736c61ae7a1dbbd"
+        },
+        "lato-latin-ext-700-normal.woff2": {
+          "bytes": 5552,
+          "sha256": "3a5797f440bc67b59830cad81e59a71011e35cb45ed7f747b61a69b0a9b0d6ae"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource/lato@5.3.0"
+    },
+    "manrope": {
+      "family": "Manrope",
+      "files": {
+        "manrope-latin-ext-wght-normal.woff2": {
+          "bytes": 15120,
+          "sha256": "3911b66d9f2e005a4b989223405d0e5032619c668597ba467cc76a23c8fffcfb"
+        },
+        "manrope-latin-wght-normal.woff2": {
+          "bytes": 24836,
+          "sha256": "a30ddcd349703aff7464c34bef3fffdff405ee50c113440d7c8693c02d210972"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/manrope@5.3.0"
+    },
+    "noto_sans": {
+      "family": "Noto Sans",
+      "files": {
+        "noto-sans-latin-ext-wght-normal.woff2": {
+          "bytes": 167960,
+          "sha256": "6d5a79315528df191b9d86f97b0c4272a8b588fcb166773fe6588ac795de0613"
+        },
+        "noto-sans-latin-wght-normal.woff2": {
+          "bytes": 35820,
+          "sha256": "51ca196f49a33e79e7870ff88ebd2829a3f627a51e7d690986618f0e7ad2b52d"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/noto-sans@5.3.0"
+    },
+    "nunito_sans": {
+      "family": "Nunito Sans",
+      "files": {
+        "nunito-sans-latin-ext-wght-normal.woff2": {
+          "bytes": 27908,
+          "sha256": "c648ee5bfda70d44b9fb628f4114d1cc4f984d050cbb4881052237ede3638a2e"
+        },
+        "nunito-sans-latin-wght-normal.woff2": {
+          "bytes": 31076,
+          "sha256": "29e3890496844a9ea81975c52771c587c872b4eb317026422d1995b88d21b57d"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/nunito-sans@5.3.0"
+    },
+    "onest": {
+      "family": "Onest",
+      "files": {
+        "onest-latin-ext-wght-normal.woff2": {
+          "bytes": 28452,
+          "sha256": "14e7d3079b75860e2ab50efc6c318c398fdb46ede9b56e625f12ae70a3c5d9a4"
+        },
+        "onest-latin-wght-normal.woff2": {
+          "bytes": 33760,
+          "sha256": "052df74533250c2e0ca0c4bdd32de594e107d99c1648e63820ef9c6142067828"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/onest@5.3.1"
+    },
+    "open_sans": {
+      "family": "Open Sans",
+      "files": {
+        "open-sans-latin-ext-wght-normal.woff2": {
+          "bytes": 35156,
+          "sha256": "d5bab8e28732fe3d10dcef4f77b9c248605bbb2a87d289a2539251ceafab536a"
+        },
+        "open-sans-latin-wght-normal.woff2": {
+          "bytes": 48320,
+          "sha256": "d8e4fe0452aa2076429a9bb5d8757d00a994dd95986cf950e9a1a371b9a072a0"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/open-sans@5.3.0"
+    },
+    "outfit": {
+      "family": "Outfit",
+      "files": {
+        "outfit-latin-ext-wght-normal.woff2": {
+          "bytes": 14808,
+          "sha256": "0f53d1c03b3918d744a843b5039001ee31695ca1e255e3914188df81beb461e9"
+        },
+        "outfit-latin-wght-normal.woff2": {
+          "bytes": 32292,
+          "sha256": "6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/outfit@5.3.0"
+    },
+    "plus_jakarta_sans": {
+      "family": "Plus Jakarta Sans",
+      "files": {
+        "plus-jakarta-sans-latin-ext-wght-normal.woff2": {
+          "bytes": 21728,
+          "sha256": "38e3b8fd8045048eb311d90170a4429ed2c8f405852dc3d91b5af8452758703f"
+        },
+        "plus-jakarta-sans-latin-wght-normal.woff2": {
+          "bytes": 27348,
+          "sha256": "153fc85b70298beeb1d61a5f723331649e7f23bb77302a66e61cb3e2fbdb5e79"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/plus-jakarta-sans@5.3.0"
+    },
+    "rubik": {
+      "family": "Rubik",
+      "files": {
+        "rubik-latin-ext-wght-normal.woff2": {
+          "bytes": 19400,
+          "sha256": "09472f217ad1ebb61a7669cf532f9f2f80685e07652ee862fde9a79665aef479"
+        },
+        "rubik-latin-wght-normal.woff2": {
+          "bytes": 35348,
+          "sha256": "691cd1d9b4c0cdf31a1dcf04259c86f92c85e69f6622abab7964d81e36890691"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/rubik@5.3.0"
+    },
+    "source_sans_3": {
+      "family": "Source Sans 3",
+      "files": {
+        "source-sans-3-latin-ext-wght-normal.woff2": {
+          "bytes": 60088,
+          "sha256": "a85a7459bdb3cdc1136751e151a506bae653fc29ada3ca86237477df6f1b59e6"
+        },
+        "source-sans-3-latin-wght-normal.woff2": {
+          "bytes": 28872,
+          "sha256": "19143dca075972bc84e3fd9eab7416dd40cc565dccb2435a044bdfabe060c7d5"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/source-sans-3@5.3.1"
+    },
+    "work_sans": {
+      "family": "Work Sans",
+      "files": {
+        "work-sans-latin-ext-wght-normal.woff2": {
+          "bytes": 35716,
+          "sha256": "2aa17fc7b072e46652e84bbe3dbba9ec57cdea320d89e8c951ed7cf3218c300b"
+        },
+        "work-sans-latin-wght-normal.woff2": {
+          "bytes": 50316,
+          "sha256": "1dd49afc07fb2231b2ff686cbf007725fb2742271bb1f28ebd98f22a0d817343"
+        }
+      },
+      "license": "OFL-1.1",
+      "license_file": "LICENSE-OFL.txt",
+      "package": "@fontsource-variable/work-sans@5.3.0"
+    }
+  },
+  "generated_by": "one-time import from @fontsource npm tarballs (see README)",
+  "total_bytes": 1414464
+}

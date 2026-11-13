@@ -152,6 +152,7 @@ class TestGlassLogin(HttpCase):
             {
                 'data-glass-variant': 'clear',
                 'data-glass-accent': 'ocean',
+                'data-glass-font-family': 'geist',
                 'data-glass-login-design': 'card',
                 'data-glass-login-bg': 'aurora',
                 'data-glass-login-mode': 'light',

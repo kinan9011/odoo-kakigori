@@ -1,11 +1,20 @@
 from __future__ import annotations
 
 import base64
+import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
-from ..tools import check_https_url, check_plain_text, glass_check_image, sniff_image_format
+from ..tools import (
+    PWA_IMAGE_RULES,
+    check_https_url,
+    check_plain_text,
+    check_pwa_image,
+    glass_check_image,
+    pwa_image_ok,
+    sniff_image_format,
+)
 
 # (key, label, hue, chroma). Single source for the accent templates:
 # the SCSS map ``$glass-accent-templates`` in ``primary_variables.scss`` is a
@@ -28,6 +37,37 @@ ACCENT_TEMPLATES = (
     ('mocha', 'Mocha', 50, 0.07),
     ('midnight', 'Midnight', 255, 0.06),
 )
+
+# W7: the 16 bundled families (key, CSS family name). Single source: the SCSS map ``$glass-font-families`` in
+# ``primary_variables.scss`` is a copy (``tests/test_fonts.py`` asserts both are equal). The stored key only ever
+# selects a precompiled ``[data-glass-font-family=...]`` rule: no database value is written into CSS.
+FONT_FAMILIES = (
+    ('geist', 'Geist'),
+    ('inter', 'Inter'),
+    ('plus_jakarta_sans', 'Plus Jakarta Sans'),
+    ('manrope', 'Manrope'),
+    ('dm_sans', 'DM Sans'),
+    ('ibm_plex_sans', 'IBM Plex Sans'),
+    ('outfit', 'Outfit'),
+    ('figtree', 'Figtree'),
+    ('work_sans', 'Work Sans'),
+    ('rubik', 'Rubik'),
+    ('source_sans_3', 'Source Sans 3'),
+    ('nunito_sans', 'Nunito Sans'),
+    ('lato', 'Lato'),
+    ('open_sans', 'Open Sans'),
+    ('noto_sans', 'Noto Sans'),
+    ('onest', 'Onest'),
+)
+
+# W7: where the installed app opens. The value is a key; the URL is always one of these constants (never free text),
+# all below the manifest scope ``/odoo``. ``module`` must be loaded, else the app opens on ``/odoo``.
+PWA_START_URLS = {
+    'home': ('/odoo', None),
+    'discuss': ('/odoo/discuss', 'mail'),
+    'calendar': ('/odoo/calendar', 'calendar'),
+    'contacts': ('/odoo/contacts', 'contacts'),
+}
 
 GLASS_SELECTIONS = {
     'glass_variant': (
@@ -104,6 +144,20 @@ GLASS_SELECTIONS = {
         ('dark', 'Dark'),
         ('auto', 'Match device'),
     ),
+    # W7
+    'glass_font_family': FONT_FAMILIES,
+    'glass_pwa_start': (
+        ('home', 'Home'),
+        ('discuss', 'Discuss'),
+        ('calendar', 'Calendar'),
+        ('contacts', 'Contacts'),
+    ),
+    # "With browser buttons" is ``minimal-ui``: ``browser`` would make the manifest not installable.
+    'glass_pwa_display': (
+        ('standalone', 'App window'),
+        ('fullscreen', 'Full screen'),
+        ('minimal-ui', 'With browser buttons'),
+    ),
 }
 
 # The seven "Remove from" switches of the Branding tab; each one only applies while the master
@@ -126,6 +180,8 @@ GLASS_TEXT_FIELDS = {
     'glass_brand_name': 40,
     'glass_login_headline': 120,
     'glass_login_subtext': 240,
+    'glass_pwa_name': 60,
+    'glass_pwa_short_name': 12,
 }
 
 # https-only URL options (W6).
@@ -135,7 +191,12 @@ GLASS_URL_FIELDS = ('glass_help_url',)
 GLASS_IMAGE_FIELDS = {
     'glass_favicon': 'favicon',
     'glass_login_bg_image': 'glass_login_bg_image',
+    **{f'glass_pwa_{slot}': f'glass_pwa_{slot}' for slot in PWA_IMAGE_RULES},
 }
+
+# W7: validated ``#rrggbb`` colors of the manifest / ``theme-color`` meta (shorthand is not accepted).
+GLASS_PWA_COLOR_FIELDS = ('glass_pwa_theme_color', 'glass_pwa_bg_color')
+PWA_COLOR_REGEX = re.compile(r'#[0-9a-fA-F]{6}')
 
 GLASS_HEX_FIELDS = (
     'glass_accent_custom_light',
@@ -174,6 +235,13 @@ GLASS_DEFAULTS = {
     'glass_login_headline': 'Welcome back',
     'glass_login_subtext': 'Sign in to continue.',
     'glass_login_logo': True,
+    'glass_font_family': 'geist',
+    'glass_pwa_name': '',
+    'glass_pwa_short_name': '',
+    'glass_pwa_theme_color': '#2f5bd3',
+    'glass_pwa_bg_color': '#ffffff',
+    'glass_pwa_start': 'home',
+    'glass_pwa_display': 'standalone',
 }
 
 # Design ``PRESETS``: the option bundle a variant selects (used by the W5 settings UI).
@@ -214,6 +282,7 @@ GLASS_PRESETS = {
 GLASS_FIELDS = (
     *GLASS_SELECTIONS,
     *GLASS_HEX_FIELDS,
+    *GLASS_PWA_COLOR_FIELDS,
     'glass_font_size',
     *GLASS_BOOLEANS,
     *GLASS_TEXT_FIELDS,
@@ -484,6 +553,94 @@ class ResCompany(models.Model):
     )
 
     # ----------------------------------------------------------
+    # W7: fonts
+    # ----------------------------------------------------------
+
+    glass_font_family = fields.Selection(
+        selection=GLASS_SELECTIONS['glass_font_family'],
+        string='Glass Font Family',
+        default=GLASS_DEFAULTS['glass_font_family'],
+        required=True,
+        groups='base.group_system',
+    )
+
+    # ----------------------------------------------------------
+    # W7: progressive web app
+    # ----------------------------------------------------------
+
+    glass_pwa_name = fields.Char(
+        string='Glass App Name',
+        size=GLASS_TEXT_FIELDS['glass_pwa_name'],
+        help='Plain text, at most 60 characters. Empty keeps the Odoo web app name.',
+        groups='base.group_system',
+    )
+
+    glass_pwa_short_name = fields.Char(
+        string='Glass App Short Name',
+        size=GLASS_TEXT_FIELDS['glass_pwa_short_name'],
+        help='Name under the home screen icon, at most 12 characters.',
+        groups='base.group_system',
+    )
+
+    glass_pwa_theme_color = fields.Char(
+        string='Glass App Top Bar Color',
+        default=GLASS_DEFAULTS['glass_pwa_theme_color'],
+        help='#rrggbb',
+        groups='base.group_system',
+    )
+
+    glass_pwa_bg_color = fields.Char(
+        string='Glass App Start Screen Color',
+        default=GLASS_DEFAULTS['glass_pwa_bg_color'],
+        help='#rrggbb',
+        groups='base.group_system',
+    )
+
+    glass_pwa_start = fields.Selection(
+        selection=GLASS_SELECTIONS['glass_pwa_start'],
+        string='Glass App Opens On',
+        default=GLASS_DEFAULTS['glass_pwa_start'],
+        required=True,
+        groups='base.group_system',
+    )
+
+    glass_pwa_display = fields.Selection(
+        selection=GLASS_SELECTIONS['glass_pwa_display'],
+        string='Glass App Window',
+        default=GLASS_DEFAULTS['glass_pwa_display'],
+        required=True,
+        groups='base.group_system',
+    )
+
+    glass_pwa_icon = fields.Binary(
+        string='Glass Android Icon',
+        attachment=True,
+        help='Square 512 x 512 picture (PNG, JPEG or WEBP, re-encoded). Never SVG.',
+        groups='base.group_system',
+    )
+
+    glass_pwa_icon_maskable = fields.Binary(
+        string='Glass Android Adaptive Icon',
+        attachment=True,
+        help='512 x 512 PNG with the logo inside the middle 80%.',
+        groups='base.group_system',
+    )
+
+    glass_pwa_icon_ios = fields.Binary(
+        string='Glass iPhone and iPad Icon',
+        attachment=True,
+        help='Square picture, 180 x 180 or larger.',
+        groups='base.group_system',
+    )
+
+    glass_pwa_splash = fields.Binary(
+        string='Glass iPhone Start Screen',
+        attachment=True,
+        help='Portrait 1170 x 2532 picture.',
+        groups='base.group_system',
+    )
+
+    # ----------------------------------------------------------
     # Validation
     # ----------------------------------------------------------
 
@@ -530,11 +687,21 @@ class ResCompany(models.Model):
                             company._fields[name].string,
                         )
                     )
+            for name in GLASS_PWA_COLOR_FIELDS:
+                if not self._glass_is_pwa_color(company[name]):
+                    raise ValidationError(
+                        _('%s must be a hex color such as #2f5bd3.', company._fields[name].string)
+                    )
             for name in (*GLASS_TEXT_FIELDS, *GLASS_URL_FIELDS):
                 if error := self._glass_text_error(name, company[name]):
                     raise error
 
-    @api.constrains('glass_login_bg_image', 'favicon')
+    @api.model
+    def _glass_is_pwa_color(self, value) -> bool:
+        """Return whether ``value`` is exactly ``#rrggbb`` (no shorthand, no functions, no names)."""
+        return isinstance(value, str) and bool(PWA_COLOR_REGEX.fullmatch(value))
+
+    @api.constrains('glass_login_bg_image', 'favicon', *(f'glass_pwa_{slot}' for slot in PWA_IMAGE_RULES))
     def _check_glass_images(self) -> None:
         """Whatever the write path (drawer, settings form, import, RPC), stored pictures are raster only."""
         for company in self.sudo().with_context(bin_size=False):
@@ -558,6 +725,18 @@ class ResCompany(models.Model):
                     raise ValidationError(
                         _('%s must be a PNG, JPEG or WEBP picture (SVG is not allowed).', company._fields[name].string)
                     )
+            for slot in PWA_IMAGE_RULES:
+                value = company[f'glass_pwa_{slot}']
+                if not value:
+                    continue
+                try:
+                    data = base64.b64decode(bytes(value))
+                except (ValueError, TypeError):
+                    data = b''
+                if not pwa_image_ok(data, slot):
+                    raise ValidationError(
+                        _('%s is not a valid picture for this slot (PNG or JPEG of the required size).', company._fields[f'glass_pwa_{slot}'].string)
+                    )
 
     # ----------------------------------------------------------
     # Save (theme settings drawer)
@@ -570,6 +749,8 @@ class ResCompany(models.Model):
         Strict about the JSON type (``True`` is not a font size, ``'14'`` is not an int, ``1`` is
         not a boolean); the error never echoes the submitted value.
         """
+        if name.startswith('glass_pwa_') and name.removeprefix('glass_pwa_') in PWA_IMAGE_RULES:
+            return check_pwa_image(self.env, value, name.removeprefix('glass_pwa_'))
         if name in GLASS_IMAGE_FIELDS:
             return glass_check_image(self.env, value)
         label = self._fields[name].string
@@ -597,6 +778,10 @@ class ResCompany(models.Model):
                     _('%s must be a hex color such as #2f5bd3.', label)
                 )
             return value
+        if name in GLASS_PWA_COLOR_FIELDS:
+            if not self._glass_is_pwa_color(value):
+                raise ValidationError(_('%s must be a hex color such as #2f5bd3.', label))
+            return value
         if name in GLASS_TEXT_FIELDS:
             if value is False or value is None:
                 value = ''
@@ -606,6 +791,14 @@ class ResCompany(models.Model):
                 return ''
             return check_https_url(self.env, value, label)
         raise invalid  # pragma: no cover - GLASS_SAVE_KEYS is covered above
+
+    def write(self, vals):
+        # Core downsizes stored pictures above 1920 px (``base.image_autoresize_max_px``): that would turn the exact
+        # 1170 x 2532 start screen into 887 x 1920 and fail the slot rule on the next write. The pictures are already
+        # validated and re-encoded here (or rejected by ``_check_glass_images``), so core's resize is skipped for them.
+        if any(f'glass_pwa_{slot}' in vals for slot in PWA_IMAGE_RULES):
+            self = self.with_context(image_no_postprocess=True)
+        return super().write(vals)
 
     def glass_save_options(self, vals: dict) -> dict:
         """Single mutation endpoint of the theme settings drawer (system administrators only).
@@ -658,6 +851,8 @@ class ResCompany(models.Model):
         )
         for name in GLASS_HEX_FIELDS:
             values[name] = company[name] if self._glass_is_hex(company[name]) else ''
+        for name in GLASS_PWA_COLOR_FIELDS:
+            values[name] = company[name] if self._glass_is_pwa_color(company[name]) else GLASS_DEFAULTS[name]
         for name in GLASS_BOOLEANS:
             values[name] = bool(company[name])
         for name in (*GLASS_TEXT_FIELDS, *GLASS_URL_FIELDS):
@@ -676,6 +871,8 @@ class ResCompany(models.Model):
         company = self.sudo().with_context(bin_size=True)  # sudo: only two booleans are derived
         values['has_favicon'] = bool(company.favicon)
         values['has_login_bg'] = bool(company.glass_login_bg_image)
+        for slot in PWA_IMAGE_RULES:
+            values[f'has_pwa_{slot}'] = bool(company[f'glass_pwa_{slot}'])
         return values
 
     def _glass_html_data(self) -> dict:
@@ -693,6 +890,7 @@ class ResCompany(models.Model):
             'data-glass-popup-anim': values['glass_popup_anim'],
             'data-glass-accent': values['glass_accent_template'],
             'data-glass-font-size': str(values['glass_font_size']),
+            'data-glass-font-family': values['glass_font_family'],
         }
         if values['glass_debrand'] and values['glass_debrand_upgrade']:
             data['data-glass-debrand-upgrade'] = '1'
@@ -737,6 +935,7 @@ class ResCompany(models.Model):
         return {
             'variant': clean['glass_variant'],
             'accent': clean['glass_accent_template'],
+            'font_family': clean['glass_font_family'],
             'design': clean['glass_login_design'],
             'bg': background,
             'mode': clean['glass_login_mode'],
@@ -749,4 +948,44 @@ class ResCompany(models.Model):
             'show_powered': not self._glass_debrand_on('powered'),
             'show_db': not self._glass_debrand_on('db'),
             'title': brand if self._glass_debrand_on('title') else False,
+        }
+
+    # ----------------------------------------------------------
+    # Progressive web app (W7)
+    # ----------------------------------------------------------
+
+    def _glass_pwa_start_url(self, key: str) -> str:
+        """Return the app start URL of selection ``key``: a constant below ``/odoo``, never free text.
+
+        Unknown keys and targets whose module is not loaded fall back to ``/odoo``.
+        """
+        url, module = PWA_START_URLS.get(key, PWA_START_URLS['home'])
+        if module and module not in self.env.registry._init_modules:
+            return PWA_START_URLS['home'][0]
+        return url
+
+    def _glass_pwa_values(self) -> dict:
+        """Return what the public manifest and the HTML head need, as validated primitives (never a record).
+
+        Names are plain text (emitted only through ``json.dumps`` / escaped attributes), colors are
+        ``#rrggbb``, the start URL one of ``PWA_START_URLS``. Pictures are exposed as ``{slot: version}``
+        for the same-origin route ``/web/glass/pwa/<slot>``; no bytes. Read through ``sudo``: the scope is
+        this company's PWA options, which the manifest of a public page must show by design.
+        """
+        self.ensure_one()
+        clean = self._glass_clean()
+        company = self.sudo().with_context(bin_size=True)  # sudo: only validated options + "has picture" flags
+        version = int(company.write_date.timestamp()) if company.write_date else 0
+        pictures = {}
+        for slot in PWA_IMAGE_RULES:
+            if company[f'glass_pwa_{slot}']:
+                pictures[slot] = f'/web/glass/pwa/{slot}?v={version}'
+        return {
+            'name': clean['glass_pwa_name'],
+            'short_name': clean['glass_pwa_short_name'],
+            'theme_color': clean['glass_pwa_theme_color'],
+            'bg_color': clean['glass_pwa_bg_color'],
+            'display': clean['glass_pwa_display'],
+            'start_url': self._glass_pwa_start_url(clean['glass_pwa_start']),
+            'pictures': pictures,
         }

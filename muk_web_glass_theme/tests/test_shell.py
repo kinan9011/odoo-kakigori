@@ -66,7 +66,7 @@ class TestGlassShellSources(TransactionCase):
         self.assertEqual(re.findall(r"\brpc\(\s*'([^']+)'", js), ['/mail/set_manual_im_status'])
 
     def test_module_defines_only_the_two_login_routes(self):
-        """W6: the admin login preview (inherited `/web/login`, no new path) and the public background picture."""
+        """W6/W7: the login preview and the manifest are inherited routes; the only new paths are the public background picture and the four fixed PWA pictures."""
         self.assertEqual({p.name for p in (MODULE / 'controllers').glob('*.py')}, {'__init__.py', 'main.py'})
         paths = []
         for path in MODULE.rglob('*.py'):
@@ -78,7 +78,12 @@ class TestGlassShellSources(TransactionCase):
                     paths.append((path.name, [a.value for a in node.args if isinstance(a, ast.Constant)]))
         self.assertEqual(
             sorted(paths),
-            [('main.py', []), ('main.py', ['/web/glass/login_background'])],
+            [
+                ('main.py', []),  # inherited /web/login (W6)
+                ('main.py', []),  # inherited /web/manifest.webmanifest (W7)
+                ('main.py', ['/web/glass/login_background']),
+                ('main.py', ['/web/glass/pwa/<string:slot>']),
+            ],
         )
 
     def test_no_new_models(self):

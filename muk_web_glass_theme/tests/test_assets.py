@@ -7,7 +7,7 @@ from odoo.tests import tagged
 from odoo.tests.common import HttpCase
 
 MODULE = Path(__file__).parents[1]
-FONTS = MODULE / 'static/src/fonts/geist'
+FONTS = MODULE / 'static/fonts/geist'
 
 
 @tagged('post_install', '-at_install')
@@ -136,6 +136,6 @@ class TestGlassAssets(HttpCase):
         self.assertEqual({p.name for p in FONTS.glob('*.woff2')}, names)
         for name in names:
             self.assertEqual((FONTS / name).read_bytes()[:4], b'wOF2', name)
-        self.assertIn('SIL OPEN FONT LICENSE', (FONTS / 'OFL.txt').read_text())
+        self.assertIn('SIL OPEN FONT LICENSE', (FONTS / 'LICENSE-OFL.txt').read_text())
         scss = (MODULE / 'static/src/scss/fonts.scss').read_text()  # moved out of glass.scss in W4 (shared with the login bundle)
         self.assertEqual(sorted(re.findall(r'geist/([\w-]+\.woff2)', scss)), sorted(names))

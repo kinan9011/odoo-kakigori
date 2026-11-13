@@ -378,26 +378,115 @@ test('Colours tab: template and custom hex preview with live validation', async 
 });
 
 test.tags('muk_web_glass_theme');
-test('Fonts tab: size scale only, previews the size attribute', async () => {
+test('Fonts tab: 16 bundled families preview live, then the size scale', async () => {
     await openDrawer();
     await tap('#o_glass_tab_fonts');
+    expect('.o_glass_font').toHaveCount(16);
+    expect(queryAllTexts('.o_glass_font .o_glass_tile_label').slice(0, 3)).toEqual(['Geist', 'Inter', 'Plus Jakarta Sans']);
+    expect(tile('font_family:geist')).toHaveAttribute('aria-pressed', 'true');
+    await tap(tile('font_family:inter'));
+    expect(ROOT.dataset.glassFontFamily).toBe('inter');
+    expect(tile('font_family:inter')).toHaveAttribute('aria-pressed', 'true');
+    expect(tile('font_family:geist')).toHaveAttribute('aria-pressed', 'false');
     expect('.o_glass_size').toHaveCount(5);
     expect(queryAllTexts('.o_glass_size')).toEqual(['Default', '12 px', '14 px', '15 px', '16 px']);
     expect(tile('font_size:13')).toHaveAttribute('aria-pressed', 'true');
     await tap(tile('font_size:15'));
     expect(ROOT.dataset.glassFontSize).toBe('15');
-    expect('.o_glass_drawer_body input').toHaveCount(0); // no family picker, no external font loader
+    // no free text font field, no external font loader
+    expect('.o_glass_drawer_body input').toHaveCount(0);
+    expect('.o_glass_drawer_body a, .o_glass_drawer_body link').toHaveCount(0);
 });
 
 test.tags('muk_web_glass_theme');
-test('the PWA tab is a disabled placeholder without any control', async () => {
+test('a font family is saved, cancelled and kept by presets', async () => {
     await openDrawer();
-    for (const tab of ['pwa']) {
-        await tap(`#o_glass_tab_${tab}`);
-        expect('.o_glass_placeholder').toHaveCount(1);
-        expect('.o_glass_placeholder').toHaveAttribute('aria-disabled', 'true');
-        expect('.o_glass_drawer_body input, .o_glass_drawer_body button, .o_glass_drawer_body select').toHaveCount(0);
+    await tap('#o_glass_tab_fonts');
+    await tap(tile('font_family:lato'));
+    await tap('#o_glass_tab_style');
+    await tap(tile('variant:aurora'));
+    expect(ROOT.dataset.glassFontFamily).toBe('lato'); // a layout preset does not touch the font
+    await tap('.o_glass_drawer_reset');
+    expect(ROOT.dataset.glassFontFamily).toBe('lato');
+    await tap('.o_glass_drawer_cancel');
+    expect(ROOT.dataset.glassFontFamily).toBe('geist'); // the stored value comes back
+});
+
+test.tags('muk_web_glass_theme');
+test('the font family cannot reach the page unless it is on the whitelist', async () => {
+    const before = ROOT.dataset.glassFontFamily;
+    applyPreview(ROOT, { ...DEFAULTS, font_family: 'Instrument Sans' });
+    expect(ROOT.dataset.glassFontFamily).toBe(before);
+    applyPreview(ROOT, { ...DEFAULTS, font_family: "x'}</style><script>" });
+    expect(ROOT.dataset.glassFontFamily).toBe(before);
+    expect(SAVE_KEYS.includes('font_family')).toBe(true);
+});
+
+test.tags('muk_web_glass_theme');
+test('PWA tab: names, counter, uploads, colours, opens-on and window', async () => {
+    await openDrawer();
+    await tap('#o_glass_tab_pwa');
+    expect('.o_glass_placeholder').toHaveCount(0);
+    expect(queryAllTexts('.o_glass_pwa_upload .o_glass_toggle_title')).toEqual([
+        'Android icon', 'Android adaptive icon', 'iPhone and iPad icon', 'iPhone start screen',
+    ]);
+    expect('#o_glass_pwa_short_name').toHaveAttribute('maxlength', '12');
+    expect('.o_glass_pwa_len').toHaveText('0 / 12');
+    await setText('#o_glass_pwa_short_name', 'Acme Cloud');
+    expect('.o_glass_pwa_len').toHaveText('10 / 12');
+    await setText('#o_glass_pwa_name', 'Acme Cloud Platform');
+    expect('.o_glass_drawer_save').toHaveProperty('disabled', false);
+    expect(queryAllTexts('.o_glass_custom_label').includes('Top bar')).toBe(true);
+    await tap(tile('pwa_start:calendar'));
+    await tap(tile('pwa_display:fullscreen'));
+    expect(tile('pwa_start:calendar')).toHaveAttribute('aria-pressed', 'true');
+    expect(tile('pwa_display:fullscreen')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test.tags('muk_web_glass_theme');
+test('PWA tab: the adaptive icon takes PNG only, markup in names is plain text, and only changes are sent', async () => {
+    onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
+    await openDrawer();
+    await tap('#o_glass_tab_pwa');
+    expect('#o_glass_file_pwa_icon_maskable').toHaveAttribute('accept', 'image/png');
+    expect(uploadError({ type: 'image/jpeg', size: 10 }, 'pwa_icon_maskable')).not.toBe('');
+    expect(uploadError({ type: 'image/png', size: 10 }, 'pwa_icon_maskable')).toBe('');
+    expect(uploadError({ type: 'image/jpeg', size: 10 }, 'pwa_icon')).toBe('');
+    expect(uploadError({ type: 'image/svg+xml', size: 10 }, 'pwa_icon')).not.toBe('');
+    await setText('#o_glass_pwa_short_name', EVIL_SHORT.slice(0, 12));
+    await setText('#o_glass_pwa_name', EVIL);
+    expect(window.__glassPwn).toBe(undefined);
+    expect('.o_glass_drawer_body img').toHaveCount(0);
+    await tap('.o_glass_drawer_save');
+    const vals = saved[0][1];
+    expect(vals.glass_pwa_name).toBe(EVIL);
+    expect(vals.glass_pwa_start).toBe('home');
+    expect(vals.glass_pwa_display).toBe('standalone');
+    expect(vals.glass_pwa_theme_color).toBe('#2f5bd3');
+    for (const key of ['glass_pwa_icon', 'glass_pwa_icon_maskable', 'glass_pwa_icon_ios', 'glass_pwa_splash']) {
+        expect(key in vals).toBe(false); // untouched pictures are not re-sent
     }
+});
+
+test.tags('muk_web_glass_theme');
+test('PWA tab: a picked file is sent once, saved with Save, and can be removed', async () => {
+    onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
+    await openDrawer();
+    await tap('#o_glass_tab_pwa');
+    await chooseFile('#o_glass_file_pwa_icon', pngFile('icon.png'));
+    expect(queryAllTexts('.o_glass_pwa_upload .o_glass_upload_body')[0]).toMatch(/icon\.png/);
+    await chooseFile('#o_glass_file_pwa_splash', pngFile('start.svg', 'image/svg+xml'));
+    expect('.o_glass_pwa_upload .o_glass_hex_error').toHaveCount(1);
+    await tap('.o_glass_drawer_save');
+    expect(saved[0][1].glass_pwa_icon).toBe(PNG_B64);
+    expect('glass_pwa_splash' in saved[0][1]).toBe(false);
+});
+
+test.tags('muk_web_glass_theme');
+test('PWA colours: only strict #rrggbb values are accepted from the picker', async () => {
+    expect(SAVE_KEYS.includes('pwa_theme_color')).toBe(true);
+    expect(SAVE_KEYS.includes('pwa_bg_color')).toBe(true);
+    expect(toServerVals({ ...DEFAULTS, pwa_theme_color: '#112233' }).glass_pwa_theme_color).toBe('#112233');
 });
 
 // ----------------------------------------------------------------------

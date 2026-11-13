@@ -10,6 +10,23 @@
         </xpath>
     </template>
 
+    <!-- PWA head tags (W7): values are validated server side (#rrggbb, same-origin /web/glass/pwa/... URLs) and rendered as escaped attributes -->
+    <template id="webclient_bootstrap_pwa" inherit_id="web.webclient_bootstrap" priority="20">
+        <xpath expr="//t[@t-set='head_web']" position="before">
+            <t t-set="glass_pwa" t-value="request.env['ir.http']._glass_pwa_head()"/>
+        </xpath>
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="t-att-content">glass_pwa['theme_color']</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="t-att-href">glass_pwa['apple_icon'] or '/web/static/img/odoo-icon-ios.png'</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='apple-touch-icon']" position="after">
+            <link t-if="glass_pwa['splash']" rel="apple-touch-startup-image" t-att-href="glass_pwa['splash']"
+                media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"/>
+        </xpath>
+    </template>
+
     <!-- debranding "Powered by Odoo" on portal and website footers (web.brand_promotion) -->
     <template id="brand_promotion" inherit_id="web.brand_promotion">
         <xpath expr="//div[hasclass('o_brand_promotion')]" position="attributes">

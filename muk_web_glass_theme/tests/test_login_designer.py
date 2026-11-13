@@ -170,7 +170,7 @@ class TestLoginDesigner(HttpCase):
         # no glass option other than the login ones reaches the anonymous page
         self.assertEqual(
             set(root_attrs(html)),
-            {'data-glass-variant', 'data-glass-accent', 'data-glass-login-design', 'data-glass-login-bg', 'data-glass-login-mode'},
+            {'data-glass-variant', 'data-glass-accent', 'data-glass-font-family', 'data-glass-login-design', 'data-glass-login-bg', 'data-glass-login-mode'},
         )
 
     def test_failed_login_still_hides_user_existence(self):

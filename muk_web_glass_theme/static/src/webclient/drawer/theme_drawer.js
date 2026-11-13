@@ -13,21 +13,25 @@ import { Setting } from '@web/views/form/setting/setting';
 
 import { rovingFocus } from '../shell/utils';
 import {
-    BRANDING_KEYS,
     DEBRAND_ROWS,
-    LOGIN_KEYS,
+    FONT_FAMILIES,
+    HAS_FLAGS,
     LOGIN_PREVIEW_URL,
+    NON_PRESET_KEYS,
     TEMPLATES,
     TEXT_LIMITS,
+    UPLOAD_KEYS,
     applyPreview,
     expandHex,
     fontSizes,
     isHex,
+    isHex6,
     isHttpsUrl,
     isPlainText,
     loginSections,
     pickOptions,
     presetValues,
+    pwaSections,
     rectStyle,
     styleSections,
     styleToggles,
@@ -47,9 +51,14 @@ function readBase64(file) {
     });
 }
 
-/** The options a layout preset / reset must not touch: branding and login are not part of a preset. */
-function keepBrandAndLogin(draft) {
-    return Object.fromEntries([...BRANDING_KEYS, ...LOGIN_KEYS].map((key) => [key, draft[key]]));
+/** The options a layout preset / reset must not touch: font family, branding, login and app are not part of a preset. */
+function keepNonPreset(draft) {
+    return Object.fromEntries(NON_PRESET_KEYS.map((key) => [key, draft[key]]));
+}
+
+/** One value per upload key (`undefined` = unchanged for `uploads`). */
+function perUpload(value) {
+    return Object.fromEntries(Object.keys(UPLOAD_KEYS).map((key) => [key, value]));
 }
 
 /** CSS wireframe (no images) of one option tile. */
@@ -88,6 +97,8 @@ export class ThemeDrawer extends Component {
         this.sections = styleSections();
         this.toggles = styleToggles();
         this.sizes = fontSizes();
+        this.fonts = FONT_FAMILIES.map(([id, name]) => ({ id, name }));
+        this.pwa = pwaSections();
         this.debrandRows = DEBRAND_ROWS;
         this.login = loginSections();
         this.templates = TEMPLATES.map(([id, name, hue, chroma]) => ({
@@ -112,10 +123,10 @@ export class ThemeDrawer extends Component {
             },
             error: '',
             saving: false,
-            // W6 uploads: undefined = unchanged, false = remove, text = new picture (base64)
-            uploads: { favicon: undefined, login_bg_image: undefined },
-            fileNames: { favicon: '', login_bg_image: '' },
-            uploadErrors: { favicon: '', login_bg_image: '' },
+            // uploads (W6, W7): undefined = unchanged, false = remove, text = new picture (base64)
+            uploads: perUpload(undefined),
+            fileNames: perUpload(''),
+            uploadErrors: perUpload(''),
         });
         // The overlay can disappear without Cancel (closed by the service, shell replaced): never leave an
         // unsaved preview on <html>. A successful save stores the server answer first, so nothing is reverted then.
@@ -150,10 +161,13 @@ export class ThemeDrawer extends Component {
         ];
     }
 
-    get placeholderTabs() {
-        return {
-            pwa: _t('Installable app options arrive in a later update.'),
-        };
+    /** "n / 12" counter under the short name. */
+    get shortLen() {
+        return `${[...(this.state.draft.pwa_short_name || '')].length} / ${TEXT_LIMITS.pwa_short_name}`;
+    }
+
+    uploadLabel(key) {
+        return this.hasPicture(key) ? _t('Replace') : _t('Upload');
     }
 
     // ------------------------------------------------------------------
@@ -202,8 +216,7 @@ export class ThemeDrawer extends Component {
         if (pending !== undefined) {
             return pending !== false;
         }
-        const flag = key === 'favicon' ? 'has_favicon' : 'has_login_bg';
-        return !!this.company?.glass?.[flag];
+        return !!this.company?.glass?.[HAS_FLAGS[key]];
     }
 
     get canSave() {
@@ -213,6 +226,7 @@ export class ThemeDrawer extends Component {
             !this.hexInvalid('light') &&
             !this.hexInvalid('dark') &&
             !this.urlInvalid &&
+            !this.pwa.colours.some(([key]) => !isHex6(this.state.draft[key])) &&
             !Object.keys(TEXT_LIMITS).some((key) => this.textInvalid(key))
         );
     }
@@ -245,7 +259,7 @@ export class ThemeDrawer extends Component {
                 line_search: draft.line_search,
                 bookmarks: draft.bookmarks,
                 lang_switch: draft.lang_switch,
-                ...keepBrandAndLogin(draft),
+                ...keepNonPreset(draft),
             });
             this.clearCustom();
         } else {
@@ -279,6 +293,14 @@ export class ThemeDrawer extends Component {
         this.state.error = '';
     }
 
+    /** `<input type="color">` always yields `#rrggbb`; anything else is dropped. */
+    onColor(key, ev) {
+        if (isHex6(ev.target.value)) {
+            this.state.draft[key] = ev.target.value;
+        }
+        this.state.error = '';
+    }
+
     onUrl(ev) {
         this.state.draft.help_url = ev.target.value.trim();
         this.state.error = '';
@@ -291,7 +313,7 @@ export class ThemeDrawer extends Component {
         if (!file) {
             return;
         }
-        const problem = uploadError(file);
+        const problem = uploadError(file, key);
         this.state.uploadErrors[key] = problem;
         if (problem) {
             return;
@@ -330,7 +352,7 @@ export class ThemeDrawer extends Component {
     }
 
     reset() {
-        Object.assign(this.state.draft, presetValues(this.state.draft.variant), keepBrandAndLogin(this.state.draft));
+        Object.assign(this.state.draft, presetValues(this.state.draft.variant), keepNonPreset(this.state.draft));
         this.clearCustom();
         this.state.error = '';
         this.preview();
@@ -359,7 +381,7 @@ export class ThemeDrawer extends Component {
             this.company.glass = saved;
             this.committed = true;
             applyPreview(this.rootEl, pickOptions(saved));
-            this.state.uploads = { favicon: undefined, login_bg_image: undefined };
+            this.state.uploads = perUpload(undefined);
             this.notification.add(
                 _t('Theme saved for all users of %s.', this.companyName),
                 { type: 'success' }

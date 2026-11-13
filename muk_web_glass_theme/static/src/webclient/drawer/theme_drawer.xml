@@ -120,8 +120,24 @@
                     </section>
                 </t>
 
-                <!-- Fonts: size scale only (families come later) -->
+                <!-- Fonts (W7): bundled families + size scale -->
                 <t t-elif="state.tab === 'fonts'">
+                    <section class="o_glass_drawer_section">
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_family">Font</h3>
+                        <div class="o_glass_fonts" role="group" aria-labelledby="o_glass_sec_family">
+                            <button t-foreach="fonts" t-as="font" t-key="font.id" type="button"
+                                class="o_glass_tile o_glass_font"
+                                t-att-class="{ selected: isSelected('font_family', font.id) }"
+                                t-att-data-option="'font_family:' + font.id"
+                                t-att-data-font="font.id"
+                                t-att-aria-pressed="isSelected('font_family', font.id) ? 'true' : 'false'"
+                                t-on-click="() => this.setOption('font_family', font.id)">
+                                <span class="o_glass_font_aa" aria-hidden="true">Aa</span>
+                                <span class="o_glass_tile_label" t-esc="font.name"/>
+                            </button>
+                        </div>
+                        <p class="o_glass_drawer_hint">All fonts are bundled with the theme: nothing is loaded from other websites.</p>
+                    </section>
                     <section class="o_glass_drawer_section">
                         <h3 class="o_glass_drawer_label" id="o_glass_sec_size">Text size</h3>
                         <div class="o_glass_sizes" role="group" aria-labelledby="o_glass_sec_size">
@@ -134,7 +150,6 @@
                                 <t t-esc="size[1]"/>
                             </button>
                         </div>
-                        <p class="o_glass_drawer_hint">Font families arrive in a later update.</p>
                     </section>
                 </t>
 
@@ -289,13 +304,81 @@
                     </button>
                 </t>
 
-                <!-- PWA: placeholder (W7) -->
+                <!-- Progressive Web App (W7) -->
                 <t t-else="">
-                    <div class="o_glass_placeholder" role="status" aria-disabled="true">
-                        <i class="fa fa-lock" aria-hidden="true"/>
-                        <span class="o_glass_placeholder_title">Coming in a later update</span>
-                        <span class="o_glass_placeholder_text" t-esc="placeholderTabs[state.tab]"/>
-                    </div>
+                    <p class="o_glass_drawer_hint">The app people install from their browser (Install App in the user menu). Applies to <b t-esc="companyName"/>.</p>
+                    <section class="o_glass_drawer_section">
+                        <label class="o_glass_drawer_label" for="o_glass_pwa_name">App name</label>
+                        <input type="text" class="o_glass_input" id="o_glass_pwa_name" maxlength="60" autocomplete="off"
+                            t-att-value="state.draft.pwa_name"
+                            t-att-class="{ 'is-invalid': textInvalid('pwa_name') }"
+                            t-att-aria-invalid="textInvalid('pwa_name') ? 'true' : 'false'"
+                            t-on-input="(ev) => this.onText('pwa_name', ev)"/>
+                        <label class="o_glass_drawer_label" for="o_glass_pwa_short_name">Name under the icon</label>
+                        <input type="text" class="o_glass_input" id="o_glass_pwa_short_name" maxlength="12" autocomplete="off"
+                            aria-describedby="o_glass_pwa_short_hint"
+                            t-att-value="state.draft.pwa_short_name"
+                            t-att-class="{ 'is-invalid': textInvalid('pwa_short_name') }"
+                            t-att-aria-invalid="textInvalid('pwa_short_name') ? 'true' : 'false'"
+                            t-on-input="(ev) => this.onText('pwa_short_name', ev)"/>
+                        <span id="o_glass_pwa_short_hint" class="o_glass_drawer_hint o_glass_pwa_count">
+                            <span>Keep it short so it fits under the icon. Empty uses the default name.</span>
+                            <span class="o_glass_pwa_len" t-esc="shortLen"/>
+                        </span>
+                    </section>
+                    <section class="o_glass_drawer_section">
+                        <h3 class="o_glass_drawer_label">Icons and start screen</h3>
+                        <div t-foreach="pwa.uploads" t-as="row" t-key="row[0]" class="o_glass_upload o_glass_pwa_upload">
+                            <span class="o_glass_upload_mark" aria-hidden="true"><i class="fa fa-picture-o"/></span>
+                            <div class="o_glass_upload_body">
+                                <span class="o_glass_toggle_title" t-esc="row[1]"/>
+                                <span class="o_glass_drawer_hint"><t t-esc="row[2]"/>. 2 MB at most (re-encoded on save, never SVG). <t t-if="state.fileNames[row[0]]">New: <b t-esc="state.fileNames[row[0]]"/> (saved with Save)</t><t t-elif="hasPicture(row[0])">A picture is set.</t></span>
+                                <div class="o_glass_upload_actions">
+                                    <label class="o_glass_upload_btn" t-att-for="'o_glass_file_' + row[0]" t-esc="uploadLabel(row[0])"/>
+                                    <input type="file" class="o_glass_file" t-att-id="'o_glass_file_' + row[0]"
+                                        t-att-accept="row[0] === 'pwa_icon_maskable' ? 'image/png' : 'image/png,image/jpeg,image/webp'"
+                                        t-on-change="(ev) => this.onFile(row[0], ev)"/>
+                                    <button t-if="hasPicture(row[0])" type="button" class="o_glass_link_btn" t-on-click="() => this.removePicture(row[0])">Remove</button>
+                                </div>
+                                <span t-if="state.uploadErrors[row[0]]" class="o_glass_hex_error" role="alert" t-esc="state.uploadErrors[row[0]]"/>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="o_glass_drawer_section o_glass_custom">
+                        <h3 class="o_glass_drawer_label">Colours</h3>
+                        <div t-foreach="pwa.colours" t-as="row" t-key="row[0]" class="o_glass_custom_row">
+                            <label class="o_glass_custom_label" t-att-for="'o_glass_color_' + row[0]" t-esc="row[1]"/>
+                            <span class="o_glass_pwa_hex" t-esc="state.draft[row[0]]"/>
+                            <input type="color" class="o_glass_color" t-att-id="'o_glass_color_' + row[0]"
+                                t-att-value="state.draft[row[0]]"
+                                t-on-input="(ev) => this.onColor(row[0], ev)"/>
+                        </div>
+                    </section>
+                    <section class="o_glass_drawer_section">
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_pwa_start">Opens on</h3>
+                        <div class="o_glass_chips" role="group" aria-labelledby="o_glass_sec_pwa_start">
+                            <button t-foreach="pwa.starts" t-as="opt" t-key="opt[0]" type="button"
+                                class="o_glass_tile o_glass_chip_btn"
+                                t-att-class="{ selected: isSelected('pwa_start', opt[0]) }"
+                                t-att-data-option="'pwa_start:' + opt[0]"
+                                t-att-aria-pressed="isSelected('pwa_start', opt[0]) ? 'true' : 'false'"
+                                t-on-click="() => this.setOption('pwa_start', opt[0])">
+                                <t t-esc="opt[1]"/>
+                            </button>
+                        </div>
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_pwa_display">Window</h3>
+                        <div class="o_glass_chips" role="group" aria-labelledby="o_glass_sec_pwa_display">
+                            <button t-foreach="pwa.displays" t-as="opt" t-key="opt[0]" type="button"
+                                class="o_glass_tile o_glass_chip_btn"
+                                t-att-class="{ selected: isSelected('pwa_display', opt[0]) }"
+                                t-att-data-option="'pwa_display:' + opt[0]"
+                                t-att-aria-pressed="isSelected('pwa_display', opt[0]) ? 'true' : 'false'"
+                                t-on-click="() => this.setOption('pwa_display', opt[0])">
+                                <t t-esc="opt[1]"/>
+                            </button>
+                        </div>
+                        <span class="o_glass_drawer_hint">Opens on a screen only when its app is installed; otherwise Home. Changes apply after the app is installed again.</span>
+                    </section>
                 </t>
             </div>
 

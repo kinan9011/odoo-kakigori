@@ -14,6 +14,9 @@ GLASS_KEYS = {
     'brand_name', 'help_url', 'debrand', 'debrand_title', 'debrand_powered', 'debrand_email', 'debrand_menu',
     'debrand_errors', 'debrand_upgrade', 'debrand_db', 'login_design', 'login_bg', 'login_mode',
     'login_headline', 'login_subtext', 'login_logo', 'has_favicon', 'has_login_bg',
+    # W7
+    'font_family', 'pwa_name', 'pwa_short_name', 'pwa_theme_color', 'pwa_bg_color', 'pwa_start', 'pwa_display',
+    'has_pwa_icon', 'has_pwa_icon_maskable', 'has_pwa_icon_ios', 'has_pwa_splash',
 }
 SECRET_HINTS = ('key', 'token', 'secret', 'password', 'smtp', 'vat')
 
