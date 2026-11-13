@@ -1,0 +1,47 @@
+{
+    'name': 'MuK Frost Glass Theme',
+    'summary': 'Frost glass look for the MuK Odoo Community Backend Theme',
+    'description': """
+        Frost glass design layer on top of the MuK Backend Theme.
+        Cosmetic only: it restyles the backend and adds no security features.
+    """,
+    'version': '19.0.1.0.0',
+    'category': 'Themes/Backend',
+    'license': 'LGPL-3',
+    'author': 'MuK IT',
+    'website': 'http://www.mukit.at',
+    'contributors': [
+        'Mathias Markl <mathias.markl@mukit.at>',
+    ],
+    'depends': [
+        'muk_web_theme',
+    ],
+    'excludes': [
+        'web_enterprise',
+    ],
+    'data': [
+        'security/ir.model.access.csv',
+    ],
+    'assets': {
+        'web._assets_primary_variables': [
+            (
+                'after',
+                'muk_web_theme/static/src/scss/variables.scss',
+                'muk_web_glass_theme/static/src/scss/primary_variables.scss',
+            ),
+        ],
+        'web.assets_backend': [
+            'muk_web_glass_theme/static/src/webclient/**/*.scss',
+        ],
+        'web.assets_web_dark': [
+            'muk_web_glass_theme/static/src/scss/dark.scss',
+        ],
+        'web.assets_unit_tests': [
+            'muk_web_glass_theme/static/tests/**/*.test.js',
+        ],
+    },
+    'installable': True,
+    'application': False,
+    'auto_install': False,
+    'uninstall_hook': '_uninstall_cleanup',
+}

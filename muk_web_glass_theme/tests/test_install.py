@@ -1,0 +1,49 @@
+from __future__ import annotations
+
+from odoo.tests.common import TransactionCase, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestInstall(TransactionCase):
+    """Prove the glass theme installs and registers its assets."""
+
+    def test_module_is_installed(self):
+        module = self.env['ir.module.module'].search(
+            [('name', '=', 'muk_web_glass_theme')]
+        )
+        self.assertEqual(module.state, 'installed')
+        self.assertEqual(module.latest_version.split('.')[:2], ['19', '0'])
+
+    def test_depends_on_muk_web_theme(self):
+        module = self.env['ir.module.module'].search(
+            [('name', '=', 'muk_web_glass_theme')]
+        )
+        self.assertEqual(module.dependencies_id.mapped('name'), ['muk_web_theme'])
+
+    def test_assets_are_registered_after_the_base_theme(self):
+        asset = self.env['ir.asset']
+        for bundle, ours, theirs in (
+            (
+                'web._assets_primary_variables',
+                'muk_web_glass_theme/static/src/scss/primary_variables.scss',
+                'muk_web_theme/static/src/scss/variables.scss',
+            ),
+            (
+                'web.assets_backend',
+                'muk_web_glass_theme/static/src/webclient/glass.scss',
+                'muk_web_theme/static/src/webclient/navbar/navbar.scss',
+            ),
+        ):
+            with self.subTest(bundle=bundle):
+                paths = [path for path, *_rest in asset._get_asset_paths(bundle, {})]
+                paths = [p.lstrip('/') for p in paths]
+                self.assertIn(ours, paths)
+                if theirs in paths:
+                    self.assertGreater(paths.index(ours), paths.index(theirs))
+
+    def test_no_model_access_rules_by_default(self):
+        self.assertFalse(
+            self.env['ir.model.data'].search_count(
+                [('module', '=', 'muk_web_glass_theme'), ('model', '=', 'ir.model.access')]
+            )
+        )

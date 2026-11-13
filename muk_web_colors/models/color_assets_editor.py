@@ -3,7 +3,8 @@ from __future__ import annotations
 import base64
 import re
 
-from odoo import api, models
+from odoo import _, api, models
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tools import misc
 
 from odoo.addons.base.models.assetsbundle import EXTENSIONS
@@ -14,6 +15,15 @@ class ColorAssetsEditor(models.AbstractModel):
 
     _name = 'muk_web_colors.color_assets_editor'
     _description = 'Color Assets Utils'
+
+    # Strict allow-list for every value written into a customized SCSS file.
+    # Only ``#rgb`` / ``#rrggbb`` (what the color widget emits; alpha hex is not
+    # supported by every SCSS compiler and a compile error breaks the backend).
+    # ``fullmatch`` so a trailing newline cannot slip past a ``$`` anchor.
+    # Anything else (named colors, functions, ``;``, braces, ``@``, comments,
+    # ``url(``) is rejected.
+    COLOR_REGEX = re.compile(r'#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})')
+    BUNDLE_REGEX = re.compile(r'[\w.]+')
 
     # ----------------------------------------------------------
     # Helper
@@ -31,7 +41,7 @@ class ColorAssetsEditor(models.AbstractModel):
         :return: the parsed URL components, or ``False`` when it does not match
         """
         regex = re.compile(r'^(/_custom/([^/]+))?/(\w+)/([/\w]+\.\w+)$')
-        match = regex.match(url)
+        match = regex.fullmatch(url)
         if not match:
             return False
         return {
@@ -48,24 +58,62 @@ class ColorAssetsEditor(models.AbstractModel):
 
     @api.model
     def _get_colors_asset(self, custom_url: str) -> models.BaseModel:
-        """Return the ``ir.asset`` record overriding the color asset."""
-        return self.env['ir.asset'].search([('path', 'like', custom_url)])
+        """Return the ``ir.asset`` record(s) whose path is exactly ``custom_url``.
+
+        The path is matched exactly (with or without a leading slash); a
+        ``like`` search would also hit unrelated assets containing it.
+        """
+        path = custom_url.lstrip('/\\')
+        return self.env['ir.asset'].search([('path', 'in', [path, f'/{path}'])])
+
+    @api.model
+    def _check_color_url(self, url: str, bundle: str) -> None:
+        """Only allow SCSS files below a module ``static`` folder.
+
+        :raises ValidationError: for any other URL (e.g. an arbitrary addon file)
+        """
+        # ``url`` and ``bundle`` are checked on their own: a crafted bundle must
+        # not supply the ``static/`` segment of the concatenated custom URL
+        info = self._get_color_info_from_url(url)
+        if (
+            not isinstance(bundle, str)
+            or not self.BUNDLE_REGEX.fullmatch(bundle)
+            or not info
+            or info['customized']
+            or not info['resource_path'].startswith('static/')
+            or not info['resource_path'].endswith('.scss')
+        ):
+            raise ValidationError(_('Invalid color asset URL.'))
+
+    @api.model
+    def _check_color_admin(self) -> None:
+        """Only system administrators may change or reset color assets."""
+        if not self.env.is_system():
+            raise AccessError(_('Only administrators can change the theme colors.'))
+
+    @api.model
+    def _get_default_colors(self, url: str) -> bytes:
+        """Return the raw color asset content shipped with the module."""
+        try:
+            with misc.file_open(url.strip('/'), 'rb', filter_ext=EXTENSIONS) as f:
+                return f.read()
+        except (FileNotFoundError, ValueError):
+            # same error as a rejected URL: no oracle for existing addon files
+            raise ValidationError(_('Invalid color asset URL.')) from None
 
     @api.model
     def _get_colors_from_url(self, url: str, bundle: str) -> bytes:
         """Return the raw color asset content, preferring a customized copy."""
+        self._check_color_url(url, bundle)
         custom_url = self._get_custom_colors_url(url, bundle)
-        url_info = self._get_color_info_from_url(custom_url)
-        if url_info['customized']:
-            attachment = self._get_colors_attachment(custom_url)
-            if attachment:
-                return base64.b64decode(attachment.datas)
-        with misc.file_open(url.strip('/'), 'rb', filter_ext=EXTENSIONS) as f:
-            return f.read()
+        attachment = self._get_colors_attachment(custom_url)
+        if attachment:
+            return base64.b64decode(attachment.datas)
+        return self._get_default_colors(url)
 
     def _get_color_variable(self, content: str, variable: str) -> str | bool:
         """Extract the value of a single ``$mk_`` color variable from content."""
-        value = re.search(rf'\$mk_{variable}\:?\s(.*?);', content)
+        value = re.search(rf'\$mk_{re.escape(variable)}\:?\s(.*?);', content)
         return value and value.group(1)
 
     def _get_color_variables(self, content: str, variables: list[str]) -> dict:
@@ -73,11 +121,27 @@ class ColorAssetsEditor(models.AbstractModel):
         return {var: self._get_color_variable(content, var) for var in variables}
 
     def _replace_color_variables(self, content: str, variables: list[dict]) -> str:
-        """Return content with each given color variable set to its new value."""
+        """Return content with each given color variable set to its new value.
+
+        All values are validated against :attr:`COLOR_REGEX` before anything is
+        substituted, so no untrusted text can reach the SCSS source.
+
+        :raises ValidationError: when a value is not a valid hex color
+        """
         for variable in variables:
+            value = variable.get('value')
+            if not isinstance(value, str) or not self.COLOR_REGEX.fullmatch(value):
+                raise ValidationError(
+                    _(
+                        'Invalid color value for %(name)s: use a hex color like #1A2B3C.',
+                        name=variable.get('name'),
+                    )
+                )
+        for variable in variables:
+            name, value = variable['name'], variable['value']
             content = re.sub(
-                rf'{variable["name"]}\:?\s(.*?);',
-                f'{variable["name"]}: {variable["value"]};',
+                rf'\$mk_{re.escape(name)}\:?\s(.*?);',
+                lambda _match, name=name, value=value: f'$mk_{name}: {value};',
                 content,
             )
         return content
@@ -105,7 +169,7 @@ class ColorAssetsEditor(models.AbstractModel):
                 'target': url,
                 'directive': 'replace',
             }
-            target_asset = self._get_colors_asset(asset_url)
+            target_asset = self._get_colors_asset(asset_url)[:1]
             if target_asset:
                 asset_values['name'] = '%s override' % target_asset.name
                 asset_values['bundle'] = target_asset.bundle
@@ -129,19 +193,48 @@ class ColorAssetsEditor(models.AbstractModel):
         self, url: str, bundle: str, variables: list[str]
     ) -> dict:
         """Return the current values of the given color variables for a bundle."""
+        self._check_color_admin()
         content = self._get_colors_from_url(url, bundle)
         return self._get_color_variables(content.decode('utf-8'), variables)
 
     def replace_color_variables_values(
         self, url: str, bundle: str, variables: list[dict]
     ) -> None:
-        """Apply new color variable values and save the customized asset."""
+        """Apply new color variable values and save the customized asset.
+
+        An empty value (``None``, ``False``, ``''``) resets that variable to
+        the module default (or is skipped when the module defines none);
+        invalid values are rejected. Values equal to the stored one are left
+        untouched (so a legacy value does not block saving other colors), and
+        nothing is saved when the content would not change.
+        """
+        self._check_color_admin()
         original = self._get_colors_from_url(url, bundle).decode('utf-8')
-        content = self._replace_color_variables(original, variables)
-        self._save_color_asset(url, bundle, content)
+        defaults = None
+        resolved = []
+        for variable in variables:
+            value = variable.get('value')
+            if value == self._get_color_variable(original, variable['name']):
+                continue
+            if not (value is None or value is False or value == ''):
+                resolved.append(variable)
+                continue
+            if defaults is None:
+                defaults = self._get_color_variables(
+                    self._get_default_colors(url).decode('utf-8'),
+                    [var['name'] for var in variables],
+                )
+            default = defaults.get(variable['name'])
+            if default and self.COLOR_REGEX.fullmatch(default):
+                resolved.append({'name': variable['name'], 'value': default})
+        content = self._replace_color_variables(original, resolved)
+        if content != original:
+            self._save_color_asset(url, bundle, content)
 
     def reset_color_asset(self, url: str, bundle: str) -> None:
         """Remove the customized attachment and asset for a color bundle."""
+        self._check_color_admin()
+        self._check_color_url(url, bundle)
         custom_url = self._get_custom_colors_url(url, bundle)
         self._get_colors_attachment(custom_url).unlink()
         self._get_colors_asset(custom_url).unlink()

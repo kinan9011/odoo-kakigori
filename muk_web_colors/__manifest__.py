@@ -4,7 +4,7 @@
     'description': """
         This module gives you options to customize the theme colors.
     """,
-    'version': '19.0.1.0.9',
+    'version': '19.0.1.1.0',
     'category': 'Tools/UI',
     'license': 'LGPL-3',
     'author': 'MuK IT',
