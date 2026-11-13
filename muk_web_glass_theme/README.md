@@ -88,6 +88,14 @@ Rules for the upcoming waves:
 - Every value that reaches CSS/SCSS/HTML/URLs is validated server-side.
 - Uploads allow-listed to png/jpeg/webp, never SVG.
 
+## Components (W2)
+
+Pure SCSS in `static/src/webclient/components/` (`controls`, `indicators`, `navigation`, `overlays`, `type`). Odoo 19
+hooks are the **un-prefixed** Bootstrap CSS variables (`--btn-*`, `--dropdown-*`, `--nav-tabs-*`, `--modal-*`, ...), not `--bs-*`.
+The button style tokens are `--glass-btn-bg` / `--glass-btn-fg` / `--btn-r` (Odoo owns `--btn-bg`). The `font-size` option
+scales the root (`.875rem` == company font size), so rem-based components follow it. Overlays use `--pop` and never blur.
+Check/dash/knob glyphs are static percent-encoded `data:` URIs (one set per mode); no user data reaches any selector or `url()`.
+
 ## Tests
 
 From the repository root (Docker, fresh database, installs the modules and runs

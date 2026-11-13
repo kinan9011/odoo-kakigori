@@ -1,0 +1,278 @@
+// Frost glass theme W2: tabs (4 styles), breadcrumb, pager, statusbar as segmented breadcrumb.
+// Tab style comes from <html data-glass-tabs>; underline is the default when the attribute is missing.
+
+:root[data-glass-variant] {
+
+    // ------------------------------------------------------------------
+    // Tabs: .nav-tabs (notebook, settings, ...). Default = underline.
+    // ------------------------------------------------------------------
+    .nav-tabs {
+        --nav-tabs-border-width: 0px;
+        --nav-tabs-border-radius: 0px;
+        --nav-tabs-border-color: transparent;
+        --nav-tabs-link-hover-border-color: transparent;
+        --nav-tabs-link-active-color: var(--fg);
+        --nav-tabs-link-active-bg: transparent;
+        --nav-tabs-link-active-border-color: transparent;
+        --nav-link-color: var(--muted);
+        --nav-link-hover-color: var(--fg);
+        --nav-link-font-weight: 500;
+        --nav-link-padding-x: 2px;
+        --nav-link-padding-y: 0px;
+        gap: 18px;
+        background-color: transparent; // Odoo paints notebook tab rows with the (light) view background
+        border-bottom: 1px solid var(--border);
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            min-height: calc(36px * var(--fz));
+            margin: 0 0 -1px;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 500;
+            transition: color var(--glass-dur) var(--glass-ease), background-color var(--glass-dur) var(--glass-ease),
+                border-color var(--glass-dur) var(--glass-ease);
+
+            &:hover {
+                color: var(--fg);
+                border-bottom-color: transparent;
+            }
+            &:focus-visible {
+                outline: 0;
+                box-shadow: var(--focus-ring);
+            }
+            &.active,
+            &.active:hover {
+                color: var(--fg);
+                background: transparent;
+                border-bottom-color: var(--acc);
+            }
+            &.disabled {
+                opacity: .45;
+            }
+            &.o_page_invalid {
+                color: var(--bad);
+            }
+        }
+    }
+    // Vertical notebooks keep the underline look as a left bar
+    .o_notebook.vertical .nav-tabs {
+        border-bottom: 0;
+        gap: 2px;
+        .nav-link {
+            border-bottom: 0;
+            border-left: 2px solid transparent;
+            &.active {
+                border-left-color: var(--acc);
+            }
+        }
+    }
+
+    &[data-glass-tabs="pills"] .nav-tabs {
+        gap: 4px;
+        border-bottom: 0;
+        .nav-link {
+            min-height: calc(30px * var(--fz));
+            padding: 0 calc(14px * var(--fz));
+            margin: 0 0 8px;
+            border-radius: 999px;
+            border: 0;
+            &.active,
+            &.active:hover {
+                background: var(--acc);
+                color: var(--acc-fg);
+            }
+        }
+    }
+    &[data-glass-tabs="boxed"] .nav-tabs {
+        gap: 6px;
+        border-bottom: 0;
+        .nav-link {
+            min-height: calc(30px * var(--fz));
+            padding: 0 calc(12px * var(--fz));
+            margin: 0 0 8px;
+            border: 1px solid var(--border-strong);
+            border-radius: calc(var(--r) - 4px);
+            background: var(--glass-2);
+            &.active,
+            &.active:hover {
+                background: var(--acc-soft);
+                border-color: var(--acc);
+                color: var(--acc);
+            }
+        }
+    }
+    &[data-glass-tabs="segmented"] .nav-tabs {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        margin-bottom: 8px;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--r) - 2px);
+        background: var(--hover);
+        .nav-link {
+            min-height: calc(28px * var(--fz));
+            padding: 0 calc(12px * var(--fz));
+            margin: 0;
+            border: 0;
+            border-radius: calc(var(--r) - 5px);
+            &.active,
+            &.active:hover {
+                background: var(--solid);
+                color: var(--fg);
+                box-shadow: var(--seg-shadow);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Breadcrumb
+    // ------------------------------------------------------------------
+    .breadcrumb {
+        --breadcrumb-divider: "\203A";
+        --breadcrumb-divider-color: var(--muted);
+        --breadcrumb-item-active-color: var(--fg);
+        font-size: calc(13.5px * var(--fz));
+        font-weight: 500;
+        .breadcrumb-item {
+            a {
+                color: var(--muted);
+                font-weight: 500;
+                text-decoration: none;
+                &:hover {
+                    color: var(--fg);
+                }
+                &:focus-visible {
+                    outline: 0;
+                    border-radius: 3px;
+                    box-shadow: var(--focus-ring);
+                }
+            }
+        }
+    }
+    .o_last_breadcrumb_item {
+        color: var(--fg);
+        font-weight: 600;
+    }
+
+    // ------------------------------------------------------------------
+    // Pager
+    // ------------------------------------------------------------------
+    .o_pager {
+        .o_pager_counter {
+            color: var(--muted);
+            font-size: calc(12.5px * var(--fz));
+            font-variant-numeric: tabular-nums;
+        }
+        .o_pager_previous,
+        .o_pager_next {
+            // Bootstrap's .rounded-start / .rounded-end are !important
+            width: calc(30px * var(--fz));
+            min-height: calc(30px * var(--fz));
+            padding: 0;
+            background: var(--glass-2);
+            color: var(--fg);
+            border: 1px solid var(--border-strong);
+            border-radius: calc(var(--r) - 5px) !important;
+        }
+    }
+
+    // Sticky form header strip: Odoo paints it with the compile-time $body-bg (stays light in Community dark mode,
+    // which made the controls inside unreadable). Full form layout is W4; this only keeps W2 components legible.
+    .o_form_view .o_form_statusbar {
+        background-color: var(--glass);
+        -webkit-backdrop-filter: var(--glass-bf);
+        backdrop-filter: var(--glass-bf);
+    }
+
+    // ------------------------------------------------------------------
+    // Statusbar as segmented breadcrumb. Native arrows (clip-path + ::before borders) are removed;
+    // stages are text segments separated by chevrons, the current stage is an accent pill.
+    // DOM order is reversed (row-reverse) in Odoo: o_last = leftmost, o_first = rightmost.
+    // ------------------------------------------------------------------
+    // The pill look is drawn by an absolutely positioned ::before: Odoo's adjustVisibleItems() folds items into a
+    // dropdown as soon as root.height > firstItem.height, so the container itself must not gain padding / border.
+    .o_field_statusbar > .o_statusbar_status {
+        position: relative;
+        isolation: isolate;
+        align-items: center;
+        align-self: center;
+        flex-flow: row-reverse wrap;
+        gap: 4px 16px;
+        margin-inline: 6px;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: -4px -6px;
+            z-index: -1;
+            border: 1px solid var(--border);
+            border-radius: calc(var(--r) - 2px);
+            background: var(--hover);
+            pointer-events: none;
+        }
+
+        > .o_arrow_button.o_arrow_button:not(.d-none) {
+            --btn-padding-x: calc(10px * var(--fz));
+            position: relative;
+            min-height: calc(28px * var(--fz));
+            margin: 0;
+            padding: 0 calc(10px * var(--fz));
+            clip-path: none;
+            border: 0;
+            border-radius: calc(var(--r) - 5px);
+            background: transparent;
+            color: var(--muted);
+            font-size: calc(12.5px * var(--fz));
+            font-weight: 500;
+            box-shadow: none;
+
+            &::before {
+                content: none;
+            }
+            // chevron towards the next stage (to the right of every stage except the rightmost)
+            &:not(.o_first)::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                right: -11px;
+                width: 5px;
+                height: 5px;
+                border-top: 1.5px solid var(--muted);
+                border-right: 1.5px solid var(--muted);
+                transform: translateY(-50%) rotate(45deg);
+                pointer-events: none;
+            }
+            &:hover,
+            &:focus {
+                background: var(--hover);
+                color: var(--fg);
+            }
+            &:focus-visible {
+                outline: 0;
+                box-shadow: var(--focus-ring);
+            }
+            &:disabled {
+                opacity: 1;
+                &:not(.o_arrow_button_current) {
+                    color: var(--muted);
+                    &:hover,
+                    &:focus {
+                        color: var(--muted);
+                        background: transparent;
+                    }
+                }
+            }
+            &.o_arrow_button_current,
+            &.o_arrow_button_current:disabled {
+                background: var(--acc);
+                color: var(--acc-fg);
+                font-weight: 600;
+            }
+        }
+    }
+}

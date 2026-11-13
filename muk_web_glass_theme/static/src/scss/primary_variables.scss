@@ -54,8 +54,8 @@ $glass-tokens-common: (
     "acc-soft": "color-mix(in oklch, var(--acc) 12%, transparent)",
     "dash": "var(--acc)",
     "btn-r": "var(--r-sm)",
-    "btn-bg": "var(--primary)",
-    "btn-fg": "var(--primary-fg)",
+    "glass-btn-bg": "var(--primary)",
+    "glass-btn-fg": "var(--primary-fg)",
     "fld-bg": "var(--hover)",
     "fld-bd": "1px solid var(--border)",
     "fld-bb": "1px solid var(--border)",
@@ -90,11 +90,11 @@ $glass-tokens-light: (
     "tl": ".45",
     "avl": ".9",
     "avf": ".4",
-    "ok": "oklch(.5 .13 150)",
+    "ok": "oklch(.47 .13 150)",
     "ok-s": "oklch(.62 .14 150 / .14)",
-    "warn": "oklch(.55 .13 70)",
+    "warn": "oklch(.5 .13 70)",
     "warn-s": "oklch(.75 .14 75 / .18)",
-    "bad": "oklch(.54 .19 25)",
+    "bad": "oklch(.51 .19 25)",
     "bad-s": "oklch(.62 .2 25 / .12)",
 );
 
@@ -130,6 +130,8 @@ $glass-tokens-dark: (
 );
 
 // Variants: shared overrides + per-mode overrides. "clear" = the base tokens.
+// Note: light "ok" (.5->.47), "warn" (.55->.5) and "bad" (.54->.51) deviate from the design too (W2: status pills,
+// tone text on the soft tint over the strongest aurora blob must reach 4.5:1, tests/test_contrast.py).
 // Note: aurora "muted" and light "acc-l" deviate from the design (WCAG AA on the most
 // transparent glass over the strongest blob, see tests/test_contrast.py).
 $glass-variants: (
@@ -150,6 +152,20 @@ $glass-variants: (
     ),
 );
 
+// Native Odoo tag palette ($o-colors index -> OKLCH hue of the native color). Index 0 is neutral.
+// Hues computed from the 12 colors of web/static/src/scss/secondary_variables.scss.
+$glass-tag-hues: (1: 27, 2: 59, 3: 90, 4: 254, 5: 337, 6: 43, 7: 189, 8: 268, 9: 358, 10: 147, 11: 296);
+
+// Static check / dash glyphs (data: URIs cannot read CSS variables, so one set per mode).
+// Percent-encoded on purpose: no raw quotes, no literal scheme prefix, no external reference.
+@function glass-glyph($path, $color) {
+    @return unquote("url(data:image/svg+xml,%3Csvg%20xmlns=%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox=%270%200%2020%2020%27%3E%3Cpath%20fill=%27none%27%20stroke=%27#{$color}%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20stroke-width=%273%27%20d=%27#{$path}%27/%3E%3C/svg%3E)");
+}
+$glass-check-path: "m6%2010%203%203%206-6";
+$glass-dash-path: "M6%2010h8";
+$glass-glyph-light: "%23fff";
+$glass-glyph-dark: "%23111";
+
 @mixin glass-emit($tokens) {
     @each $name, $value in $tokens {
         --#{$name}: #{$value};
@@ -166,6 +182,9 @@ $glass-variants: (
             @include glass-emit($glass-tokens-common);
         }
         @include glass-emit($mode-tokens);
+        $glyph: if($mode == "dark", $glass-glyph-dark, $glass-glyph-light);
+        --glass-chk: #{glass-glyph($glass-check-path, $glyph)};
+        --glass-ind: #{glass-glyph($glass-dash-path, $glyph)};
     }
     @each $variant, $sets in $glass-variants {
         :root[data-glass-variant="#{$variant}"] {
