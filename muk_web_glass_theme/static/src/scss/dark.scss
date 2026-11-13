@@ -1,1 +1,2 @@
-// Frost glass theme: dark mode overrides (web.assets_web_dark).
+// Frost glass theme: dark tokens (web.assets_web_dark only, i.e. Odoo's native dark mode).
+@include glass-tokens("dark");

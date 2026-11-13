@@ -1,2 +1,189 @@
-// Frost glass theme: primary variables (loaded after muk_web_theme variables).
-// Tokens stay runtime CSS custom properties; no Sass color math on OKLCH.
+// Frost glass theme: design tokens as Sass data (no CSS is emitted from this file).
+//
+// Tokens stay runtime CSS custom properties (OKLCH + color-mix): libsass cannot do color
+// math on OKLCH, so every value is a quoted string that is interpolated verbatim.
+// Source: GlassTheme design (tokens light/dark, variants a/b/c, accent templates).
+
+// Accent templates: key: (hue, chroma). Copy of ACCENT_TEMPLATES in models/res_company.py
+// (tests/test_glass_options.py asserts both tables are equal, keep one entry per line).
+$glass-accent-templates: (
+    "ocean": (255, 0.17),
+    "emerald": (160, 0.15),
+    "royal": (292, 0.18),
+    "sunset": (45, 0.17),
+    "graphite": (265, 0.025),
+    "teal": (190, 0.12),
+    "rose": (5, 0.18),
+    "indigo": (275, 0.17),
+    "amber": (75, 0.15),
+    "plum": (320, 0.16),
+    "sky": (225, 0.13),
+    "forest": (145, 0.13),
+    "crimson": (20, 0.19),
+    "olive": (120, 0.12),
+    "mocha": (50, 0.07),
+    "midnight": (255, 0.06),
+);
+
+// Popup animations (option glass_popup_anim -> animation shorthand).
+$glass-popup-anims: (
+    "none": "none",
+    "fade": "glass-fade .22s ease-out",
+    "zoom": "glass-zoom .22s cubic-bezier(.2,.8,.2,1)",
+    "slide-up": "glass-up .26s cubic-bezier(.2,.8,.2,1)",
+    "slide-right": "glass-right .26s cubic-bezier(.2,.8,.2,1)",
+);
+
+// Tokens shared by both modes (default variant = Clear).
+$glass-tokens-common: (
+    "r": "12px",
+    "r-sm": "calc(var(--r) - 4px)",
+    "r-md": "var(--r)",
+    "r-pop": "calc(var(--r) + 2px)",
+    "r-lg": "calc(var(--r) + 4px)",
+    "r-side": "calc(var(--r) + 6px)",
+    "r-xl": "calc(var(--r) + 8px)",
+    "blur": "22px",
+    "glass-bf": "blur(var(--blur)) saturate(1.5)",
+    "b1h": "262",
+    "b2h": "200",
+    "b3h": "320",
+    "blob-o": ".6",
+    "acc-h": "255",
+    "acc-c": ".17",
+    "acc-soft": "color-mix(in oklch, var(--acc) 12%, transparent)",
+    "dash": "var(--acc)",
+    "btn-r": "var(--r-sm)",
+    "btn-bg": "var(--primary)",
+    "btn-fg": "var(--primary-fg)",
+    "fld-bg": "var(--hover)",
+    "fld-bd": "1px solid var(--border)",
+    "fld-bb": "1px solid var(--border)",
+    "fld-r": "var(--r-sm)",
+    "glass-font": "'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+    "glass-font-mono": "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+    "glass-ease": "cubic-bezier(.2,.8,.2,1)",
+    "glass-dur": ".22s",
+    "fz": "1",
+);
+
+$glass-tokens-light: (
+    "acc-l": ".52",
+    "acc": "var(--glass-acc-light, oklch(var(--acc-l) var(--acc-c) var(--acc-h)))",
+    "acc-fg": "var(--glass-acc-fg-light, #fff)",
+    "bg": "oklch(.972 .004 265)",
+    "fg": "oklch(.22 .012 265)",
+    "muted": "oklch(.52 .014 265)",
+    "border": "oklch(.25 .02 265 / .09)",
+    "border-strong": "oklch(.25 .02 265 / .16)",
+    "glass": "oklch(1 0 0 / .6)",
+    "glass-2": "oklch(1 0 0 / .8)",
+    "card": "oklch(1 0 0 / .84)",
+    "pop": "oklch(1 0 0 / .97)",
+    "solid": "oklch(1 0 0)",
+    "hover": "oklch(.25 .02 265 / .05)",
+    "primary": "oklch(.22 .012 265)",
+    "primary-fg": "oklch(.99 0 0)",
+    "shadow": "0 1px 2px oklch(.2 .02 265 / .05), 0 8px 24px -10px oklch(.2 .02 265 / .14)",
+    "hl": "inset 0 1px 0 oklch(1 0 0 / .7)",
+    "b-l": ".84",
+    "tl": ".45",
+    "avl": ".9",
+    "avf": ".4",
+    "ok": "oklch(.5 .13 150)",
+    "ok-s": "oklch(.62 .14 150 / .14)",
+    "warn": "oklch(.55 .13 70)",
+    "warn-s": "oklch(.75 .14 75 / .18)",
+    "bad": "oklch(.54 .19 25)",
+    "bad-s": "oklch(.62 .2 25 / .12)",
+);
+
+$glass-tokens-dark: (
+    "acc-l": ".72",
+    "acc": "var(--glass-acc-dark, oklch(var(--acc-l) var(--acc-c) var(--acc-h)))",
+    "acc-fg": "var(--glass-acc-fg-dark, oklch(.16 .01 265))",
+    "bg": "oklch(.16 .008 265)",
+    "fg": "oklch(.96 .004 265)",
+    "muted": "oklch(.7 .012 265)",
+    "border": "oklch(1 0 0 / .08)",
+    "border-strong": "oklch(1 0 0 / .15)",
+    "glass": "oklch(.23 .01 265 / .55)",
+    "glass-2": "oklch(.26 .01 265 / .8)",
+    "card": "oklch(.2 .01 265 / .8)",
+    "pop": "oklch(.22 .01 265 / .98)",
+    "solid": "oklch(.24 .01 265)",
+    "hover": "oklch(1 0 0 / .055)",
+    "primary": "oklch(.96 .004 265)",
+    "primary-fg": "oklch(.18 .01 265)",
+    "shadow": "0 1px 2px oklch(0 0 0 / .3), 0 12px 30px -12px oklch(0 0 0 / .55)",
+    "hl": "inset 0 1px 0 oklch(1 0 0 / .06)",
+    "b-l": ".4",
+    "tl": ".82",
+    "avl": ".36",
+    "avf": ".9",
+    "ok": "oklch(.8 .14 150)",
+    "ok-s": "oklch(.62 .14 150 / .2)",
+    "warn": "oklch(.83 .13 80)",
+    "warn-s": "oklch(.75 .14 75 / .18)",
+    "bad": "oklch(.75 .15 25)",
+    "bad-s": "oklch(.62 .2 25 / .2)",
+);
+
+// Variants: shared overrides + per-mode overrides. "clear" = the base tokens.
+// Note: aurora "muted" and light "acc-l" deviate from the design (WCAG AA on the most
+// transparent glass over the strongest blob, see tests/test_contrast.py).
+$glass-variants: (
+    "clear": (
+        "all": (),
+        "light": (),
+        "dark": (),
+    ),
+    "aurora": (
+        "all": ("r": "18px", "blur": "34px", "b1h": "292", "b2h": "185", "b3h": "340", "blob-o": ".95"),
+        "light": ("glass": "oklch(1 0 0 / .42)", "card": "oklch(1 0 0 / .64)", "glass-2": "oklch(1 0 0 / .7)", "muted": "oklch(.46 .014 265)", "acc-l": ".47"),
+        "dark": ("glass": "oklch(.24 .03 290 / .4)", "card": "oklch(.21 .025 290 / .58)", "bg": "oklch(.15 .02 290)", "muted": "oklch(.76 .012 265)"),
+    ),
+    "graphite": (
+        "all": ("r": "8px", "blur": "12px", "b1h": "220", "b2h": "162", "b3h": "100", "blob-o": ".22"),
+        "light": ("glass": "oklch(.99 0 0 / .78)", "card": "oklch(1 0 0 / .97)", "shadow": "0 1px 2px oklch(.2 .02 265 / .07)"),
+        "dark": ("card": "oklch(.19 .006 265 / .96)", "glass": "oklch(.21 .006 265 / .8)", "shadow": "0 1px 2px oklch(0 0 0 / .4)"),
+    ),
+);
+
+@mixin glass-emit($tokens) {
+    @each $name, $value in $tokens {
+        --#{$name}: #{$value};
+    }
+}
+
+// Emit the token set of one mode: base (+ variant overrides) on the <html> data attributes.
+// Backend bundle: light. web.assets_web_dark (later in the same bundle): dark, equal
+// specificity so the dark rules win; dark sets every key a light variant overrides.
+@mixin glass-tokens($mode) {
+    $mode-tokens: if($mode == "dark", $glass-tokens-dark, $glass-tokens-light);
+    :root[data-glass-variant] {
+        @if $mode == "light" {
+            @include glass-emit($glass-tokens-common);
+        }
+        @include glass-emit($mode-tokens);
+    }
+    @each $variant, $sets in $glass-variants {
+        :root[data-glass-variant="#{$variant}"] {
+            @if $mode == "light" {
+                @include glass-emit(map-get($sets, "all"));
+            }
+            @include glass-emit(map-get($sets, $mode));
+        }
+    }
+}
+
+// Glass chrome surface recipe (design: ``background:var(--glass); backdrop-filter:blur(var(--blur)) saturate(1.5);
+// border; box-shadow:var(--shadow),var(--hl)``). Used by W2+ components.
+@mixin glass-surface($radius: var(--r-lg)) {
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-bf);
+    backdrop-filter: var(--glass-bf);
+    border: 1px solid var(--border);
+    border-radius: $radius;
+    box-shadow: var(--shadow), var(--hl);
+}

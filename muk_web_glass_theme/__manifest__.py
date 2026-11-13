@@ -21,6 +21,7 @@
     ],
     'data': [
         'security/ir.model.access.csv',
+        'templates/webclient.xml',
     ],
     'assets': {
         'web._assets_primary_variables': [
@@ -32,6 +33,7 @@
         ],
         'web.assets_backend': [
             'muk_web_glass_theme/static/src/webclient/**/*.scss',
+            'muk_web_glass_theme/static/src/core/**/*.js',
         ],
         'web.assets_web_dark': [
             'muk_web_glass_theme/static/src/scss/dark.scss',

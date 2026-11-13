@@ -1,0 +1,81 @@
+// Frost glass theme: light tokens + option selectors (backend bundle, also part of the dark bundle).
+// All values come from validated Selection/Integer fields rendered as data attributes on <html>.
+
+@include glass-tokens("light");
+
+// Accent templates
+@each $key, $hc in $glass-accent-templates {
+    :root[data-glass-accent="#{$key}"] {
+        --acc-h: #{nth($hc, 1)};
+        --acc-c: #{nth($hc, 2)};
+    }
+}
+
+// Buttons
+:root[data-glass-buttons="pill"] { --btn-r: 999px; }
+:root[data-glass-buttons="square"] { --btn-r: 2px; }
+:root[data-glass-buttons="soft"] { --btn-bg: var(--acc-soft); --btn-fg: var(--acc); }
+
+// Fields
+:root[data-glass-field="outlined"] {
+    --fld-bg: var(--solid);
+    --fld-bd: 1px solid var(--border-strong);
+    --fld-bb: 1px solid var(--border-strong);
+}
+:root[data-glass-field="underline"] {
+    --fld-bg: transparent;
+    --fld-bd: 1px solid transparent;
+    --fld-bb: 1px solid var(--border-strong);
+    --fld-r: 0;
+}
+
+// Base font size 12-16px (13px = scale 1)
+@for $size from 12 through 16 {
+    :root[data-glass-font-size="#{$size}"] {
+        --glass-font-size: #{$size}px;
+        --fz: calc(#{$size} / 13);
+    }
+}
+
+// Popup animation
+@each $key, $animation in $glass-popup-anims {
+    :root[data-glass-popup-anim="#{$key}"] { --glass-popup-anim: #{$animation}; }
+}
+
+// Bootstrap runtime hooks
+:root[data-glass-variant] {
+    --bs-body-font-family: var(--glass-font);
+    --bs-font-monospace: var(--glass-font-mono);
+}
+
+// Fallbacks. Specificity (0,3,0) beats the light and the dark token rules whatever the order.
+@mixin glass-solid-surfaces {
+    --glass: var(--solid);
+    --glass-2: var(--solid);
+    --card: var(--solid);
+    --pop: var(--solid);
+    --blur: 0px;
+    --glass-bf: none; // no backdrop-filter at all (also no stacking context / containing block)
+    --blob-o: 0;
+}
+
+// Reduced transparency, unsupported backdrop-filter, and the manual ``.glass-no-blur`` safeguard
+// (class on <html> or <body>) switch glass surfaces to solid colors.
+@media (prefers-reduced-transparency: reduce) {
+    :root:root[data-glass-variant] { @include glass-solid-surfaces; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root:root[data-glass-variant] { @include glass-solid-surfaces; }
+}
+:root:root[data-glass-variant].glass-no-blur,
+:root[data-glass-variant] body.glass-no-blur {
+    @include glass-solid-surfaces;
+}
+
+// Reduced motion
+@media (prefers-reduced-motion: reduce) {
+    :root:root[data-glass-variant] {
+        --glass-popup-anim: none;
+        --glass-dur: 0s;
+    }
+}
