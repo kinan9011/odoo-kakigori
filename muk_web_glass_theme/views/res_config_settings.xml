@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <!-- "Theme" card of the Frost glass theme: opens the theme drawer (admins only). The classic
+         glass_* fields of res.config.settings stay available for the settings form and for imports. -->
+    <record id="view_res_config_settings_theme_drawer" model="ir.ui.view">
+        <field name="name">res.config.settings.form.glass.theme</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='invite_users']" position="before">
+                <!-- same wrapper shape as the core sections: one div per block (the glass CSS draws one card per div) -->
+                <div id="glass_theme">
+                    <block title="Theme" name="glass_theme_settings_container" groups="base.group_system">
+                        <widget name="glass_theme_settings"/>
+                    </block>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

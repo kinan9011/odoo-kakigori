@@ -51,8 +51,13 @@ patch(WebClient.prototype, {
     setup() {
         super.setup(...arguments);
         shellState.sidebarType = readSidebarType();
-        this.glassLayout = glassMenuLayout();
+        shellState.menuLayout = glassMenuLayout();
         this.glassShell = useState(shellState);
+    },
+
+    /** Reactive: the theme drawer previews the menu layout without a reload. */
+    get glassLayout() {
+        return this.glassShell.menuLayout;
     },
 });
 

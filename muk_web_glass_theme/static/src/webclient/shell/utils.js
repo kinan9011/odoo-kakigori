@@ -36,8 +36,11 @@ export function applySidebarType(type, bodyEl = document.body) {
     }
 }
 
-/** Shared reactive state: the sidebar type decides whether the icon bar shows its panel. */
-export const shellState = reactive({ sidebarType: 'large' });
+/**
+ * Shared reactive state: the sidebar type decides whether the icon bar shows its panel, the menu
+ * layout (sidebar | iconbar | top) follows `data-glass-menu` and changes live in the theme drawer.
+ */
+export const shellState = reactive({ sidebarType: 'large', menuLayout: 'sidebar' });
 
 /**
  * Stable hue (0-359) of an app: FNV-1a over its xmlid (or label). Never random, so an app keeps

@@ -25,6 +25,7 @@
         'security/ir.model.access.csv',
         'templates/webclient.xml',
         'templates/login.xml',
+        'views/res_config_settings.xml',
     ],
     'assets': {
         'web._assets_primary_variables': [

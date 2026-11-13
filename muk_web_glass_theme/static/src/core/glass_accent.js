@@ -2,7 +2,7 @@ import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 
 // Same grammar as the server validator (muk_web_colors COLOR_REGEX).
-const HEX_REGEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+export const HEX_REGEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 // Luminance where #111 and #fff give equal contrast; above it dark text reads better.
 const FG_CROSSOVER = 0.19;

@@ -1,0 +1,361 @@
+import { Component, onWillDestroy, useState } from '@odoo/owl';
+
+import { _t } from '@web/core/l10n/translation';
+import { useHotkey } from '@web/core/hotkeys/hotkey_hook';
+import { RPCError } from '@web/core/network/rpc';
+import { registry } from '@web/core/registry';
+import { user } from '@web/core/user';
+import { useService } from '@web/core/utils/hooks';
+import { useActiveElement } from '@web/core/ui/ui_service';
+import { standardWidgetProps } from '@web/views/widgets/standard_widget_props';
+import { Setting } from '@web/views/form/setting/setting';
+
+import { rovingFocus } from '../shell/utils';
+import {
+    TEMPLATES,
+    applyPreview,
+    expandHex,
+    fontSizes,
+    isHex,
+    pickOptions,
+    presetValues,
+    rectStyle,
+    styleSections,
+    styleToggles,
+    swatchStyle,
+    toServerVals,
+    wireframe,
+} from './options';
+
+/** CSS wireframe (no images) of one option tile. */
+export class GlassWireframe extends Component {
+    static template = 'muk_web_glass_theme.Wireframe';
+    static props = { section: String, value: String };
+
+    get rects() {
+        return wireframe(this.props.section, this.props.value).map((rect) => ({
+            style: rectStyle(rect),
+        }));
+    }
+}
+
+/**
+ * Theme settings drawer: live preview of the company-wide glass options.
+ *
+ * Every change is applied to `<html>` immediately (`applyPreview`); Cancel puts the snapshot taken
+ * at opening back, Save sends one whitelisted payload to `res.company.glass_save_options`. The
+ * server is the only persistence: nothing is stored in the browser.
+ */
+export class ThemeDrawer extends Component {
+    static template = 'muk_web_glass_theme.ThemeDrawer';
+    static components = { GlassWireframe };
+    static props = { close: Function };
+
+    setup() {
+        this.orm = useService('orm');
+        this.notification = useService('notification');
+        useActiveElement('root');
+        useHotkey('escape', () => this.cancel(), { global: true });
+
+        this.rootEl = document.documentElement;
+        this.company = user.activeCompany;
+        this.snapshot = pickOptions(this.company?.glass);
+        this.sections = styleSections();
+        this.toggles = styleToggles();
+        this.sizes = fontSizes();
+        this.templates = TEMPLATES.map(([id, name, hue, chroma]) => ({
+            id,
+            name,
+            ...swatchStyle(hue, chroma),
+        }));
+        this.tabs = [
+            { id: 'style', label: _t('Style'), span: 1 },
+            { id: 'colours', label: _t('Colours'), span: 1 },
+            { id: 'fonts', label: _t('Fonts'), span: 1 },
+            { id: 'branding', label: _t('Branding'), span: 1 },
+            { id: 'login', label: _t('Login'), span: 2 },
+            { id: 'pwa', label: _t('Progressive Web App'), span: 2 },
+        ];
+        this.state = useState({
+            tab: 'style',
+            draft: { ...this.snapshot },
+            hex: {
+                light: this.snapshot.accent_custom_light,
+                dark: this.snapshot.accent_custom_dark,
+            },
+            error: '',
+            saving: false,
+        });
+        // The overlay can disappear without Cancel (closed by the service, shell replaced): never leave an
+        // unsaved preview on <html>. A successful save stores the server answer first, so nothing is reverted then.
+        this.committed = false;
+        onWillDestroy(() => {
+            if (!this.committed) {
+                applyPreview(this.rootEl, this.snapshot);
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Texts
+    // ------------------------------------------------------------------
+
+    get companyName() {
+        return this.company?.name || '';
+    }
+
+    get subtitle() {
+        return _t('Changes show live. Save applies them for all users of %s.', this.companyName);
+    }
+
+    get customOn() {
+        return Boolean(this.state.draft.accent_custom_light || this.state.draft.accent_custom_dark);
+    }
+
+    get customRows() {
+        return [
+            { mode: 'light', label: _t('Light mode'), fallback: '#2f5bd3' },
+            { mode: 'dark', label: _t('Dark mode'), fallback: '#8fb0ff' },
+        ];
+    }
+
+    get placeholderTabs() {
+        return {
+            branding: _t('Branding options (name, browser tab icon, links) arrive in a later update.'),
+            login: _t('Login page designs arrive in a later update.'),
+            pwa: _t('Installable app options arrive in a later update.'),
+        };
+    }
+
+    // ------------------------------------------------------------------
+    // State helpers
+    // ------------------------------------------------------------------
+
+    isSelected(key, value) {
+        return this.state.draft[key] === value;
+    }
+
+    isTemplateSelected(id) {
+        return !this.customOn && this.state.draft.accent_template === id;
+    }
+
+    hexInvalid(mode) {
+        const text = this.state.hex[mode];
+        return text !== '' && !isHex(text);
+    }
+
+    pickerValue(row) {
+        const current = this.state.draft[`accent_custom_${row.mode}`];
+        return expandHex(isHex(current) ? current : row.fallback);
+    }
+
+    get canSave() {
+        return !!this.company && !this.state.saving && !this.hexInvalid('light') && !this.hexInvalid('dark');
+    }
+
+    preview() {
+        applyPreview(this.rootEl, this.state.draft);
+    }
+
+    // ------------------------------------------------------------------
+    // Events
+    // ------------------------------------------------------------------
+
+    setTab(id) {
+        this.state.tab = id;
+    }
+
+    onTabKeydown(ev) {
+        rovingFocus(ev, ev.currentTarget, 'button[role="tab"]', { horizontal: true });
+    }
+
+    setOption(key, value) {
+        const draft = this.state.draft;
+        if (key === 'variant') {
+            // a layout applies its whole preset and goes back to the template accent
+            Object.assign(draft, presetValues(value), {
+                font_size: draft.font_size,
+                popup_anim: draft.popup_anim,
+                rec_preview: draft.rec_preview,
+                print_preview: draft.print_preview,
+                line_search: draft.line_search,
+                bookmarks: draft.bookmarks,
+                lang_switch: draft.lang_switch,
+            });
+            this.clearCustom();
+        } else {
+            draft[key] = value;
+        }
+        this.state.error = '';
+        this.preview();
+    }
+
+    setTemplate(id) {
+        this.state.draft.accent_template = id;
+        this.clearCustom();
+        this.state.error = '';
+        this.preview();
+    }
+
+    clearCustom() {
+        Object.assign(this.state.draft, { accent_custom_light: '', accent_custom_dark: '' });
+        Object.assign(this.state.hex, { light: '', dark: '' });
+    }
+
+    onToggle(key, ev) {
+        this.state.draft[key] = ev.target.checked;
+        this.state.error = '';
+    }
+
+    /**
+     * Live validation: only a complete, valid hex reaches the draft and the preview. While the text is
+     * invalid nothing of it is kept (the preview drops the custom color instead of showing a stale one)
+     * and Save stays disabled (`canSave`).
+     */
+    onHex(mode, ev) {
+        const text = ev.target.value.trim();
+        this.state.hex[mode] = text;
+        this.state.draft[`accent_custom_${mode}`] = isHex(text) ? text : '';
+        this.state.error = '';
+        this.preview();
+    }
+
+    reset() {
+        Object.assign(this.state.draft, presetValues(this.state.draft.variant));
+        this.clearCustom();
+        this.state.error = '';
+        this.preview();
+    }
+
+    cancel() {
+        if (this.state.saving) {
+            return;
+        }
+        applyPreview(this.rootEl, this.snapshot);
+        this.props.close();
+    }
+
+    async save() {
+        if (!this.canSave || !this.company) {
+            return;
+        }
+        this.state.saving = true;
+        this.state.error = '';
+        try {
+            const saved = await this.orm.call('res.company', 'glass_save_options', [
+                [this.company.id],
+                toServerVals(this.state.draft),
+            ]);
+            // the server answers with the validated options (same payload as `session_info`)
+            this.company.glass = saved;
+            this.committed = true;
+            applyPreview(this.rootEl, pickOptions(saved));
+            this.notification.add(
+                _t('Theme saved for all users of %s.', this.companyName),
+                { type: 'success' }
+            );
+            this.state.saving = false;
+            this.props.close();
+        } catch (error) {
+            this.state.saving = false;
+            if (error instanceof RPCError) {
+                // plain text through t-esc; the preview stays so the admin can correct the value
+                this.state.error = error.data?.message || error.message || _t('The theme could not be saved.');
+            } else {
+                throw error;
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------------
+// Service: one drawer at most, administrators only
+// ----------------------------------------------------------------------
+
+export const glassThemeDrawerService = {
+    dependencies: ['overlay'],
+    start(env, { overlay }) {
+        let remove = null;
+
+        function close() {
+            const current = remove;
+            remove = null;
+            current?.();
+        }
+
+        return {
+            get isOpen() {
+                return remove !== null;
+            },
+            /** No-op for anyone but a system administrator (the server refuses the save as well). */
+            open() {
+                if (!user.isSystem || remove) {
+                    return false;
+                }
+                remove = overlay.add(ThemeDrawer, { close }, { onRemove: () => (remove = null) });
+                return true;
+            },
+            close,
+        };
+    },
+};
+registry.category('services').add('glass_theme_drawer', glassThemeDrawerService);
+
+// ----------------------------------------------------------------------
+// Entry points
+// ----------------------------------------------------------------------
+
+export class GlassThemeButton extends Component {
+    static template = 'muk_web_glass_theme.ThemeButton';
+    static props = {};
+
+    setup() {
+        this.drawer = useService('glass_theme_drawer');
+    }
+
+    get label() {
+        return _t('Theme settings');
+    }
+
+    onClick() {
+        this.drawer.open();
+    }
+}
+
+registry.category('systray').add(
+    'muk_web_glass_theme.theme',
+    { Component: GlassThemeButton, isDisplayed: () => user.isSystem },
+    { sequence: 6 },
+);
+
+registry.category('user_menuitems').add(
+    'glass_theme_settings',
+    (env) => ({
+        type: 'item',
+        id: 'glass_theme_settings',
+        description: _t('Theme settings'),
+        hide: !user.isSystem,
+        callback: () => env.services.glass_theme_drawer.open(),
+        sequence: 55,
+    }),
+    { sequence: 55 },
+);
+
+/** "Theme" card of the Settings app (admins only; the block itself carries `groups`). */
+export class GlassThemeSettings extends Component {
+    static template = 'muk_web_glass_theme.ThemeSettings';
+    static components = { Setting };
+    static props = { ...standardWidgetProps };
+
+    setup() {
+        this.drawer = useService('glass_theme_drawer');
+    }
+
+    onOpen() {
+        this.drawer.open();
+    }
+}
+
+registry.category('view_widgets').add('glass_theme_settings', {
+    component: GlassThemeSettings,
+});

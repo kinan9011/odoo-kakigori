@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!--
+    Theme settings drawer. Every text is t-esc (escaped); there is no raw HTML output, no inline
+    handler string and no image: wireframes are CSS rectangles built from constants.
+-->
+<templates xml:space="preserve">
+
+    <t t-name="muk_web_glass_theme.Wireframe">
+        <span class="o_glass_wire" aria-hidden="true">
+            <span t-foreach="rects" t-as="rect" t-key="rect_index" class="o_glass_wire_rect" t-att-style="rect.style"/>
+        </span>
+    </t>
+
+    <t t-name="muk_web_glass_theme.ThemeDrawer">
+        <aside class="o_glass_drawer d-print-none" t-ref="root" role="dialog" aria-modal="true"
+            aria-labelledby="o_glass_drawer_title" aria-describedby="o_glass_drawer_sub" tabindex="-1">
+            <header class="o_glass_drawer_head">
+                <div class="o_glass_drawer_titles">
+                    <h2 id="o_glass_drawer_title" class="o_glass_drawer_title">Theme Settings</h2>
+                    <span id="o_glass_drawer_sub" class="o_glass_drawer_sub" t-esc="subtitle"/>
+                </div>
+                <button type="button" class="o_glass_drawer_close" aria-label="Close" title="Close" t-on-click="cancel">
+                    <i class="oi oi-close" aria-hidden="true"/>
+                </button>
+            </header>
+
+            <div class="o_glass_drawer_tabs" role="tablist" aria-label="Theme settings sections" t-on-keydown="onTabKeydown">
+                <button t-foreach="tabs" t-as="tab" t-key="tab.id" type="button" role="tab"
+                    class="o_glass_drawer_tab"
+                    t-attf-style="grid-column: span {{ tab.span }}"
+                    t-att-id="'o_glass_tab_' + tab.id"
+                    t-att-aria-selected="state.tab === tab.id ? 'true' : 'false'"
+                    t-att-aria-controls="'o_glass_panel_' + tab.id"
+                    t-att-tabindex="state.tab === tab.id ? 0 : -1"
+                    t-on-click="() => this.setTab(tab.id)">
+                    <t t-esc="tab.label"/>
+                </button>
+            </div>
+
+            <div class="o_glass_drawer_body" role="tabpanel"
+                t-att-id="'o_glass_panel_' + state.tab" t-att-aria-labelledby="'o_glass_tab_' + state.tab">
+
+                <!-- Style -->
+                <t t-if="state.tab === 'style'">
+                    <section t-foreach="sections" t-as="section" t-key="section.key" class="o_glass_drawer_section"
+                        t-att-aria-labelledby="'o_glass_sec_' + section.key">
+                        <h3 class="o_glass_drawer_label" t-att-id="'o_glass_sec_' + section.key" t-esc="section.title"/>
+                        <div class="o_glass_tiles" role="group" t-attf-style="--glass-cols: {{ section.cols }}"
+                            t-att-aria-labelledby="'o_glass_sec_' + section.key">
+                            <button t-foreach="section.options" t-as="opt" t-key="opt[0]" type="button"
+                                class="o_glass_tile"
+                                t-att-class="{ selected: isSelected(section.key, opt[0]) }"
+                                t-att-data-option="section.key + ':' + opt[0]"
+                                t-att-aria-pressed="isSelected(section.key, opt[0]) ? 'true' : 'false'"
+                                t-on-click="() => this.setOption(section.key, opt[0])">
+                                <GlassWireframe section="section.key" value="opt[0]"/>
+                                <span class="o_glass_tile_label" t-esc="opt[1]"/>
+                            </button>
+                        </div>
+                    </section>
+                    <div class="o_glass_drawer_toggles">
+                        <div t-foreach="toggles" t-as="toggle" t-key="toggle.key" class="o_glass_toggle">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" role="switch" class="form-check-input"
+                                    t-att-id="'o_glass_toggle_' + toggle.key"
+                                    t-att-checked="state.draft[toggle.key]"
+                                    t-on-change="(ev) => this.onToggle(toggle.key, ev)"/>
+                            </div>
+                            <label class="o_glass_toggle_text" t-att-for="'o_glass_toggle_' + toggle.key">
+                                <span class="o_glass_toggle_title" t-esc="toggle.label"/>
+                                <span class="o_glass_toggle_desc" t-esc="toggle.desc"/>
+                            </label>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Colours -->
+                <t t-elif="state.tab === 'colours'">
+                    <section class="o_glass_drawer_section">
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_templates">Colour templates</h3>
+                        <div class="o_glass_swatches" role="group" aria-labelledby="o_glass_sec_templates">
+                            <button t-foreach="templates" t-as="tpl" t-key="tpl.id" type="button"
+                                class="o_glass_tile o_glass_swatch"
+                                t-att-class="{ selected: isTemplateSelected(tpl.id) }"
+                                t-att-data-option="'accent_template:' + tpl.id"
+                                t-att-aria-pressed="isTemplateSelected(tpl.id) ? 'true' : 'false'"
+                                t-on-click="() => this.setTemplate(tpl.id)">
+                                <span class="o_glass_swatch_bar" aria-hidden="true">
+                                    <span t-attf-style="flex:2;background:{{ tpl.c1 }}"/>
+                                    <span t-attf-style="flex:1;background:{{ tpl.c2 }}"/>
+                                    <span t-attf-style="flex:1;background:{{ tpl.c3 }}"/>
+                                </span>
+                                <span class="o_glass_tile_label" t-esc="tpl.name"/>
+                            </button>
+                        </div>
+                    </section>
+                    <section class="o_glass_drawer_section o_glass_custom">
+                        <div class="o_glass_custom_head">
+                            <h3 class="o_glass_drawer_label">Custom colours</h3>
+                            <span t-if="customOn" class="o_glass_chip">In use</span>
+                        </div>
+                        <div t-foreach="customRows" t-as="row" t-key="row.mode" class="o_glass_custom_row">
+                            <label class="o_glass_custom_label" t-att-for="'o_glass_hex_' + row.mode" t-esc="row.label"/>
+                            <input type="text" class="o_glass_hex" t-att-id="'o_glass_hex_' + row.mode"
+                                inputmode="text" maxlength="7" spellcheck="false" autocomplete="off"
+                                placeholder="#rrggbb"
+                                t-att-value="state.hex[row.mode]"
+                                t-att-class="{ 'is-invalid': hexInvalid(row.mode) }"
+                                t-att-aria-invalid="hexInvalid(row.mode) ? 'true' : 'false'"
+                                t-att-aria-describedby="hexInvalid(row.mode) ? 'o_glass_hex_err_' + row.mode : null"
+                                t-on-input="(ev) => this.onHex(row.mode, ev)"/>
+                            <input type="color" class="o_glass_color" t-att-value="pickerValue(row)"
+                                t-att-aria-label="row.label"
+                                t-on-input="(ev) => this.onHex(row.mode, ev)"/>
+                            <span t-if="hexInvalid(row.mode)" class="o_glass_hex_error" role="alert"
+                                t-att-id="'o_glass_hex_err_' + row.mode">Use a hex colour such as #2f5bd3.</span>
+                        </div>
+                        <p class="o_glass_drawer_hint">Picking a custom colour overrides the template. Click a template to go back.</p>
+                    </section>
+                </t>
+
+                <!-- Fonts: size scale only (families come later) -->
+                <t t-elif="state.tab === 'fonts'">
+                    <section class="o_glass_drawer_section">
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_size">Text size</h3>
+                        <div class="o_glass_sizes" role="group" aria-labelledby="o_glass_sec_size">
+                            <button t-foreach="sizes" t-as="size" t-key="size[0]" type="button"
+                                class="o_glass_tile o_glass_size"
+                                t-att-class="{ selected: isSelected('font_size', size[0]) }"
+                                t-att-data-option="'font_size:' + size[0]"
+                                t-att-aria-pressed="isSelected('font_size', size[0]) ? 'true' : 'false'"
+                                t-on-click="() => this.setOption('font_size', size[0])">
+                                <t t-esc="size[1]"/>
+                            </button>
+                        </div>
+                        <p class="o_glass_drawer_hint">Font families arrive in a later update.</p>
+                    </section>
+                </t>
+
+                <!-- Branding / Login / PWA: placeholders (later waves) -->
+                <t t-else="">
+                    <div class="o_glass_placeholder" role="status" aria-disabled="true">
+                        <i class="fa fa-lock" aria-hidden="true"/>
+                        <span class="o_glass_placeholder_title">Coming in a later update</span>
+                        <span class="o_glass_placeholder_text" t-esc="placeholderTabs[state.tab]"/>
+                    </div>
+                </t>
+            </div>
+
+            <div t-if="state.error" class="o_glass_drawer_error" role="alert" t-esc="state.error"/>
+
+            <footer class="o_glass_drawer_foot">
+                <button type="button" class="o_glass_drawer_reset" t-on-click="reset">Reset to preset</button>
+                <span class="o_glass_drawer_spacer"/>
+                <button type="button" class="o_glass_drawer_save" t-att-disabled="!canSave" t-on-click="save">Save</button>
+                <button type="button" class="o_glass_drawer_cancel" t-on-click="cancel">Cancel</button>
+            </footer>
+        </aside>
+    </t>
+
+    <!-- Systray button (administrators only) -->
+    <t t-name="muk_web_glass_theme.ThemeButton">
+        <div class="o_glass_theme_toggle">
+            <button type="button" class="o_glass_dark_btn o_glass_theme_btn" t-att-aria-label="label" t-att-title="label"
+                aria-haspopup="dialog" t-on-click="onClick">
+                <i class="fa fa-paint-brush" aria-hidden="true"/>
+            </button>
+        </div>
+    </t>
+
+    <!-- Settings "Theme" card -->
+    <t t-name="muk_web_glass_theme.ThemeSettings">
+        <Setting addLabel="false">
+            <div class="o_glass_theme_card">
+                <span class="o_glass_theme_card_icon" aria-hidden="true"><i class="fa fa-paint-brush"/></span>
+                <div class="o_glass_theme_card_text">
+                    <div class="o_glass_theme_card_title">Theme</div>
+                    <div class="o_glass_theme_card_desc">Layout, colours, fonts, branding, login page and app install options for every user.</div>
+                </div>
+                <button type="button" class="btn btn-primary o_glass_theme_open" t-on-click="onOpen">
+                    <i class="fa fa-paint-brush me-1" aria-hidden="true"/>Open theme settings
+                </button>
+            </div>
+        </Setting>
+    </t>
+
+</templates>

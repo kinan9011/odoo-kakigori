@@ -29,6 +29,23 @@ runtime CSS custom properties and a configurable accent.
   (backdrop-filter)` and the `.glass-no-blur` class (on `<html>` or `<body>`) switch glass
   surfaces to solid colors / disable animations.
 
+## Theme settings drawer (W5)
+
+Administrators (`base.group_system`) open a live-preview drawer from the top bar palette
+button, the user menu ("Theme settings") or the "Theme" block of Settings. Tabs: Style
+(layout presets, menu, top bar, tabs, buttons, checkboxes, radios, fields, popup
+animation, feature toggles), Colours (16 templates + custom light/dark hex) and Fonts (size
+scale; Branding / Login / PWA are placeholders for later waves).
+
+- **Preview** sets the `data-glass-*` attributes / custom accent on `<html>`; **Cancel**
+  (button, close, Escape) restores the snapshot taken when the drawer opened.
+- **Save** calls one method, `res.company.glass_save_options(vals)`: system administrators
+  only, only keys of `GLASS_FIELDS`, strict JSON types (a `bool` is not a font size), all keys
+  validated before one `write()`; any failure writes nothing. It returns the same payload as
+  `session_info` and the client adopts it. Options are **company-wide**: they apply to every
+  user of the active company. Nothing is stored in the browser.
+- The classic fields on `res.config.settings` keep working.
+
 ## Fonts (Geist, bundled)
 
 `static/src/fonts/geist/` holds Geist 400/500/600/700 and Geist Mono 400/500 (woff2) with the

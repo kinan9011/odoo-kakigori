@@ -133,6 +133,8 @@
     // Breadcrumb
     // ------------------------------------------------------------------
     .breadcrumb {
+        // core paints the list with the compile-time $breadcrumb-bg (white): a white box in the dark scheme (W4 carry-over)
+        --breadcrumb-bg: transparent;
         --breadcrumb-divider: "\203A";
         --breadcrumb-divider-color: var(--muted);
         --breadcrumb-item-active-color: var(--fg);

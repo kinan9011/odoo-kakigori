@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 # (key, label, hue, chroma). Single source for the accent templates:
 # the SCSS map ``$glass-accent-templates`` in ``primary_variables.scss`` is a
@@ -331,6 +331,65 @@ class ResCompany(models.Model):
                             company._fields[name].string,
                         )
                     )
+
+    # ----------------------------------------------------------
+    # Save (theme settings drawer)
+    # ----------------------------------------------------------
+
+    @api.model
+    def _glass_check_value(self, name: str, value):
+        """Return the storable value of option ``name`` or raise ``ValidationError``.
+
+        Strict about the JSON type (``True`` is not a font size, ``'14'`` is not an int, ``1`` is
+        not a boolean); the error never echoes the submitted value.
+        """
+        label = self._fields[name].string
+        invalid = ValidationError(_('Invalid value for %s.', label))
+        if name in GLASS_SELECTIONS:
+            if not isinstance(value, str) or value not in {k for k, _l in GLASS_SELECTIONS[name]}:
+                raise invalid
+            return value
+        if name in GLASS_BOOLEANS:
+            if type(value) is not bool:
+                raise invalid
+            return value
+        if name == 'glass_font_size':
+            low, high = GLASS_FONT_SIZE_RANGE
+            if type(value) is not int or not low <= value <= high:
+                raise ValidationError(
+                    _('The glass font size must be between %s and %s.', low, high)
+                )
+            return value
+        if name in GLASS_HEX_FIELDS:
+            if value is False or value is None or value == '':
+                return False  # clears the custom accent: the template applies
+            if not self._glass_is_hex(value):
+                raise ValidationError(
+                    _('%s must be a hex color such as #2f5bd3.', label)
+                )
+            return value
+        raise invalid  # pragma: no cover - GLASS_FIELDS is covered above
+
+    def glass_save_options(self, vals: dict) -> dict:
+        """Single mutation endpoint of the theme settings drawer (system administrators only).
+
+        Every key is whitelisted (``GLASS_FIELDS``) and type checked *before* anything is written, so
+        one bad value rejects the whole call and nothing is stored. Returns the validated options as
+        delivered in ``session_info`` so the client can adopt them without another round trip.
+        """
+        self.ensure_one()
+        if not self.env.user._is_system():
+            raise AccessError(_('Only administrators can change the theme settings.'))
+        if self not in self.env.user.company_ids:
+            raise AccessError(_('You can only change the theme of your own companies.'))
+        if not isinstance(vals, dict):
+            raise ValidationError(_('The theme settings must be a dictionary.'))
+        if any(not isinstance(key, str) or key not in GLASS_FIELDS for key in vals):
+            raise ValidationError(_('Unknown theme option.'))
+        clean = {name: self._glass_check_value(name, value) for name, value in vals.items()}
+        if clean:
+            self.write(clean)  # no sudo: the caller is system; field constraints re-validate
+        return self._glass_client_values()
 
     # ----------------------------------------------------------
     # Helper

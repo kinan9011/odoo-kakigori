@@ -206,3 +206,14 @@ test('font-size option scales the root so rem based components follow', () => {
     setGlass({ 'font-size': '13' });
     expect(Math.round(parseFloat(css(document.documentElement, 'fontSize')) * 0.875)).toBe(13);
 });
+
+test.tags('muk_web_glass_theme');
+test('breadcrumb list is transparent and its links use the token colors (no white box in dark)', () => {
+    setGlass();
+    const fixture = mount(`
+        <ol class="breadcrumb"><li class="breadcrumb-item"><a href="#" id="crumb">Quotations</a></li>
+        <li class="breadcrumb-item active">S00001</li></ol>`);
+    const list = fixture.querySelector('.breadcrumb');
+    expect(css(list, 'backgroundColor')).toBe('rgba(0, 0, 0, 0)');
+    expect(css(fixture.querySelector('#crumb'), 'backgroundColor')).toBe('rgba(0, 0, 0, 0)');
+});

@@ -1,0 +1,397 @@
+// Frost glass theme (W5): theme settings drawer + Settings "Theme" card.
+// Design: GlassTheme L867-1054 (460px, inset 10px, segmented tabs, option tiles with wireframes,
+// selected tile = 1.5px --acc border + 3px --acc-soft ring). Surfaces use --pop and no blur
+// (overlay rule); only tokens, no color literals.
+
+@keyframes o_glass_drawer_in {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: none; }
+}
+
+:root[data-glass-variant] {
+
+    .o_glass_drawer {
+        position: fixed;
+        z-index: 1;
+        top: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: 460px;
+        max-width: calc(100vw - 20px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--r) + 8px);
+        background: var(--pop);
+        color: var(--fg);
+        box-shadow: var(--modal-shadow);
+        font-family: var(--glass-font);
+        font-size: calc(13px * var(--fz));
+        animation: o_glass_drawer_in var(--glass-dur, .26s) var(--glass-ease, cubic-bezier(.2, .8, .2, 1));
+
+        &:focus { outline: 0; }
+
+        button { font-family: inherit; }
+    }
+
+    // ------------------------------------------------------------------
+    // Header, tabs
+    // ------------------------------------------------------------------
+    .o_glass_drawer_head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 18px 18px 14px;
+        border-bottom: 1px solid var(--border);
+    }
+    .o_glass_drawer_titles {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+    .o_glass_drawer_title {
+        margin: 0;
+        font-size: calc(16px * var(--fz));
+        font-weight: 600;
+        color: var(--fg);
+    }
+    .o_glass_drawer_sub {
+        color: var(--muted);
+        font-size: calc(12.5px * var(--fz));
+    }
+    .o_glass_drawer_close {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: var(--r-sm);
+        background: var(--hover);
+        color: var(--fg);
+        cursor: pointer;
+        &:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+    }
+
+    .o_glass_drawer_tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2px;
+        margin: 12px 18px 0;
+        padding: 3px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-md);
+        background: var(--hover);
+    }
+    .o_glass_drawer_tab {
+        height: 30px;
+        border: 0;
+        border-radius: calc(var(--r) - 5px);
+        background: transparent;
+        color: var(--muted);
+        font-size: calc(12.5px * var(--fz));
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        &[aria-selected="true"] {
+            background: var(--solid);
+            box-shadow: var(--seg-shadow);
+            color: var(--fg);
+        }
+        &:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+    }
+
+    // ------------------------------------------------------------------
+    // Body
+    // ------------------------------------------------------------------
+    .o_glass_drawer_body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 16px 18px 22px;
+    }
+    .o_glass_drawer_section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-bottom: 18px;
+        border-bottom: 1px dashed var(--border-strong);
+        &:last-child { border-bottom: 0; padding-bottom: 0; }
+    }
+    .o_glass_drawer_label {
+        margin: 0;
+        font-size: inherit;
+        font-weight: 600;
+        color: var(--fg);
+    }
+    .o_glass_drawer_hint {
+        margin: 0;
+        padding-top: 6px;
+        color: var(--muted);
+        font-size: calc(12px * var(--fz));
+    }
+
+    // Option tiles
+    .o_glass_tiles {
+        display: grid;
+        grid-template-columns: repeat(var(--glass-cols, 3), minmax(0, 1fr));
+        gap: 8px;
+    }
+    .o_glass_tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        padding: 10px 4px 8px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r);
+        background: var(--solid);
+        color: var(--muted);
+        font-size: calc(11.5px * var(--fz));
+        font-weight: 500;
+        text-align: center;
+        cursor: pointer;
+        &:hover { color: var(--fg); }
+        &:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+        &.selected,
+        &[aria-pressed="true"] {
+            border: 1.5px solid var(--acc);
+            box-shadow: 0 0 0 3px var(--acc-soft);
+            color: var(--fg);
+            font-weight: 600;
+        }
+    }
+    .o_glass_tile_label {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Wireframe: 64x36 canvas, rectangles are absolutely placed by inline numeric styles
+    .o_glass_wire {
+        position: relative;
+        flex: none;
+        width: 64px;
+        height: 36px;
+        overflow: hidden;
+        border-radius: 6px;
+        background: var(--hover);
+    }
+    .o_glass_wire_rect { position: absolute; }
+
+    // Toggles (native .form-switch, W2)
+    .o_glass_drawer_toggles { display: flex; flex-direction: column; }
+    .o_glass_toggle {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        .form-check { flex: none; margin: 1px 0 0; min-height: 0; }
+    }
+    .o_glass_toggle_text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        cursor: pointer;
+    }
+    .o_glass_toggle_title { font-weight: 600; color: var(--fg); }
+    .o_glass_toggle_desc { color: var(--muted); font-size: calc(12.5px * var(--fz)); }
+
+    // Colours
+    .o_glass_swatches {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .o_glass_swatch {
+        align-items: stretch;
+        gap: 6px;
+        padding: 7px 7px 6px;
+        text-align: left;
+        .o_glass_tile_label { text-align: left; }
+    }
+    .o_glass_swatch_bar {
+        display: flex;
+        height: 26px;
+        overflow: hidden;
+        border-radius: 6px;
+    }
+    .o_glass_custom_head { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; }
+    .o_glass_chip {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: var(--acc-soft);
+        color: var(--acc);
+        font-size: calc(11px * var(--fz));
+        font-weight: 600;
+    }
+    .o_glass_custom_row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .o_glass_custom_label { flex: 1; margin: 0; color: var(--fg); }
+    .o_glass_hex {
+        width: 92px;
+        height: 30px;
+        padding: 0 8px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r-sm);
+        background: var(--solid);
+        color: var(--fg);
+        font-family: var(--glass-font-mono);
+        font-size: calc(11.5px * var(--fz));
+        text-transform: uppercase;
+        &:focus { outline: 0; border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+        &.is-invalid { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-s); }
+    }
+    .o_glass_color {
+        width: 36px;
+        height: 30px;
+        padding: 2px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r-sm);
+        background: var(--solid);
+        cursor: pointer;
+    }
+    .o_glass_hex_error {
+        flex-basis: 100%;
+        color: var(--bad);
+        font-size: calc(12px * var(--fz));
+    }
+
+    // Fonts
+    .o_glass_sizes {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+    }
+    .o_glass_size {
+        height: 34px;
+        padding: 0;
+        justify-content: center;
+        border-radius: var(--r-sm);
+        font-size: calc(12px * var(--fz));
+    }
+
+    // Placeholder tabs (Branding / Login / PWA: later waves)
+    .o_glass_placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 36px 20px;
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--r);
+        background: var(--hover);
+        color: var(--muted);
+        text-align: center;
+        opacity: .85;
+        .fa { font-size: calc(20px * var(--fz)); }
+    }
+    .o_glass_placeholder_title { color: var(--fg); font-weight: 600; }
+
+    // Error, footer
+    .o_glass_drawer_error {
+        margin: 0 18px 10px;
+        padding: 8px 12px;
+        border: 1px solid var(--bad);
+        border-radius: var(--r-sm);
+        background: var(--bad-s);
+        color: var(--fg);
+        font-size: calc(12.5px * var(--fz));
+        overflow-wrap: anywhere;
+    }
+    .o_glass_drawer_foot {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 18px;
+        border-top: 1px solid var(--border);
+    }
+    .o_glass_drawer_spacer { flex: 1; }
+    .o_glass_drawer_reset {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: calc(12.5px * var(--fz));
+        cursor: pointer;
+        &:hover { color: var(--fg); }
+        &:focus-visible { outline: 0; box-shadow: var(--focus-ring); border-radius: 3px; }
+    }
+    .o_glass_drawer_save,
+    .o_glass_drawer_cancel {
+        height: 34px;
+        padding: 0 16px;
+        border-radius: 999px;
+        font-size: calc(13px * var(--fz));
+        cursor: pointer;
+        &:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+    }
+    .o_glass_drawer_save {
+        border: 0;
+        background: var(--primary);
+        color: var(--primary-fg);
+        font-weight: 600;
+        &:disabled { opacity: .45; cursor: not-allowed; }
+    }
+    .o_glass_drawer_cancel {
+        border: 1px solid var(--border-strong);
+        background: var(--solid);
+        color: var(--fg);
+        font-weight: 500;
+    }
+
+    // ------------------------------------------------------------------
+    // Settings "Theme" card (design L645-649)
+    // ------------------------------------------------------------------
+    .o_glass_theme_card {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+    }
+    .o_glass_theme_card_icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--r-md);
+        background: var(--acc-soft);
+        color: var(--acc);
+        font-size: calc(20px * var(--fz));
+    }
+    .o_glass_theme_card_text { flex: 1; min-width: 220px; }
+    .o_glass_theme_card_title { font-weight: 600; font-size: calc(15px * var(--fz)); color: var(--fg); }
+    .o_glass_theme_card_desc { color: var(--muted); }
+}
+
+@media (max-width: 767.98px) {
+    :root[data-glass-variant] .o_glass_drawer {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw;
+        max-width: 100vw;
+        border-radius: 0;
+        .o_glass_tiles[style*="--glass-cols: 5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .o_glass_swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+}
