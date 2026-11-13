@@ -11,6 +11,7 @@ import { useActiveElement } from '@web/core/ui/ui_service';
 import { standardWidgetProps } from '@web/views/widgets/standard_widget_props';
 import { Setting } from '@web/views/form/setting/setting';
 
+import { bumpFeatures } from '../features/features';
 import { rovingFocus } from '../shell/utils';
 import {
     DEBRAND_ROWS,
@@ -379,6 +380,7 @@ export class ThemeDrawer extends Component {
             ]);
             // the server answers with the validated options (same payload as `session_info`)
             this.company.glass = saved;
+            bumpFeatures(); // record preview, line search, bookmarks... follow the saved switches at once
             this.committed = true;
             applyPreview(this.rootEl, pickOptions(saved));
             this.state.uploads = perUpload(undefined);

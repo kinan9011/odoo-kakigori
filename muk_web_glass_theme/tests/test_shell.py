@@ -44,10 +44,10 @@ class TestGlassShellSources(TransactionCase):
         self.assertGreater(xml.count('t-esc='), 15)
         for src in re.findall(r't-att-src="([^"]+)"', xml):
             with self.subTest(src=src):
-                self.assertRegex(src, r'^(source|iconSrc(\(app\))?|glassIconSrc\(app\)|launcherIcon\(app\))$')
+                self.assertRegex(src, r'^(source|iconSrc(\(app\))?|glassIconSrc\(app\)|launcherIcon\((app|recent)\))$')
         for style in re.findall(r't-att-style="([^"]+)"', xml):
             with self.subTest(style=style):
-                self.assertRegex(style, r"^'--glass-app-h:' \+ (hue|glassHue|launcherHue)\(app\)$")
+                self.assertRegex(style, r"^'--glass-app-h:' \+ (hue|glassHue|launcherHue)\((app|recent)\)$")
 
     def test_no_external_urls_or_requests(self):
         for path in SHELL_FILES:
@@ -86,10 +86,11 @@ class TestGlassShellSources(TransactionCase):
             ],
         )
 
-    def test_no_new_models(self):
+    def test_only_the_bookmark_model_is_new(self):
+        """W8 adds exactly one model, ``glass.bookmark`` (owner-only, see test_bookmarks)."""
         self.assertEqual(
-            self.env['ir.model.access'].search_count([('model_id.model', 'like', 'glass')]),
-            0,
+            self.env['ir.model.access'].search([('model_id.model', 'like', 'glass')]).model_id.mapped('model'),
+            ['glass.bookmark'],
         )
 
     def test_important_budget(self):

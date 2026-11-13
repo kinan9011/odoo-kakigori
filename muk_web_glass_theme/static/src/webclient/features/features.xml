@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!--
+    Frost glass UX extras (W8). Every name, label and value is rendered with t-esc (escaped text);
+    no raw HTML output, no inline handler strings. Report content only ever appears in a sandboxed iframe.
+-->
+<templates xml:space="preserve">
+
+    <!-- List: "Preview" pill replaces the "View" button of the open-form-view column -->
+    <t t-name="muk_web_glass_theme.ListRenderer.RecordRow" t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='hasOpenFormViewColumn']" position="attributes">
+            <attribute name="t-if">hasOpenFormViewColumn and !glassPreviewPill</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if='hasOpenFormViewColumn and !glassPreviewPill']" position="after">
+            <t t-if="glassPreviewPill">
+                <td class="o_glass_preview_cell w-print-0 p-print-0 text-center d-print-none"
+                    t-on-keydown="(ev) => this.onCellKeydown(ev, group, record)"
+                    tabindex="-1">
+                    <button type="button" class="o_glass_preview_pill" tabindex="-1"
+                        t-if="record.resId"
+                        t-att-data-res-id="record.resId"
+                        t-att-class="{ active: glassPreviewIsOpen(record) }"
+                        t-att-aria-pressed="glassPreviewIsOpen(record) ? 'true' : 'false'"
+                        t-on-click.stop="() => this.glassOnPreview(record)">Preview</button>
+                </td>
+            </t>
+        </xpath>
+    </t>
+
+    <t t-name="muk_web_glass_theme.ListView" t-inherit="web.ListView" t-inherit-mode="extension">
+        <xpath expr="//t[@t-component='props.Renderer']" position="after">
+            <t t-if="glassPreviewOpen" t-component="glassPreviewComponent"
+                resModel="props.resModel"
+                resId="glassPreview.resId"
+                formViewId="glassFormView[0]"
+                context="props.context"
+                onClose.bind="glassClosePreview"
+                onOpen.bind="glassOpenPreviewed"/>
+        </xpath>
+    </t>
+
+    <!-- One2many lines: client side search above the lines -->
+    <t t-name="muk_web_glass_theme.X2ManyField" t-inherit="web.X2ManyField" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_x2m_control_panel')]" position="inside">
+            <div t-if="glassLineSearchShown" class="o_glass_line_search" role="search">
+                <i class="fa fa-search" aria-hidden="true"/>
+                <input type="search" class="o_glass_line_search_input" autocomplete="off" spellcheck="false"
+                    aria-label="Search lines" placeholder="Search lines…"
+                    t-att-value="glassLines.query"
+                    t-on-input="onGlassLineInput"
+                    t-on-keydown="onGlassLineKeydown"/>
+            </div>
+        </xpath>
+    </t>
+
+    <!-- Systray: bookmarks -->
+    <t t-name="muk_web_glass_theme.Bookmarks">
+        <div t-if="enabled" class="o_glass_bookmarks">
+            <Dropdown position="'bottom-end'" menuClass="'o_glass_bookmarks_menu'" onStateChanged="(isOpen) => this.onOpenChanged(isOpen)">
+                <button type="button" class="o_glass_bm_btn" t-att-aria-label="label" t-att-title="label">
+                    <i t-attf-class="fa {{ current ? 'fa-bookmark' : 'fa-bookmark-o' }}" aria-hidden="true"/>
+                </button>
+                <t t-set-slot="content">
+                    <DropdownItem t-if="current or target" onSelected="() => this.toggleCurrent()" class="'o_glass_bm_toggle'">
+                        <i t-attf-class="fa {{ current ? 'fa-bookmark' : 'fa-bookmark-o' }}" aria-hidden="true"/>
+                        <span t-if="current">Remove this bookmark</span>
+                        <span t-else="">Bookmark this page</span>
+                    </DropdownItem>
+                    <div t-if="state.items.length" class="dropdown-header">Saved</div>
+                    <div t-foreach="state.items" t-as="item" t-key="item.id" class="o_glass_bm_row">
+                        <DropdownItem class="'o_glass_bm_open'" onSelected="() => this.open(item)">
+                            <span class="o_glass_bm_name" t-esc="item.name"/>
+                        </DropdownItem>
+                        <button type="button" class="o_glass_bm_remove" aria-label="Remove bookmark" title="Remove bookmark"
+                            t-on-click.stop="() => this.remove(item)">
+                            <i class="fa fa-times" aria-hidden="true"/>
+                        </button>
+                    </div>
+                    <p t-if="state.loaded and !state.items.length" class="o_glass_bm_empty" role="status">No bookmarks yet</p>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+
+    <!-- Systray: language switcher -->
+    <t t-name="muk_web_glass_theme.LangSwitch">
+        <div t-if="visible" class="o_glass_lang">
+            <Dropdown position="'bottom-end'" menuClass="'o_glass_lang_menu'">
+                <button type="button" class="o_glass_lang_btn" t-att-aria-label="label" t-att-title="label">
+                    <span t-esc="badge"/>
+                </button>
+                <t t-set-slot="content">
+                    <DropdownItem t-foreach="state.langs" t-as="lang" t-key="lang.code"
+                        class="lang.code === currentCode ? 'selected' : ''"
+                        onSelected="() => this.select(lang)">
+                        <span t-esc="lang.name"/>
+                    </DropdownItem>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+
+    <t t-name="muk_web_glass_theme.RecordPreview">
+        <aside class="o_glass_record_preview d-print-none" role="complementary" tabindex="-1"
+            t-ref="panel" t-att-aria-label="label" t-att-aria-busy="state.loading ? 'true' : 'false'">
+            <div class="o_glass_pv_head">
+                <h2 class="o_glass_pv_title" t-esc="state.title or label"/>
+                <span t-if="state.status" class="o_glass_pv_status" t-esc="state.status"/>
+                <button type="button" class="o_glass_pv_close" aria-label="Close preview" title="Close preview"
+                    t-on-click="() => props.onClose()">
+                    <i class="fa fa-times" aria-hidden="true"/>
+                </button>
+            </div>
+            <p t-if="state.error" class="o_glass_pv_error" role="alert" t-esc="state.error"/>
+            <dl t-else="" class="o_glass_pv_grid">
+                <t t-foreach="state.rows" t-as="row" t-key="row.name">
+                    <dt t-esc="row.label"/>
+                    <dd t-esc="row.value"/>
+                </t>
+            </dl>
+            <div class="o_glass_pv_foot">
+                <button type="button" class="btn btn-primary o_glass_pv_open" t-on-click="() => props.onOpen()">Open record</button>
+            </div>
+        </aside>
+    </t>
+
+    <!-- Print preview: toolbar in the dialog header, sandboxed report frame as the page -->
+    <t t-name="muk_web_glass_theme.PrintPreview">
+        <Dialog size="'xl'" footer="false" contentClass="'o_glass_print_dialog'" bodyClass="'o_glass_print_body'">
+            <t t-set-slot="header">
+                <h4 class="modal-title o_glass_print_title text-break" t-esc="title"/>
+                <div class="o_glass_print_tools" role="toolbar" aria-label="Print preview">
+                    <button type="button" class="o_glass_print_btn o_glass_print_zoom_out" aria-label="Zoom out"
+                        t-att-disabled="!canZoomOut" t-on-click="() => this.zoom(-10)">
+                        <i class="fa fa-minus" aria-hidden="true"/>
+                    </button>
+                    <span class="o_glass_print_zoom_value" role="status" t-esc="zoomPercent"/>
+                    <button type="button" class="o_glass_print_btn o_glass_print_zoom_in" aria-label="Zoom in"
+                        t-att-disabled="!canZoomIn" t-on-click="() => this.zoom(10)">
+                        <i class="fa fa-plus" aria-hidden="true"/>
+                    </button>
+                    <span class="o_glass_print_sep" aria-hidden="true"/>
+                    <button t-if="email" type="button" class="o_glass_print_btn o_glass_print_email" t-on-click="sendEmail">
+                        <i class="fa fa-envelope-o" aria-hidden="true"/> Email
+                    </button>
+                    <button type="button" class="o_glass_print_btn o_glass_print_download" t-att-disabled="state.busy" t-on-click="download">
+                        <i class="fa fa-download" aria-hidden="true"/> Download
+                    </button>
+                    <button type="button" class="o_glass_print_btn o_glass_print_go" t-att-disabled="!state.loaded" t-on-click="print">
+                        <i class="fa fa-print" aria-hidden="true"/> Print
+                    </button>
+                    <button type="button" class="o_glass_print_btn o_glass_print_close" aria-label="Close" t-on-click="() => this.props.close()">
+                        <i class="fa fa-times" aria-hidden="true"/>
+                    </button>
+                </div>
+            </t>
+            <div class="o_glass_print_stage" t-att-style="zoomStyle">
+                <iframe class="o_glass_print_frame" t-ref="frame"
+                    sandbox="allow-same-origin allow-modals" t-att-src="reportUrl" t-att-title="title"
+                    referrerpolicy="same-origin" t-on-load="onLoad"/>
+            </div>
+        </Dialog>
+    </t>
+
+</templates>

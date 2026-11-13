@@ -146,6 +146,24 @@
                         t-att-value="launcher.query"
                         t-on-input="onLauncherInput" t-on-keydown="onLauncherKeydown"/>
                 </div>
+                <t t-set="recents" t-value="launcherRecent"/>
+                <div t-if="recents.length" class="o_glass_launcher_recent" role="group" aria-label="Recently used">
+                    <span class="o_glass_launcher_recent_label">Recent</span>
+                    <DropdownItem
+                        t-foreach="recents"
+                        t-as="recent"
+                        t-key="recent.id"
+                        class="'o_glass_recent_app'"
+                        attrs="{ href: recent.href, 'data-menu-xmlid': recent.xmlid }"
+                        onSelected="() => this.onNavBarDropdownItemSelection(recent)"
+                        closingMode="'none'"
+                    >
+                        <a t-att-href="recent.href" t-on-click.prevent="" t-att-style="'--glass-app-h:' + launcherHue(recent)">
+                            <img class="o_glass_recent_icon" t-att-src="launcherIcon(recent)" alt=""/>
+                            <span class="o_glass_recent_name" t-esc="recent.label"/>
+                        </a>
+                    </DropdownItem>
+                </div>
                 <div class="o_glass_launcher_grid" role="presentation">
                     <DropdownItem
                         t-foreach="data.apps"

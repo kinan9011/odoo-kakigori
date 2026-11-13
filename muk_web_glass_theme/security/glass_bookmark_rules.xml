@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <!-- Global rule (no groups): applies to every user, administrators included. -->
+    <record id="glass_bookmark_rule_owner" model="ir.rule">
+        <field name="name">Frost bookmark: owner only</field>
+        <field name="model_id" ref="model_glass_bookmark"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+</odoo>

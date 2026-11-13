@@ -142,6 +142,24 @@ them to the browser. The HTML head gets the `theme-color` meta, the iOS touch ic
 same validated values. Installability was checked in Chrome (`Page.getInstallabilityErrors` empty,
 `beforeinstallprompt` fired); Lighthouse 12 no longer has a PWA category.
 
+## UX extras (W8)
+
+Five switches of the **Style** tab (company options, admin only) control the extras; each one appears
+or disappears at once after *Save*, without a reload. Everything uses core routes and the user's own rights.
+
+| Switch | What it does |
+| --- | --- |
+| Record preview | A **Preview** pill (the optional "open form view" column of the list) opens a 320 px glass panel beside the list: the fields of the model's own form view, read with `web_read` under the user's access. Fields hidden for the user's groups, `invisible` fields (evaluated per record), passwords, binaries, html and lines are never shown. `Esc` closes it. Not shown in dialogs, editable lists with their own button, or small screens. |
+| Print preview | Printing a **PDF** report opens an overlay with the report's HTML (`/report/html/...`) in `<iframe sandbox="allow-same-origin allow-modals">` (no scripts, forms, popups or navigation), zoom 80-130 %, *Email* (core mail composer), *Download* (core `/report/download`), *Print*. |
+| Line search | A search box above one2many lines hides the rows whose visible cells do not contain every word. Client side, only the rows loaded in the field, never writes. |
+| Bookmarks | Model `glass.bookmark`: per user, name <= 80, the validated tuple `(res_model, res_id, action_id, view_type)` (no URL). Owner-only (global record rule), internal users only, 50 per user. The server validates the tuple against the *current* user's access when it is saved and again before each navigation (`glass_target`). |
+| Language switcher | "EN" badge in the top bar, shown with more than one active language. Writes the user's own `lang` (self-writeable in core; `res.users` rejects inactive languages) and reloads. |
+
+Also in W8: the **presence picker** is the W3 control over core's manual status (`/mail/set_manual_im_status`,
+which core 19 provides; there is no limitation), and the home launcher shows up to four **recently used apps**.
+Core keeps no usage data for apps, so they are remembered per user in the browser (`localStorage`, positive integers
+only, intersected with the apps the menu service offers).
+
 ## How it coexists with `muk_web_theme`
 
 - `depends: muk_web_theme`, so this module is loaded after it in every asset

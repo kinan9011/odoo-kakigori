@@ -175,6 +175,49 @@
 
     .o_glass_hit_label { font-size: calc(13px * var(--fz)); font-weight: 500; }
 
+    // W8: recently used apps (browser side, validated against the loaded menus)
+    .o_glass_launcher_recent {
+        flex: 0 0 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        max-width: 980px;
+
+        .o_glass_launcher_recent_label {
+            color: var(--muted);
+            font-size: calc(11.5px * var(--fz));
+            font-weight: 500;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .o_glass_recent_app {
+            flex: 0 0 auto;
+            width: auto;
+            padding: 0;
+            background: transparent;
+        }
+
+        .o_glass_recent_app > a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 32px;
+            padding: 0 12px 0 6px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--glass-2);
+            color: var(--fg);
+            font-size: calc(12.5px * var(--fz));
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .o_glass_recent_icon { width: 20px; height: 20px; border-radius: 6px; }
+    }
+
     .o_glass_launcher_empty {
         flex: 0 0 100%;
         margin: 0;

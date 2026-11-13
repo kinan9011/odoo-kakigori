@@ -43,12 +43,11 @@ class TestInstall(TransactionCase):
                 if theirs in paths:
                     self.assertGreater(paths.index(ours), paths.index(theirs))
 
-    def test_no_model_access_rules_by_default(self):
-        self.assertFalse(
-            self.env['ir.model.data'].search_count(
-                [('module', '=', 'muk_web_glass_theme'), ('model', '=', 'ir.model.access')]
-            )
+    def test_only_the_bookmark_access_rule_exists(self):
+        accesses = self.env['ir.model.data'].search(
+            [('module', '=', 'muk_web_glass_theme'), ('model', '=', 'ir.model.access')]
         )
+        self.assertEqual(accesses.mapped('name'), ['access_glass_bookmark_user'])
 
     def test_uninstall_hook_removes_login_pictures(self):
         import base64

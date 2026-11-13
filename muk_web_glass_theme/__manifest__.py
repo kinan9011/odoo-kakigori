@@ -23,6 +23,7 @@
     ],
     'data': [
         'security/ir.model.access.csv',
+        'security/glass_bookmark_rules.xml',
         'templates/webclient.xml',
         'templates/login.xml',
         'templates/mail.xml',
