@@ -6,3 +6,4 @@ from . import test_glass_options
 from . import test_install
 from . import test_js
 from . import test_session_info
+from . import test_shell

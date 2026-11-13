@@ -14,7 +14,9 @@
         'Mathias Markl <mathias.markl@mukit.at>',
     ],
     'depends': [
+        'mail',
         'muk_web_theme',
+        'muk_web_appsbar',
     ],
     'excludes': [
         'web_enterprise',
@@ -33,6 +35,8 @@
         ],
         'web.assets_backend': [
             'muk_web_glass_theme/static/src/webclient/**/*.scss',
+            'muk_web_glass_theme/static/src/webclient/**/*.js',
+            'muk_web_glass_theme/static/src/webclient/**/*.xml',
             'muk_web_glass_theme/static/src/core/**/*.js',
         ],
         'web.assets_web_dark': [

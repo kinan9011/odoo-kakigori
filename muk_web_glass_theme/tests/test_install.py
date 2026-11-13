@@ -18,7 +18,9 @@ class TestInstall(TransactionCase):
         module = self.env['ir.module.module'].search(
             [('name', '=', 'muk_web_glass_theme')]
         )
-        self.assertEqual(module.dependencies_id.mapped('name'), ['muk_web_theme'])
+        self.assertEqual(
+            set(module.dependencies_id.mapped('name')), {'mail', 'muk_web_theme', 'muk_web_appsbar'}
+        )
 
     def test_assets_are_registered_after_the_base_theme(self):
         asset = self.env['ir.asset']

@@ -1,0 +1,189 @@
+// Frost glass theme W3: home launcher (the muk_web_theme apps menu as glass grid).
+//
+// muk paints a full-screen flex-wrap dropdown (`.mk_app_menu`) over a background image. The image
+// (company image or the bundled default) stays as set inline by muk; a glass wash covers it.
+// Hue tint of each app tile: `--glass-app-h` = stable hash of the app xmlid (JS, integer 0-359).
+
+:root[data-glass-menu] .mk_app_menu.dropdown-menu {
+    isolation: isolate;
+    font-family: var(--glass-font);
+    align-content: flex-start;
+    justify-content: center;
+    gap: 20px;
+    padding: 36px 24px 24px;
+    background-color: var(--bg);
+    color: var(--fg);
+    animation: var(--glass-popup-anim);
+
+    // glass wash over muk's background image, below the content
+    &::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: color-mix(in oklch, var(--bg) 82%, transparent);
+        -webkit-backdrop-filter: var(--glass-bf);
+        backdrop-filter: var(--glass-bf);
+    }
+
+    .o_glass_launcher_head {
+        flex: 0 0 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-align: center;
+    }
+
+    .o_glass_launcher_eyebrow {
+        color: var(--muted);
+        font-size: calc(12px * var(--fz));
+        font-weight: 500;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .o_glass_launcher_greeting {
+        margin: 0;
+        color: var(--fg);
+        font-family: var(--glass-font);
+        font-size: calc(30px * var(--fz));
+        font-weight: 600;
+        letter-spacing: -.02em;
+    }
+
+    .o_glass_launcher_search {
+        flex: 0 0 100%;
+        max-width: 520px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r-pop);
+        background: var(--glass-2);
+        -webkit-backdrop-filter: var(--glass-bf);
+        backdrop-filter: var(--glass-bf);
+        box-shadow: var(--shadow);
+
+        .oi { color: var(--muted); font-size: calc(17px * var(--fz)); }
+
+        &:focus-within { box-shadow: var(--focus-ring); }
+    }
+
+    .o_glass_launcher_input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: var(--fg);
+        font-size: calc(14px * var(--fz));
+        box-shadow: none;
+    }
+
+    .o_glass_launcher_grid,
+    .o_glass_launcher_hits {
+        flex: 0 0 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 6px;
+        width: 100%;
+        max-width: 980px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-xl);
+        background: var(--glass);
+        -webkit-backdrop-filter: var(--glass-bf);
+        backdrop-filter: var(--glass-bf);
+        box-shadow: var(--shadow), var(--hl);
+    }
+
+    .o_glass_launcher_hits {
+        grid-template-columns: 1fr;
+        gap: 2px;
+        padding: 8px;
+    }
+
+    // muk's .o_app: width in percent, white icon plate -> grid cell with a hue tinted tile
+    .o_app {
+        width: auto;
+        margin: 0;
+        border-radius: var(--r-pop);
+
+        > a {
+            --glass-app-h: 255;
+            gap: 10px;
+            padding: 16px 6px 12px;
+            border-radius: var(--r-pop);
+            text-align: center;
+            text-decoration: none;
+
+            .mk_app_icon {
+                width: 56px;
+                max-width: 56px;
+                height: 56px;
+                padding: 8px;
+                border-radius: calc(var(--r) + 4px);
+                background-color: oklch(var(--b-l) .09 var(--glass-app-h) / .55);
+                box-shadow:
+                    inset 0 1px 0 oklch(1 0 0 / .4),
+                    0 4px 12px -4px oklch(.6 .15 var(--glass-app-h) / .35);
+                object-fit: contain;
+            }
+
+            .mk_app_name {
+                color: var(--fg);
+                font-size: calc(12.5px * var(--fz));
+                font-weight: 500;
+                overflow-wrap: anywhere;
+            }
+        }
+
+        &:hover > a,
+        &.focus > a,
+        &:focus-visible > a { background: var(--hover); }
+
+        &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+        &:hover .mk_app_icon { transform: translateY(-2px); }
+    }
+
+    .o_glass_menu_hit {
+        > a {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: var(--r-sm);
+            color: var(--fg);
+            text-decoration: none;
+        }
+
+        &:hover > a,
+        &.focus > a { background: var(--hover); }
+    }
+
+    .o_glass_hit_path {
+        color: var(--muted);
+        font-size: calc(11.5px * var(--fz));
+    }
+
+    .o_glass_hit_label { font-size: calc(13px * var(--fz)); font-weight: 500; }
+
+    .o_glass_launcher_empty {
+        flex: 0 0 100%;
+        margin: 0;
+        color: var(--muted);
+        text-align: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+        .o_app:hover .mk_app_icon { transform: none; }
+    }
+}

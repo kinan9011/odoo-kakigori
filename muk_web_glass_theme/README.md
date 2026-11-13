@@ -96,6 +96,25 @@ The button style tokens are `--glass-btn-bg` / `--glass-btn-fg` / `--btn-r` (Odo
 scales the root (`.875rem` == company font size), so rem-based components follow it. Overlays use `--pop` and never blur.
 Check/dash/knob glyphs are static percent-encoded `data:` URIs (one set per mode); no user data reaches any selector or `url()`.
 
+## Shell (W3)
+
+App chrome in `static/src/webclient/shell/` (OWL + SCSS, no new models, routes or RPCs). It reuses what Odoo and the
+MuK modules already provide:
+
+- **Layouts** (`<html data-glass-menu>`, whitelisted server side, re-checked in `utils.js`): `sidebar` restyles the
+  `muk_web_appsbar` sidebar (`sidebar_type` large 232px / small 62px / invisible 0, own preference, toggle in the
+  sidebar), `iconbar` is the same sidebar as a 62px rail plus `GlassMenuPanel` (sections of the current app from the
+  `menu` service tree), `top` hides the sidebar and mounts `GlassAppStrip` (apps in `app_menu` order, sections dropdown).
+  The layout is read when the web client starts. Below 768px the core burger drawer takes over.
+- **Header** (`data-glass-topbar`): `bar`, `pill`, `tiles` on `.o_main_navbar`; systray gets a search trigger that opens
+  Odoo's command palette (Ctrl/Cmd+K) and a dark toggle that sets Odoo's native `color_scheme` cookie.
+- **User menu**: identity card + presence control (mail's `manual_im_status` route) next to all native items.
+  **Messaging menu**: SCSS only. **Company chip**: core `SwitchCompanyMenu` with an initial badge.
+- **Home launcher**: the `muk_web_theme` apps menu as glass grid with date, greeting and a client side search of the
+  loaded menus. Tile tint `--glass-app-h` is `FNV-1a(xmlid) % 360` (stable, not random).
+- Names (menus, companies, users) are only rendered with `t-esc`; app icons only come from `data:image/*;base64`
+  (`web_icon_data`) or same-origin core paths (`glassIconSrc`); logout is core's.
+
 ## Tests
 
 From the repository root (Docker, fresh database, installs the modules and runs
