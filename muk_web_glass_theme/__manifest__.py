@@ -25,6 +25,7 @@
         'security/ir.model.access.csv',
         'templates/webclient.xml',
         'templates/login.xml',
+        'templates/mail.xml',
         'views/res_config_settings.xml',
     ],
     'assets': {

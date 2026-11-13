@@ -1,10 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
-    <!-- Login base card (W4). The attribute is a literal: no database, company or user value is read here. -->
+    <!--
+        Login designer (W4 base card, W6 designs / backgrounds / branding).
+        Every value comes from ir.http._glass_login_values(): enum members, booleans, plain text and one
+        same-origin URL, rendered as escaped text or plain attributes only. No unescaped output, no inline style built from data.
+    -->
     <template id="login_layout" inherit_id="web.login_layout">
+        <xpath expr="//t[@t-set='html_data']" position="before">
+            <!-- computed once per render -->
+            <t t-set="glass_login" t-value="request.env['ir.http']._glass_login_values()"/>
+        </xpath>
         <xpath expr="//t[@t-set='html_data']" position="attributes">
-            <attribute name="t-value">{'style': 'height: 100%;', 'data-glass-variant': 'clear'}</attribute>
+            <attribute name="t-value">request.env['ir.http']._glass_login_html_data(glass_login, {'style': 'height: 100%;'})</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='html_data']" position="after">
+            <!-- debranding "tab title": the brand replaces the "Odoo" fallback of web.layout -->
+            <t t-set="title" t-value="glass_login['title'] or title"/>
+        </xpath>
+        <xpath expr="//div[hasclass('container')]" position="before">
+            <div class="o_glass_login_art" aria-hidden="true">
+                <img t-if="glass_login['bg_image']" class="o_glass_login_photo" alt="" t-att-src="glass_login['bg_image']"/>
+            </div>
+            <div class="o_glass_login_hero o_glass_login_hero_out" t-if="glass_login['headline'] or glass_login['subtext']">
+                <h1 t-if="glass_login['headline']" t-esc="glass_login['headline']"/>
+                <p t-if="glass_login['subtext']" t-esc="glass_login['subtext']"/>
+            </div>
+            <div t-if="glass_preview" class="o_glass_login_preview" role="status">Preview of the saved login settings</div>
+        </xpath>
+        <!-- company logo block: switchable, with the brand name when "Remove Odoo branding" is on -->
+        <xpath expr="//div[hasclass('card-body')]/div[hasclass('text-center')]" position="attributes">
+            <attribute name="t-if">glass_login['logo']</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('card-body')]/div[hasclass('text-center')]/img" position="after">
+            <div t-if="glass_login['brand_shown'] and glass_login['brand']" class="o_glass_login_brand" t-esc="glass_login['brand']"/>
+        </xpath>
+        <!-- in-card headline (designs without a side panel) -->
+        <xpath expr="//div[hasclass('card-body')]/t[@t-out='0']" position="before">
+            <div class="o_glass_login_hero o_glass_login_hero_in" t-if="glass_login['headline'] or glass_login['subtext']">
+                <h1 t-if="glass_login['headline']" t-esc="glass_login['headline']"/>
+                <p t-if="glass_login['subtext']" t-esc="glass_login['subtext']"/>
+            </div>
+        </xpath>
+        <!-- debranding "Powered by" (login) and "Manage Databases" (cosmetic: use list_db = False) -->
+        <xpath expr="//div[hasclass('card-body')]/div[hasclass('border-top')]" position="attributes">
+            <attribute name="t-if">not disable_footer and (glass_login['show_powered'] or (glass_login['show_db'] and not disable_database_manager))</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if='not disable_database_manager']" position="attributes">
+            <attribute name="t-if">not disable_database_manager and glass_login['show_db']</attribute>
+        </xpath>
+        <xpath expr="//a[contains(@href, 'utm_medium=auth')]" position="attributes">
+            <attribute name="t-if">glass_login['show_powered']</attribute>
+        </xpath>
+        <xpath expr="//a[@href='/web/database/manager']" position="attributes">
+            <attribute name="class" separator=" " remove="border-end pe-2 me-1"/>
+            <attribute name="t-attf-class">#{'border-end pe-2 me-1' if glass_login['show_powered'] else ''}</attribute>
         </xpath>
     </template>
 

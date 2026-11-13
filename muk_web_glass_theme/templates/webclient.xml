@@ -5,6 +5,15 @@
         <xpath expr="//t[@t-set='body_classname']" position="after">
             <!-- t-set values are rendered as escaped attributes of <html>; every value is whitelisted server side. -->
             <t t-set="html_data" t-value="request.env['ir.http']._glass_html_data(html_data)"/>
+            <!-- debranding "tab title": plain text, escaped by <title t-esc> of web.layout -->
+            <t t-set="title" t-value="request.env['ir.http']._glass_brand_title() or title"/>
+        </xpath>
+    </template>
+
+    <!-- debranding "Powered by Odoo" on portal and website footers (web.brand_promotion) -->
+    <template id="brand_promotion" inherit_id="web.brand_promotion">
+        <xpath expr="//div[hasclass('o_brand_promotion')]" position="attributes">
+            <attribute name="t-if">not (request and request.env.company._glass_debrand_on('powered'))</attribute>
         </xpath>
     </template>
 

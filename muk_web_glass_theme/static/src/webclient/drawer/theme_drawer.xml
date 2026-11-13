@@ -138,7 +138,158 @@
                     </section>
                 </t>
 
-                <!-- Branding / Login / PWA: placeholders (later waves) -->
+                <!-- Branding (W6) -->
+                <t t-elif="state.tab === 'branding'">
+                    <p class="o_glass_drawer_hint">Applies to <b t-esc="companyName"/>. Switch company to brand another one. Debranding is cosmetic only: it does not hide anything security relevant.</p>
+                    <div class="o_glass_toggle">
+                        <div class="form-check form-switch">
+                            <input type="checkbox" role="switch" class="form-check-input" id="o_glass_toggle_debrand"
+                                t-att-checked="state.draft.debrand"
+                                t-on-change="(ev) => this.onToggle('debrand', ev)"/>
+                        </div>
+                        <label class="o_glass_toggle_text" for="o_glass_toggle_debrand">
+                            <span class="o_glass_toggle_title">Remove Odoo branding</span>
+                        </label>
+                    </div>
+                    <section class="o_glass_drawer_section">
+                        <label class="o_glass_drawer_label" for="o_glass_brand_name">Brand name</label>
+                        <input type="text" class="o_glass_input" id="o_glass_brand_name" maxlength="40" autocomplete="off"
+                            t-att-value="state.draft.brand_name"
+                            t-att-class="{ 'is-invalid': textInvalid('brand_name') }"
+                            t-att-aria-invalid="textInvalid('brand_name') ? 'true' : 'false'"
+                            t-on-input="(ev) => this.onText('brand_name', ev)"/>
+                        <span class="o_glass_drawer_hint">Shown wherever Odoo's name was. Empty uses the company name. Plain text, 40 characters at most.</span>
+                    </section>
+                    <section class="o_glass_drawer_section">
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_favicon">Browser tab icon</h3>
+                        <div class="o_glass_upload" role="group" aria-labelledby="o_glass_sec_favicon">
+                            <span class="o_glass_upload_mark" aria-hidden="true" t-esc="brandInitial"/>
+                            <div class="o_glass_upload_body">
+                                <span class="o_glass_drawer_hint">Square PNG, JPEG or WEBP, 2 MB at most. <t t-if="state.fileNames.favicon">New: <b t-esc="state.fileNames.favicon"/> (saved with Save)</t><t t-elif="hasPicture('favicon')">An icon is set.</t></span>
+                                <div class="o_glass_upload_actions">
+                                    <label class="o_glass_upload_btn" for="o_glass_file_favicon">Upload</label>
+                                    <input type="file" id="o_glass_file_favicon" class="o_glass_file" accept="image/png,image/jpeg,image/webp"
+                                        t-on-change="(ev) => this.onFile('favicon', ev)"/>
+                                    <button t-if="hasPicture('favicon')" type="button" class="o_glass_link_btn" t-on-click="() => this.removePicture('favicon')">Remove</button>
+                                </div>
+                                <span t-if="state.uploadErrors.favicon" class="o_glass_hex_error" role="alert" t-esc="state.uploadErrors.favicon"/>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="o_glass_drawer_section o_glass_remove" t-att-class="{ 'o_glass_dim': debrandOff }">
+                        <h3 class="o_glass_drawer_label">Remove from</h3>
+                        <div t-foreach="debrandRows" t-as="row" t-key="row[0]" class="o_glass_toggle">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" role="switch" class="form-check-input"
+                                    t-att-id="'o_glass_toggle_' + row[0]"
+                                    t-att-checked="state.draft[row[0]]"
+                                    t-att-disabled="debrandOff"
+                                    t-on-change="(ev) => this.onToggle(row[0], ev)"/>
+                            </div>
+                            <label class="o_glass_toggle_text" t-att-for="'o_glass_toggle_' + row[0]">
+                                <span class="o_glass_toggle_title" t-esc="row[1]"/>
+                            </label>
+                        </div>
+                    </section>
+                    <section class="o_glass_drawer_section">
+                        <label class="o_glass_drawer_label" for="o_glass_help_url">Help link</label>
+                        <input type="text" class="o_glass_input" id="o_glass_help_url" inputmode="url" autocomplete="off"
+                            spellcheck="false" placeholder="Web address"
+                            t-att-value="state.draft.help_url"
+                            t-att-class="{ 'is-invalid': urlInvalid }"
+                            t-att-aria-invalid="urlInvalid ? 'true' : 'false'"
+                            t-on-input="onUrl"/>
+                        <span t-if="urlInvalid" class="o_glass_hex_error" role="alert">The link must start with https.</span>
+                        <span class="o_glass_drawer_hint">Where Help in the user menu points. Empty hides it when Odoo links are removed.</span>
+                    </section>
+                </t>
+
+                <!-- Login (W6) -->
+                <t t-elif="state.tab === 'login'">
+                    <p class="o_glass_drawer_hint">Applies to the login, sign-up and password reset pages of the default company. The preview shows the saved settings.</p>
+                    <section class="o_glass_drawer_section">
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_login_design">Design</h3>
+                        <div class="o_glass_tiles" role="group" style="--glass-cols: 3" aria-labelledby="o_glass_sec_login_design">
+                            <button t-foreach="login.designs" t-as="opt" t-key="opt[0]" type="button"
+                                class="o_glass_tile"
+                                t-att-class="{ selected: isSelected('login_design', opt[0]) }"
+                                t-att-data-option="'login_design:' + opt[0]"
+                                t-att-aria-pressed="isSelected('login_design', opt[0]) ? 'true' : 'false'"
+                                t-on-click="() => this.setOption('login_design', opt[0])">
+                                <GlassWireframe section="'login_design'" value="opt[0]"/>
+                                <span class="o_glass_tile_label" t-esc="opt[1]"/>
+                            </button>
+                        </div>
+                    </section>
+                    <section class="o_glass_drawer_section">
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_login_bg">Background</h3>
+                        <div class="o_glass_chips" role="group" aria-labelledby="o_glass_sec_login_bg">
+                            <button t-foreach="login.backgrounds" t-as="opt" t-key="opt[0]" type="button"
+                                class="o_glass_tile o_glass_chip_btn"
+                                t-att-class="{ selected: isSelected('login_bg', opt[0]) }"
+                                t-att-data-option="'login_bg:' + opt[0]"
+                                t-att-aria-pressed="isSelected('login_bg', opt[0]) ? 'true' : 'false'"
+                                t-on-click="() => this.setOption('login_bg', opt[0])">
+                                <t t-esc="opt[1]"/>
+                            </button>
+                        </div>
+                        <div t-if="state.draft.login_bg === 'picture'" class="o_glass_upload">
+                            <div class="o_glass_upload_body">
+                                <span class="o_glass_drawer_hint">PNG, JPEG or WEBP, 2 MB at most (re-encoded on save, never SVG). Without a picture the login page uses Aurora. <t t-if="state.fileNames.login_bg_image">New: <b t-esc="state.fileNames.login_bg_image"/> (saved with Save)</t><t t-elif="hasPicture('login_bg_image')">A picture is set.</t></span>
+                                <div class="o_glass_upload_actions">
+                                    <label class="o_glass_upload_btn" for="o_glass_file_login_bg_image">Upload picture</label>
+                                    <input type="file" id="o_glass_file_login_bg_image" class="o_glass_file" accept="image/png,image/jpeg,image/webp"
+                                        t-on-change="(ev) => this.onFile('login_bg_image', ev)"/>
+                                    <button t-if="hasPicture('login_bg_image')" type="button" class="o_glass_link_btn" t-on-click="() => this.removePicture('login_bg_image')">Remove</button>
+                                </div>
+                                <span t-if="state.uploadErrors.login_bg_image" class="o_glass_hex_error" role="alert" t-esc="state.uploadErrors.login_bg_image"/>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="o_glass_drawer_section">
+                        <label class="o_glass_drawer_label" for="o_glass_login_headline">Headline</label>
+                        <input type="text" class="o_glass_input" id="o_glass_login_headline" maxlength="120" autocomplete="off"
+                            t-att-value="state.draft.login_headline"
+                            t-att-class="{ 'is-invalid': textInvalid('login_headline') }"
+                            t-att-aria-invalid="textInvalid('login_headline') ? 'true' : 'false'"
+                            t-on-input="(ev) => this.onText('login_headline', ev)"/>
+                        <label class="o_glass_drawer_label" for="o_glass_login_subtext">Text under the headline</label>
+                        <input type="text" class="o_glass_input" id="o_glass_login_subtext" maxlength="240" autocomplete="off"
+                            t-att-value="state.draft.login_subtext"
+                            t-att-class="{ 'is-invalid': textInvalid('login_subtext') }"
+                            t-att-aria-invalid="textInvalid('login_subtext') ? 'true' : 'false'"
+                            t-on-input="(ev) => this.onText('login_subtext', ev)"/>
+                        <span class="o_glass_drawer_hint">Plain text; markup is shown as typed.</span>
+                    </section>
+                    <section class="o_glass_drawer_section">
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_login_mode">Colours</h3>
+                        <div class="o_glass_chips" role="group" aria-labelledby="o_glass_sec_login_mode">
+                            <button t-foreach="login.modes" t-as="opt" t-key="opt[0]" type="button"
+                                class="o_glass_tile o_glass_chip_btn"
+                                t-att-class="{ selected: isSelected('login_mode', opt[0]) }"
+                                t-att-data-option="'login_mode:' + opt[0]"
+                                t-att-aria-pressed="isSelected('login_mode', opt[0]) ? 'true' : 'false'"
+                                t-on-click="() => this.setOption('login_mode', opt[0])">
+                                <t t-esc="opt[1]"/>
+                            </button>
+                        </div>
+                        <div class="o_glass_toggle">
+                            <div class="form-check form-switch">
+                                <input type="checkbox" role="switch" class="form-check-input" id="o_glass_toggle_login_logo"
+                                    t-att-checked="state.draft.login_logo"
+                                    t-on-change="(ev) => this.onToggle('login_logo', ev)"/>
+                            </div>
+                            <label class="o_glass_toggle_text" for="o_glass_toggle_login_logo">
+                                <span class="o_glass_toggle_title">Show the company logo</span>
+                            </label>
+                        </div>
+                    </section>
+                    <button type="button" class="o_glass_upload_btn o_glass_preview_login" t-on-click="previewLogin">
+                        <i class="fa fa-external-link me-1" aria-hidden="true"/>Preview login page
+                    </button>
+                </t>
+
+                <!-- PWA: placeholder (W7) -->
                 <t t-else="">
                     <div class="o_glass_placeholder" role="status" aria-disabled="true">
                         <i class="fa fa-lock" aria-hidden="true"/>

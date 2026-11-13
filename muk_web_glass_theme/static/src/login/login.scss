@@ -1,9 +1,119 @@
-// Frost glass theme (W4): login page base card (shared login template). Design: GlassTheme L48-89.
+// Frost glass theme (W4 base card, W6 designer): login page (shared `web.login_layout`). Design: GlassTheme L48-89, L1374-1399.
 // Frontend bundle: every rule is scoped to :root[data-glass-variant], which only templates/login.xml sets on
-// web.login_layout, so website / portal pages are untouched. Static Clear tokens (light): the per-company login
-// look is W6. No data is read: the attribute is a literal.
+// web.login_layout, so website / portal pages are untouched.
+// Everything the designer varies arrives as a whitelisted enum attribute on <html> (login design,
+// login background, login mode): no inline style, no value from the database is ever interpolated into CSS. The backgrounds
+// (aurora, mesh, waves, grid) are static CSS authored here; "picture" is an <img> from a same-origin route.
 
 @include glass-tokens("light");
+// Colours: light (default), dark, auto (follows the device).
+@include glass-tokens("dark", '[data-glass-login-mode="dark"]');
+@media (prefers-color-scheme: dark) {
+    @include glass-tokens("dark", '[data-glass-login-mode="auto"]');
+}
+
+// Accent templates (backend: tokens.scss; the hex custom accent is backend only)
+@each $key, $hc in $glass-accent-templates {
+    :root[data-glass-accent="#{$key}"] {
+        --acc-h: #{nth($hc, 1)};
+        --acc-c: #{nth($hc, 2)};
+    }
+}
+
+// Design recipes (design `lgMap`): the card box + where it sits. Defaults = "card".
+:root[data-glass-variant] {
+    --lg-cw: 400px;
+    --lg-cr: calc(var(--r) + 8px);
+    --lg-cp: 32px;
+    --lg-card-bg: var(--glass-2);
+    --lg-card-bf: var(--glass-bf);
+    --lg-card-bd: 1px solid var(--border);
+    --lg-card-sh: var(--shadow), var(--hl);
+    --lg-jc: center;
+    --lg-ai: center;
+    --lg-pad: 24px;
+    --lg-art-w: 100%;
+    --lg-hero-l: 6%;
+    --lg-hero-w: 40%;
+    --lg-hero-out: none;
+    --lg-hero-in: block;
+}
+:root[data-glass-login-design="default"] {
+    --lg-cw: 360px;
+    --lg-cr: calc(var(--r) + 2px);
+    --lg-cp: 28px;
+    --lg-card-bg: var(--solid);
+    --lg-card-bf: none;
+}
+:root[data-glass-login-design="split"] {
+    --lg-art-w: 50%;
+    --lg-jc: flex-end;
+    --lg-ai: stretch;
+    --lg-pad: 0;
+    --lg-cw: 50%;
+    --lg-cr: 0;
+    --lg-cp: 0 9%;
+    --lg-card-bg: var(--solid);
+    --lg-card-bf: none;
+    --lg-card-bd: 0;
+    --lg-card-sh: none;
+    --lg-hero-l: 5%;
+    --lg-hero-w: 38%;
+    --lg-hero-out: flex;
+    --lg-hero-in: none;
+}
+:root[data-glass-login-design="picture"] {
+    --lg-jc: flex-end;
+    --lg-pad: 24px 8%;
+    --lg-hero-l: 7%;
+    --lg-hero-out: flex;
+    --lg-hero-in: none;
+}
+:root[data-glass-login-design="gradient"] {
+    --lg-card-bg: var(--solid);
+    --lg-card-bf: none;
+}
+:root[data-glass-login-design="minimal"] {
+    --lg-cw: 340px;
+    --lg-cr: 0;
+    --lg-cp: 0;
+    --lg-card-bg: transparent;
+    --lg-card-bf: none;
+    --lg-card-bd: 0;
+    --lg-card-sh: none;
+}
+:root[data-glass-login-design="side"] {
+    --lg-jc: flex-end;
+    --lg-ai: stretch;
+    --lg-pad: 0;
+    --lg-cw: 440px;
+    --lg-cr: 0;
+    --lg-cp: 0 48px;
+    --lg-card-bd: 0;
+    --lg-card-sh: -20px 0 60px -30px oklch(0 0 0 / .3);
+    --lg-hero-l: 6%;
+    --lg-hero-w: 42%;
+    --lg-hero-out: flex;
+    --lg-hero-in: none;
+}
+// The in-card headline of the split design is replaced by the side panel text on narrow screens.
+@media (max-width: 767.98px) {
+    :root[data-glass-variant] {
+        --lg-art-w: 100%;
+        --lg-jc: center;
+        --lg-ai: center;
+        --lg-pad: 16px;
+        --lg-cw: 100%;
+        --lg-cr: calc(var(--r) + 8px);
+        --lg-cp: 24px;
+        --lg-hero-out: none;
+        --lg-hero-in: block;
+    }
+    :root[data-glass-login-design="minimal"] {
+        --lg-cr: 0;
+        --lg-cp: 0;
+    }
+}
 
 :root[data-glass-variant] {
     --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--acc);
@@ -17,28 +127,204 @@
         font-size: 13px;
         -webkit-font-smoothing: antialiased;
     }
-    body::before {
-        content: "";
+
+    // ---- art layer (design: absolutely positioned, left: artL, width: artW) ----
+    .o_glass_login_art {
         position: fixed;
-        inset: 0;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: var(--lg-art-w);
         z-index: -1;
+        overflow: hidden;
         pointer-events: none;
-        opacity: var(--blob-o);
+        background: var(--bg);
+    }
+    .o_glass_login_photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    // ---- backgrounds (design `bgArt`) ----
+    &[data-glass-login-bg="aurora"] .o_glass_login_art {
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            opacity: .9;
+        }
+        &::before {
+            width: 70%;
+            top: -30%;
+            left: -15%;
+            background: oklch(var(--b-l) .14 var(--acc-h));
+            filter: blur(100px);
+        }
+        &::after {
+            width: 60%;
+            bottom: -30%;
+            right: -10%;
+            background: oklch(var(--b-l) .12 calc(var(--acc-h) + 70));
+            filter: blur(110px);
+        }
+    }
+    &[data-glass-login-bg="mesh"] .o_glass_login_art {
         background:
-            radial-gradient(circle 420px at 200px 100px, oklch(var(--b-l) .14 var(--b1h)), oklch(var(--b-l) .14 var(--b1h) / 0)),
-            radial-gradient(circle 380px at calc(100% - 190px) calc(100% - 70px), oklch(var(--b-l) .12 var(--b2h)), oklch(var(--b-l) .12 var(--b2h) / 0));
+            radial-gradient(at 15% 20%, oklch(var(--b-l) .13 var(--acc-h) / .9), transparent 55%),
+            radial-gradient(at 85% 25%, oklch(var(--b-l) .11 calc(var(--acc-h) + 60) / .8), transparent 55%),
+            radial-gradient(at 50% 95%, oklch(var(--b-l) .11 calc(var(--acc-h) - 60) / .8), transparent 55%),
+            var(--bg);
+    }
+    &[data-glass-login-bg="waves"] .o_glass_login_art {
+        background:
+            repeating-radial-gradient(circle at 0 100%, transparent 0 34px, color-mix(in oklch, var(--acc) 16%, transparent) 34px 36px),
+            var(--bg);
+    }
+    &[data-glass-login-bg="grid"] .o_glass_login_art {
+        background:
+            linear-gradient(var(--border-strong) 1px, transparent 1px),
+            linear-gradient(90deg, var(--border-strong) 1px, transparent 1px),
+            var(--bg);
+        background-size: 32px 32px;
+    }
+    &[data-glass-login-bg="picture"] .o_glass_login_art {
+        background:
+            repeating-linear-gradient(45deg, var(--hover) 0 12px, transparent 12px 24px),
+            var(--bg);
+    }
+    // These designs ignore the chosen background (design: aurora/picture off, own art colour)
+    &[data-glass-login-design="default"] .o_glass_login_art {
+        background: var(--hover);
+        &::before,
+        &::after {
+            content: none;
+        }
+        .o_glass_login_photo {
+            display: none;
+        }
+    }
+    &[data-glass-login-design="gradient"] .o_glass_login_art {
+        background: linear-gradient(135deg, var(--acc), oklch(.62 .15 calc(var(--acc-h) + 70)));
+        &::before,
+        &::after {
+            content: none;
+        }
+        .o_glass_login_photo {
+            display: none;
+        }
+    }
+    &[data-glass-login-design="minimal"] .o_glass_login_art {
+        background: var(--bg);
+        &::before,
+        &::after {
+            content: none;
+        }
+        .o_glass_login_photo {
+            display: none;
+        }
+    }
+
+    // ---- hero text ----
+    .o_glass_login_hero {
+        h1 {
+            margin: 0;
+            color: var(--fg); // core sets a heading color that ignores the card color
+            font-size: 40px;
+            font-weight: 600;
+            letter-spacing: -.025em;
+            line-height: 1.1;
+            text-wrap: balance;
+            overflow-wrap: anywhere;
+        }
+        p {
+            margin: 0;
+            font-size: 15px;
+            opacity: .75;
+            text-wrap: pretty;
+            overflow-wrap: anywhere;
+        }
+    }
+    .o_glass_login_hero_out {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: var(--lg-hero-l);
+        width: var(--lg-hero-w);
+        display: var(--lg-hero-out);
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        color: var(--fg);
+        pointer-events: none;
+    }
+    .o_glass_login_hero_in {
+        display: var(--lg-hero-in);
+        margin-bottom: 16px;
+        h1 {
+            font-size: 22px;
+            letter-spacing: -.01em;
+        }
+        p {
+            margin-top: 4px;
+            color: var(--muted);
+            opacity: 1;
+            font-size: 13px;
+        }
+    }
+
+    .o_glass_login_preview {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--solid);
+        border: 1px solid var(--border-strong);
+        box-shadow: var(--shadow);
+        color: var(--fg);
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    // ---- layout: the core container becomes a full-height flex row (design: jc / ai / pad) ----
+    .container {
+        max-width: none;
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        justify-content: var(--lg-jc);
+        align-items: var(--lg-ai);
+        padding: var(--lg-pad) !important; // documented: core container carries the py-5 utility (!important)
     }
 
     .o_database_list {
-        @include glass-surface(calc(var(--r) + 8px));
-        background: var(--glass) !important; // documented: the core card carries the bg-100 utility (!important)
-        width: 100%;
-        max-width: 400px !important; // documented: core sets an inline style="max-width: 300px"
+        @include glass-surface(var(--lg-cr));
+        background: var(--lg-card-bg) !important; // documented: the core card carries the bg-100 utility (!important)
+        -webkit-backdrop-filter: var(--lg-card-bf);
+        backdrop-filter: var(--lg-card-bf);
+        border: var(--lg-card-bd);
+        box-shadow: var(--lg-card-sh);
+        width: var(--lg-cw);
+        max-width: 100% !important; // documented: core sets an inline style="max-width: 300px"
+        margin: 0 !important; // documented: core card has the mx-auto utility (!important)
         padding: 0;
         color: var(--fg);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
 
         .card-body {
-            padding: 32px;
+            flex: 0 1 auto;
+            background: transparent; // core paints the card body white (.o_database_list .card-body)
+            color: var(--fg); // core headings inside a card body inherit this, not the card color
+            padding: var(--lg-cp);
             display: flex;
             flex-direction: column;
             gap: 16px;
@@ -46,6 +332,12 @@
         .border-bottom,
         .border-top {
             border-color: var(--border);
+        }
+        .o_glass_login_brand {
+            margin-top: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
         }
 
         label,
@@ -63,6 +355,10 @@
             color: var(--fg);
             font-size: 13px;
             box-shadow: none;
+            &::placeholder {
+                color: var(--muted);
+                opacity: 1;
+            }
             &:focus {
                 border-color: var(--acc);
                 box-shadow: 0 0 0 2px var(--acc-soft);

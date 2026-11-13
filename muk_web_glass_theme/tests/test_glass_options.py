@@ -63,7 +63,7 @@ class TestGlassOptions(TransactionCase):
         self.assertEqual(values, GLASS_DEFAULTS | {n: '' for n in ('glass_accent_custom_light', 'glass_accent_custom_dark')})
         self.assertEqual(set(values), set(GLASS_FIELDS))
         self.assertEqual(values['glass_font_size'], 13)
-        self.assertTrue(all(values[b] is True for b in GLASS_BOOLEANS))
+        self.assertTrue(all(values[b] is GLASS_DEFAULTS[b] for b in GLASS_BOOLEANS))
 
     def test_presets_cover_every_variant(self):
         self.assertEqual(set(GLASS_PRESETS), {k for k, _l in GLASS_SELECTIONS['glass_variant']})

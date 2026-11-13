@@ -143,15 +143,24 @@ class TestGlassLogin(HttpCase):
         self.assertEqual(response.status_code, 200)
         return response.text
 
-    def test_login_template_adds_only_a_literal_attribute(self):
+    def test_login_template_reads_only_validated_values(self):
         html = self._login_page()
         root = re.search(r'<html[^>]*>', html).group(0)
-        self.assertEqual(re.findall(r'data-glass-[a-z-]+="[^"]*"', root), ['data-glass-variant="clear"'])
+        attrs = dict(re.findall(r'(data-glass-[a-z-]+)="([^"]*)"', root))
+        self.assertEqual(
+            attrs,
+            {
+                'data-glass-variant': 'clear',
+                'data-glass-accent': 'ocean',
+                'data-glass-login-design': 'card',
+                'data-glass-login-bg': 'aurora',
+                'data-glass-login-mode': 'light',
+            },
+        )
         view = self.env.ref('muk_web_glass_theme.login_layout')
-        arch = view.arch_db
-        for forbidden in ('t-raw', 't-out', 't-esc', 'sudo', 'env[', 'request', 'databases', 'db'):
-            self.assertNotIn(forbidden, arch.replace('data-glass-variant', ''), forbidden)
         self.assertEqual(view.inherit_id.key, 'web.login_layout')
+        for forbidden in ('t-raw', 't-html', 'sudo', 'markup', 'Markup', 'safe'):
+            self.assertNotIn(forbidden, view.arch_db, forbidden)
 
     def test_login_stylesheet_is_scoped_and_local(self):
         html = self._login_page()
@@ -160,8 +169,7 @@ class TestGlassLogin(HttpCase):
         css = re.sub(r'\s+', '', ''.join(self.url_open(h).text for h in hrefs))
         for needle in (
             ':root[data-glass-variant].o_database_list',
-            ':root[data-glass-variant]body::before',
-            'max-width:400px!important',
+            'max-width:100%!important',
             '@font-face',
         ):
             self.assertIn(needle, css)

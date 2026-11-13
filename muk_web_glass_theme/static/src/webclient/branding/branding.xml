@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!-- Debranding of the session expired dialog (W6): title and message come from getters (text, escaped). -->
+<templates xml:space="preserve">
+
+    <t t-inherit="web.SessionExpiredDialog" t-inherit-mode="extension">
+        <xpath expr="//Dialog" position="attributes">
+            <attribute name="title.translate"/>
+            <attribute name="title">sessionTitle</attribute>
+        </xpath>
+        <xpath expr="//p" position="replace">
+            <p class="text-prewrap" t-esc="sessionMessage"/>
+        </xpath>
+    </t>
+
+</templates>

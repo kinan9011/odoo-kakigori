@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from '@odoo/hoot';
-import { click, edit, press, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
+import { click, edit, press, queryAll, queryAllTexts, queryFirst, setInputFiles } from '@odoo/hoot-dom';
 import { animationFrame } from '@odoo/hoot-mock';
 
+import { browser } from '@web/core/browser/browser';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 import { MainComponentsContainer } from '@web/core/main_components_container';
@@ -25,12 +26,16 @@ import {
 import {
     ATTRS,
     DEFAULTS,
+    LOGIN_PREVIEW_URL,
     PRESETS,
     SAVE_KEYS,
     applyPreview,
+    isHttpsUrl,
+    isPlainText,
     pickOptions,
     presetValues,
     toServerVals,
+    uploadError,
 } from '@muk_web_glass_theme/webclient/drawer/options';
 import { shellState } from '@muk_web_glass_theme/webclient/shell/utils';
 
@@ -38,6 +43,7 @@ describe.current.tags('desktop');
 defineMailModels();
 
 const EVIL = '<img src=x onerror="window.__glassPwn=1">';
+const EVIL_SHORT = '"><img src=x onerror=__p=1>';
 const ROOT = document.documentElement;
 const STORED = {
     ...DEFAULTS,
@@ -93,8 +99,9 @@ afterEach(() => {
     shellState.menuLayout = attrBackup.shell;
 });
 
-async function openDrawer() {
+async function openDrawer(extra = {}) {
     setAdmin(true);
+    Object.assign(company.glass, extra);
     await mountWithCleanup(MainComponentsContainer);
     expect(getService('glass_theme_drawer').open()).toBe(true);
     await animationFrame();
@@ -383,9 +390,9 @@ test('Fonts tab: size scale only, previews the size attribute', async () => {
 });
 
 test.tags('muk_web_glass_theme');
-test('Branding, Login and PWA are disabled placeholders without any control', async () => {
+test('the PWA tab is a disabled placeholder without any control', async () => {
     await openDrawer();
-    for (const tab of ['branding', 'login', 'pwa']) {
+    for (const tab of ['pwa']) {
         await tap(`#o_glass_tab_${tab}`);
         expect('.o_glass_placeholder').toHaveCount(1);
         expect('.o_glass_placeholder').toHaveAttribute('aria-disabled', 'true');
@@ -600,4 +607,250 @@ test('Save stays disabled without an active company', async () => {
     expect(getService('glass_theme_drawer').open()).toBe(true);
     await animationFrame();
     expect('.o_glass_drawer_save').toHaveProperty('disabled', true);
+});
+
+
+// ----------------------------------------------------------------------
+// W6: Branding + Login tabs
+// ----------------------------------------------------------------------
+
+const PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+function pngFile(name = 'icon.png', type = 'image/png') {
+    const bytes = Uint8Array.from(atob(PNG_B64), (c) => c.charCodeAt(0));
+    return new File([bytes], name, { type });
+}
+
+async function chooseFile(selector, file) {
+    await click(selector);
+    await setInputFiles([file]);
+    await animationFrame();
+    await animationFrame();
+}
+
+async function setText(selector, text) {
+    await click(selector);
+    await edit(text);
+    await animationFrame();
+}
+
+test.tags('muk_web_glass_theme');
+test('branding helpers: https links, plain text caps, upload pre-checks', () => {
+    for (const good of ['https://help.example.com', 'https://help.example.com/a?b=c#d']) {
+        expect(isHttpsUrl(good)).toBe(true);
+    }
+    for (const bad of [
+        'javascript:alert(1)', 'data:text/html,x', 'http://a.example.com', '//a.example.com', 'https:///x',
+        'https://u:p@a.example.com', 'https://a b.example.com', 'https://a.example.com/"><x>', '', 5, null,
+        'https://' + 'a'.repeat(2100) + '.com',
+    ]) {
+        expect(isHttpsUrl(bad)).toBe(false);
+    }
+    expect(isPlainText('x'.repeat(40), 40)).toBe(true);
+    expect(isPlainText('x'.repeat(41), 40)).toBe(false);
+    expect(isPlainText('a\nb', 40)).toBe(false);
+    expect(isPlainText('a\u0000b', 40)).toBe(false);
+    expect(isPlainText(EVIL, 120)).toBe(true); // markup is legal text: it is escaped at every sink
+    expect(isPlainText(5, 40)).toBe(false);
+    expect(uploadError(pngFile())).toBe('');
+    expect(uploadError(pngFile('x.svg', 'image/svg+xml'))).not.toBe('');
+    expect(uploadError(pngFile('x.png', 'text/html'))).not.toBe('');
+    expect(uploadError(pngFile('x.gif', 'image/gif'))).not.toBe('');
+    expect(uploadError({ type: 'image/png', size: 2 * 1024 * 1024 + 1 })).not.toBe('');
+    expect(uploadError(null)).toBe('');
+});
+
+test.tags('muk_web_glass_theme');
+test('toServerVals adds uploads only for pictures that were changed', () => {
+    const none = toServerVals({ ...DEFAULTS }, { favicon: undefined, login_bg_image: undefined });
+    expect('glass_favicon' in none).toBe(false);
+    expect('glass_login_bg_image' in none).toBe(false);
+    const some = toServerVals({ ...DEFAULTS }, { favicon: PNG_B64, login_bg_image: false });
+    expect(some.glass_favicon).toBe(PNG_B64);
+    expect(some.glass_login_bg_image).toBe(false);
+    expect(Object.keys(toServerVals({ ...DEFAULTS, glass_favicon: 'x' }))).toEqual(SAVE_KEYS.map((k) => `glass_${k}`));
+});
+
+test.tags('muk_web_glass_theme');
+test('applyPreview shows the upgrade attribute only with master and sub switch on', () => {
+    applyPreview(ROOT, { ...STORED, debrand: true, debrand_upgrade: true });
+    expect(ROOT.dataset.glassDebrandUpgrade).toBe('1');
+    applyPreview(ROOT, { ...STORED, debrand: true, debrand_upgrade: false });
+    expect('glassDebrandUpgrade' in ROOT.dataset).toBe(false);
+    applyPreview(ROOT, { ...STORED, debrand: false, debrand_upgrade: true });
+    expect('glassDebrandUpgrade' in ROOT.dataset).toBe(false);
+    applyPreview(ROOT, { ...STORED, debrand: true, debrand_upgrade: 'yes' });
+    expect('glassDebrandUpgrade' in ROOT.dataset).toBe(false);
+    delete ROOT.dataset.glassDebrandUpgrade;
+});
+
+test.tags('muk_web_glass_theme');
+test('Branding tab: sub switches follow the master switch', async () => {
+    await openDrawer();
+    await tap('#o_glass_tab_branding');
+    expect('#o_glass_toggle_debrand').not.toBeChecked();
+    expect('#o_glass_toggle_debrand_title').toHaveProperty('disabled', true);
+    expect('.o_glass_remove').toHaveClass('o_glass_dim');
+    await tap('#o_glass_toggle_debrand');
+    expect('#o_glass_toggle_debrand_title').toHaveProperty('disabled', false);
+    expect('.o_glass_remove').not.toHaveClass('o_glass_dim');
+    expect(queryAll('.o_glass_remove input[type=checkbox]')).toHaveLength(7);
+    // the enterprise switch previews live, the master switch gates it
+    expect(ROOT.dataset.glassDebrandUpgrade).toBe('1');
+    await tap('#o_glass_toggle_debrand_upgrade');
+    expect('glassDebrandUpgrade' in ROOT.dataset).toBe(false);
+    await tap('#o_glass_toggle_debrand_upgrade');
+    await tap('#o_glass_toggle_debrand');
+    expect('glassDebrandUpgrade' in ROOT.dataset).toBe(false);
+});
+
+test.tags('muk_web_glass_theme');
+test('Branding tab: brand name is capped and markup stays inert text', async () => {
+    onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
+    await openDrawer();
+    await tap('#o_glass_tab_branding');
+    await setText('#o_glass_brand_name', EVIL_SHORT);
+    expect('#o_glass_brand_name').not.toHaveClass('is-invalid');
+    expect('.o_glass_drawer img').toHaveCount(0);
+    expect(window.__glassPwn).toBe(undefined);
+    expect('.o_glass_upload_mark').toHaveText('"');
+    expect('.o_glass_drawer_save').not.toHaveAttribute('disabled');
+    await setText('#o_glass_brand_name', 'x'.repeat(41));
+    expect('#o_glass_brand_name').toHaveClass('is-invalid');
+    expect('.o_glass_drawer_save').toHaveAttribute('disabled');
+    await setText('#o_glass_brand_name', 'Acme');
+    expect('.o_glass_drawer_save').not.toHaveAttribute('disabled');
+    await tap('.o_glass_drawer_save');
+    expect(saved).toHaveLength(1);
+    expect(saved[0][1].glass_brand_name).toBe('Acme');
+    expect(window.__glassPwn).toBe(undefined);
+});
+
+test.tags('muk_web_glass_theme');
+test('Branding tab: the help link must be https', async () => {
+    await openDrawer();
+    await tap('#o_glass_tab_branding');
+    for (const bad of ['javascript:alert(1)', 'http://help.example.com', 'data:text/html,x', 'https://a.b/"><x>']) {
+        await setText('#o_glass_help_url', bad);
+        expect('#o_glass_help_url').toHaveClass('is-invalid');
+        expect('.o_glass_drawer_save').toHaveAttribute('disabled');
+        expect('.o_glass_drawer .o_glass_hex_error').toHaveCount(1);
+    }
+    await setText('#o_glass_help_url', 'https://help.example.com/docs');
+    expect('#o_glass_help_url').not.toHaveClass('is-invalid');
+    expect('.o_glass_drawer_save').not.toHaveAttribute('disabled');
+    await setText('#o_glass_help_url', '');
+    expect('.o_glass_drawer_save').not.toHaveAttribute('disabled');
+});
+
+test.tags('muk_web_glass_theme');
+test('Branding tab: favicon upload is pre-checked and sent only when changed', async () => {
+    onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])), has_favicon: true }));
+    await openDrawer();
+    await tap('#o_glass_tab_branding');
+    await chooseFile('#o_glass_file_favicon', pngFile('logo.svg', 'image/svg+xml'));
+    expect('.o_glass_upload .o_glass_hex_error').toHaveCount(1);
+    await tap('.o_glass_drawer_save');
+    expect(saved).toHaveLength(1);
+    expect('glass_favicon' in saved[0][1]).toBe(false);
+});
+
+test.tags('muk_web_glass_theme');
+test('Branding tab: a valid picture is sent as base64, remove sends false', async () => {
+    onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
+    await openDrawer();
+    await tap('#o_glass_tab_branding');
+    await chooseFile('#o_glass_file_favicon', pngFile('logo.png'));
+    expect('.o_glass_upload_body').toHaveText(/logo\.png/);
+    expect('.o_glass_upload .o_glass_hex_error').toHaveCount(0);
+    await tap('.o_glass_drawer_save');
+    expect(saved[0][1].glass_favicon).toBe(PNG_B64);
+});
+
+test.tags('muk_web_glass_theme');
+test('Branding tab: a stored favicon can be removed', async () => {
+    onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
+    await openDrawer({ has_favicon: true });
+    await tap('#o_glass_tab_branding');
+    expect('.o_glass_upload_body').toHaveText(/An icon is set/);
+    await tap('.o_glass_upload .o_glass_link_btn');
+    await tap('.o_glass_drawer_save');
+    expect(saved[0][1].glass_favicon).toBe(false);
+});
+
+test.tags('muk_web_glass_theme');
+test('Login tab: designs, backgrounds, texts and colours go into the saved payload', async () => {
+    onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
+    await openDrawer();
+    await tap('#o_glass_tab_login');
+    expect(queryAll('.o_glass_tile[data-option^="login_design:"]')).toHaveLength(7);
+    expect(queryAll('.o_glass_tile[data-option^="login_bg:"]')).toHaveLength(5);
+    expect(queryAll('.o_glass_tile[data-option^="login_mode:"]')).toHaveLength(3);
+    expect(tile('login_design:card')).toHaveClass('selected');
+    await tap(tile('login_design:split'));
+    await tap(tile('login_bg:grid'));
+    await tap(tile('login_mode:auto'));
+    await setText('#o_glass_login_headline', EVIL);
+    await setText('#o_glass_login_subtext', 'Sign in <b>now</b>');
+    await tap('#o_glass_toggle_login_logo');
+    expect('.o_glass_drawer img').toHaveCount(0);
+    expect('.o_glass_drawer b').toHaveCount(0);
+    expect(window.__glassPwn).toBe(undefined);
+    await tap('.o_glass_drawer_save');
+    const vals = saved[0][1];
+    expect(vals.glass_login_design).toBe('split');
+    expect(vals.glass_login_bg).toBe('grid');
+    expect(vals.glass_login_mode).toBe('auto');
+    expect(vals.glass_login_headline).toBe(EVIL);
+    expect(vals.glass_login_subtext).toBe('Sign in <b>now</b>');
+    expect(vals.glass_login_logo).toBe(false);
+    expect('glass_login_bg_image' in vals).toBe(false);
+});
+
+test.tags('muk_web_glass_theme');
+test('Login tab: the picture upload only shows for the picture background and caps the texts', async () => {
+    await openDrawer();
+    await tap('#o_glass_tab_login');
+    expect('#o_glass_file_login_bg_image').toHaveCount(0);
+    await tap(tile('login_bg:picture'));
+    expect('#o_glass_file_login_bg_image').toHaveCount(1);
+    await setText('#o_glass_login_headline', 'x'.repeat(121));
+    expect('#o_glass_login_headline').toHaveClass('is-invalid');
+    expect('.o_glass_drawer_save').toHaveAttribute('disabled');
+    await setText('#o_glass_login_headline', 'ok');
+    await setText('#o_glass_login_subtext', 'x'.repeat(241));
+    expect('#o_glass_login_subtext').toHaveClass('is-invalid');
+    expect('.o_glass_drawer_save').toHaveAttribute('disabled');
+});
+
+test.tags('muk_web_glass_theme');
+test('Preview login page opens the fixed saved-settings URL and nothing else', async () => {
+    const opened = [];
+    patchWithCleanup(browser, { open: (...args) => opened.push(args) });
+    await openDrawer();
+    await tap('#o_glass_tab_login');
+    await tap(tile('login_design:minimal'));
+    await setText('#o_glass_login_headline', 'Unsaved <headline>');
+    await tap('.o_glass_preview_login');
+    expect(opened).toEqual([[LOGIN_PREVIEW_URL, '_blank', 'noopener']]);
+    expect(LOGIN_PREVIEW_URL).toBe('/web/login?glass_preview=1');
+    expect(saved).toHaveLength(0);
+});
+
+test.tags('muk_web_glass_theme');
+test('a layout switch and Reset keep the branding and login choices', async () => {
+    await openDrawer();
+    await tap('#o_glass_tab_login');
+    await tap(tile('login_design:side'));
+    await setText('#o_glass_login_headline', 'Keep me');
+    await tap('#o_glass_tab_branding');
+    await setText('#o_glass_brand_name', 'Keeper');
+    await tap('#o_glass_tab_style');
+    await tap(tile('variant:graphite'));
+    await tap('.o_glass_drawer_reset');
+    await tap('#o_glass_tab_login');
+    expect(tile('login_design:side')).toHaveClass('selected');
+    expect('#o_glass_login_headline').toHaveValue('Keep me');
+    await tap('#o_glass_tab_branding');
+    expect('#o_glass_brand_name').toHaveValue('Keeper');
 });

@@ -38,6 +38,37 @@ class IrHttp(models.AbstractModel):
         """
         return {**(html_data or {}), **self._glass_active_company()._glass_html_data()}
 
+    @api.model
+    def _glass_login_company(self):
+        """Return the company whose look the public login page uses (same one muk_web_theme uses for the favicon)."""
+        return request.env.company if request and request.env else self.env.company
+
+    @api.model
+    def _glass_login_values(self) -> dict:
+        """Return the validated primitives of the login designer (never a record, see ``_glass_login_values``)."""
+        return self._glass_login_company()._glass_login_values()
+
+    @api.model
+    def _glass_login_html_data(self, values: dict, html_data: dict | None = None) -> dict:
+        """Return ``html_data`` plus the whitelisted ``data-glass-*`` attributes of the login page.
+
+        ``values`` is the result of ``_glass_login_values`` (computed once per render by the template).
+        """
+        return {
+            **(html_data or {}),
+            'data-glass-variant': values['variant'],
+            'data-glass-accent': values['accent'],
+            'data-glass-login-design': values['design'],
+            'data-glass-login-bg': values['bg'],
+            'data-glass-login-mode': values['mode'],
+        }
+
+    @api.model
+    def _glass_brand_title(self):
+        """Return the brand name for the backend ``<title>`` when "Remove Odoo branding" covers it, else ``False``."""
+        company = self._glass_active_company()
+        return company._glass_brand() if company._glass_debrand_on('title') else False
+
     # ----------------------------------------------------------
     # Functions
     # ----------------------------------------------------------

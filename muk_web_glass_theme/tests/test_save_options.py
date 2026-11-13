@@ -98,10 +98,28 @@ class TestSaveOptions(TransactionCase):
             'glass_line_search': False,
             'glass_bookmarks': False,
             'glass_lang_switch': False,
+            'glass_brand_name': 'Acme Corp',
+            'glass_help_url': 'https://help.example.com/docs?a=1',
+            'glass_debrand': True,
+            'glass_debrand_title': False,
+            'glass_debrand_powered': True,
+            'glass_debrand_email': False,
+            'glass_debrand_menu': True,
+            'glass_debrand_errors': False,
+            'glass_debrand_upgrade': True,
+            'glass_debrand_db': False,
+            'glass_login_design': 'split',
+            'glass_login_bg': 'grid',
+            'glass_login_mode': 'auto',
+            'glass_login_headline': 'Hello <b>there</b>',
+            'glass_login_subtext': 'Please sign in',
+            'glass_login_logo': False,
         }
         self.assertEqual(set(vals), set(GLASS_FIELDS))
         result = self._save(vals)
-        self.assertEqual(result, {k[len('glass_'):]: v for k, v in vals.items()})
+        expected = {k[len('glass_'):]: v for k, v in vals.items()}
+        self.assertEqual({k: result[k] for k in expected}, expected)
+        self.assertEqual(set(result) - set(expected), {'has_favicon', 'has_login_bg'})
         self.assertEqual(result, self.company.sudo()._glass_client_values())
         self.assertEqual(self._stored(), vals)
 

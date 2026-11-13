@@ -32,7 +32,23 @@ export const GLASS_JSON = {
         "print_preview": true,
         "line_search": true,
         "bookmarks": true,
-        "lang_switch": true
+        "lang_switch": true,
+        "brand_name": "Frost",
+        "help_url": "",
+        "debrand": false,
+        "debrand_title": true,
+        "debrand_powered": true,
+        "debrand_email": true,
+        "debrand_menu": true,
+        "debrand_errors": true,
+        "debrand_upgrade": true,
+        "debrand_db": true,
+        "login_design": "card",
+        "login_bg": "aurora",
+        "login_mode": "light",
+        "login_headline": "Welcome back",
+        "login_subtext": "Sign in to continue.",
+        "login_logo": true
     },
     "presets": {
         "clear": {
@@ -135,6 +151,27 @@ export const GLASS_JSON = {
             "olive",
             "mocha",
             "midnight"
+        ],
+        "login_design": [
+            "default",
+            "split",
+            "card",
+            "picture",
+            "gradient",
+            "minimal",
+            "side"
+        ],
+        "login_bg": [
+            "aurora",
+            "mesh",
+            "waves",
+            "grid",
+            "picture"
+        ],
+        "login_mode": [
+            "light",
+            "dark",
+            "auto"
         ]
     },
     "templates": [
@@ -263,21 +300,92 @@ export const ATTRS = Object.freeze({
     font_size: 'glassFontSize',
 });
 
+/** W6 branding keys (server: `glass_<key>`; `favicon` / `login_bg_image` are uploads, see `UPLOAD_KEYS`). */
+export const DEBRAND_ROWS = Object.freeze([
+    ['debrand_title', _t('Browser tab title and icon')],
+    ['debrand_powered', _t('“Powered by Odoo” on login, portal and website')],
+    ['debrand_email', _t('“Powered by Odoo” in emails')],
+    ['debrand_menu', _t('Odoo links in the user menu and apps')],
+    ['debrand_errors', _t('“Odoo” in error and warning titles')],
+    ['debrand_upgrade', _t('Enterprise upgrade prompts')],
+    ['debrand_db', _t('“Manage databases” link on the login page')],
+]);
+export const BRANDING_KEYS = Object.freeze([
+    'brand_name',
+    'help_url',
+    'debrand',
+    ...DEBRAND_ROWS.map(([key]) => key),
+]);
+export const LOGIN_KEYS = Object.freeze([
+    'login_design',
+    'login_bg',
+    'login_mode',
+    'login_headline',
+    'login_subtext',
+    'login_logo',
+]);
+/** Upload key (draft) -> server key. Sent only when the admin picked or removed a file. */
+export const UPLOAD_KEYS = Object.freeze({
+    favicon: 'glass_favicon',
+    login_bg_image: 'glass_login_bg_image',
+});
+/** Text caps (mirror `GLASS_TEXT_FIELDS`; the server is the authority). */
+export const TEXT_LIMITS = Object.freeze({ brand_name: 40, login_headline: 120, login_subtext: 240 });
+export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+export const UPLOAD_TYPES = Object.freeze(['image/png', 'image/jpeg', 'image/webp']);
+export const HELP_URL_MAX = 2048;
+
 /** Keys the client may send; each one maps to the server field `glass_<key>`. */
 export const SAVE_KEYS = Object.freeze([
-    ...Object.keys(SELECTIONS),
-    'accent_custom_light',
-    'accent_custom_dark',
-    'font_size',
-    'rec_preview',
-    'print_preview',
-    'line_search',
-    'bookmarks',
-    'lang_switch',
+    ...new Set([
+        ...Object.keys(SELECTIONS),
+        'accent_custom_light',
+        'accent_custom_dark',
+        'font_size',
+        'rec_preview',
+        'print_preview',
+        'line_search',
+        'bookmarks',
+        'lang_switch',
+        ...BRANDING_KEYS,
+        ...LOGIN_KEYS,
+    ]),
 ]);
 
 export function isHex(value) {
     return typeof value === 'string' && HEX_REGEX.test(value);
+}
+
+/** UX check only (the server validates again): an https address with a host, no spaces, no credentials. */
+export function isHttpsUrl(value) {
+    if (typeof value !== 'string' || !value || value.length > HELP_URL_MAX || /[\s<>"'\\`]/.test(value)) {
+        return false;
+    }
+    try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && !!url.hostname && !url.username && !url.password && /^https:\/\/[^/?#@]/.test(value);
+    } catch {
+        return false;
+    }
+}
+
+/** Why `file` is not an acceptable upload (UX check only; the server sniffs the bytes), else `''`. */
+export function uploadError(file) {
+    if (!file) {
+        return '';
+    }
+    if (!UPLOAD_TYPES.includes(file.type)) {
+        return _t('Use a PNG, JPEG or WEBP image.');
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+        return _t('The image is too large (maximum 2 MB).');
+    }
+    return '';
+}
+
+/** Text of a plain-text option within its cap and without control characters. */
+export function isPlainText(value, limit) {
+    return typeof value === 'string' && value.trim().length <= limit && !/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(value);
 }
 
 export function isFontSize(value) {
@@ -308,11 +416,15 @@ export function pickOptions(glass) {
     }
     values.accent_custom_light = values.accent_custom_light || '';
     values.accent_custom_dark = values.accent_custom_dark || '';
+    values.help_url = values.help_url || '';
     return values;
 }
 
-/** Payload of `res.company.glass_save_options`: whitelisted keys only, `glass_` prefix. */
-export function toServerVals(values) {
+/**
+ * Payload of `res.company.glass_save_options`: whitelisted keys only, `glass_` prefix.
+ * `uploads` (draft key -> base64 text, or `false` to remove) are added only for pictures the admin changed.
+ */
+export function toServerVals(values, uploads = {}) {
     const vals = {};
     for (const key of SAVE_KEYS) {
         let value = values[key];
@@ -320,6 +432,11 @@ export function toServerVals(values) {
             value = value || false;
         }
         vals[`glass_${key}`] = value;
+    }
+    for (const [key, serverKey] of Object.entries(UPLOAD_KEYS)) {
+        if (uploads[key] !== undefined) {
+            vals[serverKey] = uploads[key];
+        }
     }
     return vals;
 }
@@ -337,6 +454,14 @@ export function applyPreview(rootEl, values) {
     }
     if (SELECTIONS.menu.includes(values.menu)) {
         shellState.menuLayout = values.menu;
+    }
+    // "Remove Odoo branding" + "Enterprise upgrade prompts": one boolean attribute the SCSS reads
+    if (typeof values.debrand === 'boolean') {
+        if (values.debrand && values.debrand_upgrade === true) {
+            rootEl.dataset.glassDebrandUpgrade = '1';
+        } else {
+            delete rootEl.dataset.glassDebrandUpgrade;
+        }
     }
     applyGlassAccent(rootEl, values);
 }
@@ -357,6 +482,7 @@ const COLORS = {
     P2: 'oklch(.8 .12 190/.6)',
     WH: 'oklch(1 0 0/.55)',
     STRIPES: 'repeating-linear-gradient(45deg,var(--border-strong) 0 3px,transparent 3px 6px)',
+    GRAD: 'linear-gradient(135deg,var(--acc),oklch(.72 .14 200))',
 };
 const BORDERS = {
     N: 'none',
@@ -417,6 +543,16 @@ const PV = {
         underline: [R(8, 9, 16, 3, 'G', 1), R(8, 24, 48, 1, 'F', 0)],
         filled: [R(8, 9, 16, 3, 'G', 1), R(8, 15, 48, 13, 'G', 3, 'N', 0.6)],
         outlined: [R(8, 9, 16, 3, 'G', 1), R(8, 15, 48, 13, 'W', 3, 'F')],
+    },
+    // design `PV.login` (GlassTheme L1088): the seven login layouts
+    login_design: {
+        default: [R(0, 0, 64, 36, 'H', 0), R(24, 8, 16, 20, 'W', 2, 'L')],
+        split: [R(0, 0, 32, 36, 'AS', 0), R(32, 0, 32, 36, 'W', 0), R(40, 12, 16, 3, 'G', 1), R(40, 18, 16, 4, 'A', 1)],
+        card: [R(0, 0, 64, 36, 'AS', 0), R(22, 7, 20, 22, 'W', 3)],
+        picture: [R(0, 0, 64, 36, 'STRIPES', 0), R(38, 7, 20, 22, 'W', 3)],
+        gradient: [R(0, 0, 64, 36, 'GRAD', 0), R(22, 7, 20, 22, 'W', 3)],
+        minimal: [R(0, 0, 64, 36, 'W', 0), R(24, 10, 16, 3, 'F', 1), R(24, 16, 16, 3, 'G', 1), R(24, 22, 16, 4, 'A', 1)],
+        side: [R(0, 0, 64, 36, 'AS', 0), R(40, 0, 24, 36, 'W', 0), R(44, 14, 16, 3, 'G', 1), R(44, 20, 16, 4, 'A', 1)],
     },
     popup_anim: {
         none: [R(18, 8, 28, 20, 'W', 4, 'S')],
@@ -486,3 +622,32 @@ export function fontSizes() {
         [16, _t('16 px')],
     ];
 }
+
+/** Branding / Login tab choices (labels = design copy; keys = server selections). */
+export function loginSections() {
+    return {
+        designs: [
+            ['default', _t('Odoo default')],
+            ['split', _t('Split')],
+            ['card', _t('Centered card')],
+            ['picture', _t('Full picture')],
+            ['gradient', _t('Gradient')],
+            ['minimal', _t('Minimal')],
+            ['side', _t('Side panel')],
+        ],
+        backgrounds: [
+            ['aurora', _t('Aurora')],
+            ['mesh', _t('Mesh')],
+            ['waves', _t('Waves')],
+            ['grid', _t('Grid')],
+            ['picture', _t('My picture')],
+        ],
+        modes: [
+            ['light', _t('Light')],
+            ['dark', _t('Dark')],
+            ['auto', _t('Match device')],
+        ],
+    };
+}
+
+export const LOGIN_PREVIEW_URL = '/web/login?glass_preview=1';

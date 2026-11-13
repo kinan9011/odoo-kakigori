@@ -35,7 +35,7 @@ Administrators (`base.group_system`) open a live-preview drawer from the top bar
 button, the user menu ("Theme settings") or the "Theme" block of Settings. Tabs: Style
 (layout presets, menu, top bar, tabs, buttons, checkboxes, radios, fields, popup
 animation, feature toggles), Colours (16 templates + custom light/dark hex) and Fonts (size
-scale; Branding / Login / PWA are placeholders for later waves).
+scale), Branding and Login (W6, below); PWA is a placeholder for a later wave).
 
 - **Preview** sets the `data-glass-*` attributes / custom accent on `<html>`; **Cancel**
   (button, close, Escape) restores the snapshot taken when the drawer opened.
@@ -45,6 +45,59 @@ scale; Branding / Login / PWA are placeholders for later waves).
   `session_info` and the client adopts it. Options are **company-wide**: they apply to every
   user of the active company. Nothing is stored in the browser.
 - The classic fields on `res.config.settings` keep working.
+
+## Branding and login designer (W6)
+
+Both tabs of the drawer save through `glass_save_options` (same rules as above, new keys added to
+the whitelist). All fields are company-scoped and `base.group_system` only.
+
+**Branding** — `glass_brand_name` (plain text, 40 chars), `glass_help_url` (`https://` only),
+`favicon` (the `muk_web_theme` field, validated: png/jpeg/webp), a master switch
+`glass_debrand` and seven sub switches. A sub switch only applies while the master is on.
+Debranding is **cosmetic**: it hides names and links, nothing security relevant. To keep the
+database list and the database manager away from visitors set `list_db = False` (and a `dbfilter`)
+in `odoo.conf`; hiding the "Manage databases" link does not protect anything.
+
+| switch | template-level hook (no core file is edited) |
+|---|---|
+| `debrand_title` | `<title>`: `t-set title` in `web.webclient_bootstrap` and `web.login_layout` (core: `title or 'Odoo'`); client: service `glass_branding` rewrites the `Odoo` fallback (`(3) Odoo`) with `document.title` |
+| `debrand_powered` | `web.login_layout`: `t-if` on the `utm_medium=auth` link; `web.brand_promotion`: `t-if` on `div.o_brand_promotion` (portal and website footers) |
+| `debrand_email` | `mail.mail_notification_layout`, `mail.mail_notification_light`: the "Powered by Odoo" part is replaced by identical static markup behind `t-if`; the Unfollow link stays |
+| `debrand_menu` | `user_menuitems`: `support` (Help -> `help_url`, hidden when empty) and `odoo_account` (hidden) |
+| `debrand_errors` | patches of `ErrorDialog`, `RPCErrorDialog`, `WarningDialog`, `RedirectWarningDialog`, `SessionExpiredDialog` titles (text only) |
+| `debrand_upgrade` | `data-glass-debrand-upgrade` on `<html>` + CSS: `.o_setting_box` containing `.o_field_upgrade_boolean` / `.o_enterprise_label` is hidden |
+| `debrand_db` | `web.login_layout`: `t-if` on the "Manage Databases" link |
+
+Not covered: `portal.portal_record_sidebar` "Powered by" (portal is not a dependency) and the
+default `Dialog` title. The brand name is plain text everywhere (`t-esc`, OWL text,
+`document.title`); it is never used to build markup, emails or CSS.
+
+**Login** — `glass_login_design` (default, split, card, picture, gradient, minimal, side),
+`glass_login_bg` (aurora, mesh, waves, grid, picture), `glass_login_mode` (light, dark, auto =
+`prefers-color-scheme`), `glass_login_headline` (120) / `glass_login_subtext` (240) (plain text),
+`glass_login_logo`, `glass_login_bg_image`. The layout is `web.login_layout` plus data attributes on
+`<html>` (`data-glass-login-design|bg|mode`); styles are static CSS, nothing from the database is
+written into a `style` attribute or a stylesheet. It applies to every page built on
+`web.login_layout` (login, sign-up, password reset) for the company of the public user
+(`request.env.company`). The public page only receives validated primitives
+(`res.company._glass_login_values`): no record, no email/phone/address. A picture background
+without a stored picture falls back to aurora.
+
+- **Background picture**: `/web/glass/login_background` (public, GET). It takes no id (no company
+  enumeration), serves the current company's picture only while `picture` is the chosen background,
+  derives the mimetype from the magic bytes (png/jpeg), sends `nosniff` and
+  `Content-Security-Policy: default-src 'none'`. The attachment stays **private**
+  (`public = False`); it is read through `sudo()` on that one field because the page shows it publicly by design.
+- **Preview**: "Preview login page" opens `/web/login?glass_preview=1` in a new tab. Only a signed-in
+  system user gets the preview, and it renders the *saved* settings: the parameter is only checked
+  for presence, no value from the URL is ever used. Everyone else gets the normal login page.
+- **Uploads** (favicon, login background; shared helper `tools.glass_check_image` for W7):
+  base64 -> 2 MB cap -> magic-byte allowlist (PNG / JPEG / WEBP; SVG, GIF, ICO, HTML are refused whatever
+  the name or declared type) -> dimension cap (4096 px) checked on the header -> full decode
+  (truncated files fail) -> **re-encode** (PNG or JPEG, metadata and appended bytes are dropped).
+  `image_process` is not used on purpose: it returns WEBP and unchanged-format files verbatim.
+  A constraint on `favicon` / `glass_login_bg_image` refuses non-raster content from any other
+  write path.
 
 ## Fonts (Geist, bundled)
 

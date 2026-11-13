@@ -49,3 +49,20 @@ class TestInstall(TransactionCase):
                 [('module', '=', 'muk_web_glass_theme'), ('model', '=', 'ir.model.access')]
             )
         )
+
+    def test_uninstall_hook_removes_login_pictures(self):
+        import base64
+        import io
+
+        from PIL import Image
+
+        from odoo.addons.muk_web_glass_theme import _uninstall_cleanup
+
+        out = io.BytesIO()
+        Image.new('RGB', (8, 8), (1, 2, 3)).save(out, format='PNG')
+        company = self.env.company
+        company.write({'glass_login_bg_image': base64.b64encode(out.getvalue())})
+        domain = [('res_model', '=', 'res.company'), ('res_field', '=', 'glass_login_bg_image')]
+        self.assertTrue(self.env['ir.attachment'].sudo().search(domain))
+        _uninstall_cleanup(self.env)
+        self.assertFalse(self.env['ir.attachment'].sudo().search(domain))

@@ -289,6 +289,93 @@
         font-size: calc(12px * var(--fz));
     }
 
+    // Branding / Login (W6)
+    .o_glass_input {
+        width: 100%;
+        height: 34px;
+        padding: 0 10px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r-sm);
+        background: var(--solid);
+        color: var(--fg);
+        font-family: inherit;
+        font-size: calc(13px * var(--fz));
+        &:focus { outline: 0; border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+        &.is-invalid { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-s); }
+    }
+    .o_glass_chips {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+        gap: 6px;
+    }
+    .o_glass_chip_btn {
+        height: 32px;
+        padding: 0 6px;
+        justify-content: center;
+        border-radius: var(--r-sm);
+        font-size: calc(12px * var(--fz));
+        white-space: nowrap;
+    }
+    .o_glass_upload {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: var(--r);
+        background: var(--hover);
+        border: 1px solid var(--border);
+    }
+    .o_glass_upload_mark {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--acc);
+        color: var(--acc-fg);
+        font-size: calc(18px * var(--fz));
+        font-weight: 700;
+    }
+    .o_glass_upload_body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .o_glass_upload_actions { display: flex; align-items: center; gap: 10px; }
+    .o_glass_upload_btn {
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r-sm);
+        background: var(--solid);
+        color: var(--fg);
+        font-size: calc(12px * var(--fz));
+        font-weight: 500;
+        cursor: pointer;
+        &:hover { background: var(--hover); }
+    }
+    // the native file input stays focusable (keyboard) but invisible; its label is the button
+    .o_glass_file {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        overflow: hidden;
+        &:focus-visible + .o_glass_link_btn,
+        &:focus-visible ~ .o_glass_upload_btn { outline: 0; }
+    }
+    .o_glass_upload_actions:focus-within .o_glass_upload_btn { box-shadow: var(--focus-ring); }
+    .o_glass_link_btn {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--acc);
+        font-size: calc(12px * var(--fz));
+        font-weight: 500;
+        cursor: pointer;
+    }
+    .o_glass_preview_login { align-self: flex-start; height: 34px; padding: 0 14px; }
+    .o_glass_dim { opacity: .45; }
+
     // Placeholder tabs (Branding / Login / PWA: later waves)
     .o_glass_placeholder {
         display: flex;

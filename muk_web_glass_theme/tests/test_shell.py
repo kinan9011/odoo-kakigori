@@ -65,15 +65,21 @@ class TestGlassShellSources(TransactionCase):
         # the presence control calls core's existing route, and nothing else
         self.assertEqual(re.findall(r"\brpc\(\s*'([^']+)'", js), ['/mail/set_manual_im_status'])
 
-    def test_module_defines_no_routes(self):
-        self.assertFalse((MODULE / 'controllers').exists())
+    def test_module_defines_only_the_two_login_routes(self):
+        """W6: the admin login preview (inherited `/web/login`, no new path) and the public background picture."""
+        self.assertEqual({p.name for p in (MODULE / 'controllers').glob('*.py')}, {'__init__.py', 'main.py'})
+        paths = []
         for path in MODULE.rglob('*.py'):
             if 'tests' in path.parts:
                 continue
             tree = ast.parse(path.read_text())
             for node in ast.walk(tree):
-                if isinstance(node, ast.Attribute) and node.attr == 'route':
-                    self.fail(f'{path.name} defines an HTTP route')
+                if isinstance(node, ast.Call) and getattr(node.func, 'attr', None) == 'route':
+                    paths.append((path.name, [a.value for a in node.args if isinstance(a, ast.Constant)]))
+        self.assertEqual(
+            sorted(paths),
+            [('main.py', []), ('main.py', ['/web/glass/login_background'])],
+        )
 
     def test_no_new_models(self):
         self.assertEqual(

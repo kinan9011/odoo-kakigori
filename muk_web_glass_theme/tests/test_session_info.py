@@ -10,6 +10,10 @@ GLASS_KEYS = {
     'variant', 'menu', 'topbar', 'tabs', 'buttons', 'checkbox', 'radio', 'field', 'popup_anim',
     'accent_template', 'accent_custom_light', 'accent_custom_dark', 'font_size',
     'rec_preview', 'print_preview', 'line_search', 'bookmarks', 'lang_switch',
+    # W6
+    'brand_name', 'help_url', 'debrand', 'debrand_title', 'debrand_powered', 'debrand_email', 'debrand_menu',
+    'debrand_errors', 'debrand_upgrade', 'debrand_db', 'login_design', 'login_bg', 'login_mode',
+    'login_headline', 'login_subtext', 'login_logo', 'has_favicon', 'has_login_bg',
 }
 SECRET_HINTS = ('key', 'token', 'secret', 'password', 'smtp', 'vat')
 

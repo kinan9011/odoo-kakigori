@@ -175,9 +175,10 @@ $glass-glyph-dark: "%23111";
 // Emit the token set of one mode: base (+ variant overrides) on the <html> data attributes.
 // Backend bundle: light. web.assets_web_dark (later in the same bundle): dark, equal
 // specificity so the dark rules win; dark sets every key a light variant overrides.
-@mixin glass-tokens($mode) {
+// $extra: optional attribute selector appended to the <html> selector (W6: the login mode, `[data-glass-login-mode="dark"]`).
+@mixin glass-tokens($mode, $extra: "") {
     $mode-tokens: if($mode == "dark", $glass-tokens-dark, $glass-tokens-light);
-    :root[data-glass-variant] {
+    :root[data-glass-variant]#{$extra} {
         @if $mode == "light" {
             @include glass-emit($glass-tokens-common);
         }
@@ -187,7 +188,7 @@ $glass-glyph-dark: "%23111";
         --glass-ind: #{glass-glyph($glass-dash-path, $glyph)};
     }
     @each $variant, $sets in $glass-variants {
-        :root[data-glass-variant="#{$variant}"] {
+        :root[data-glass-variant="#{$variant}"]#{$extra} {
             @if $mode == "light" {
                 @include glass-emit(map-get($sets, "all"));
             }

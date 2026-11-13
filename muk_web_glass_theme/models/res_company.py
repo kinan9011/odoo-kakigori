@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import base64
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
+
+from ..tools import check_https_url, check_plain_text, glass_check_image, sniff_image_format
 
 # (key, label, hue, chroma). Single source for the accent templates:
 # the SCSS map ``$glass-accent-templates`` in ``primary_variables.scss`` is a
@@ -78,7 +82,33 @@ GLASS_SELECTIONS = {
         ('slide-right', 'Slide right'),
     ),
     'glass_accent_template': tuple((key, label) for key, label, _h, _c in ACCENT_TEMPLATES),
+    # W6: login page designer (design ``loginDesign`` / ``loginBg`` / ``loginMode``)
+    'glass_login_design': (
+        ('default', 'Odoo default'),
+        ('split', 'Split'),
+        ('card', 'Centered card'),
+        ('picture', 'Full picture'),
+        ('gradient', 'Gradient'),
+        ('minimal', 'Minimal'),
+        ('side', 'Side panel'),
+    ),
+    'glass_login_bg': (
+        ('aurora', 'Aurora'),
+        ('mesh', 'Mesh'),
+        ('waves', 'Waves'),
+        ('grid', 'Grid'),
+        ('picture', 'My picture'),
+    ),
+    'glass_login_mode': (
+        ('light', 'Light'),
+        ('dark', 'Dark'),
+        ('auto', 'Match device'),
+    ),
 }
+
+# The seven "Remove from" switches of the Branding tab; each one only applies while the master
+# ``glass_debrand`` switch is on (design: ``removeOdoo && rmXxx``).
+DEBRAND_TOGGLES = ('title', 'powered', 'email', 'menu', 'errors', 'upgrade', 'db')
 
 GLASS_BOOLEANS = (
     'glass_rec_preview',
@@ -86,7 +116,26 @@ GLASS_BOOLEANS = (
     'glass_line_search',
     'glass_bookmarks',
     'glass_lang_switch',
+    'glass_debrand',
+    *(f'glass_debrand_{name}' for name in DEBRAND_TOGGLES),
+    'glass_login_logo',
 )
+
+# Plain text options and their maximum length (W6). Rendered only as escaped text.
+GLASS_TEXT_FIELDS = {
+    'glass_brand_name': 40,
+    'glass_login_headline': 120,
+    'glass_login_subtext': 240,
+}
+
+# https-only URL options (W6).
+GLASS_URL_FIELDS = ('glass_help_url',)
+
+# Upload keys of the drawer -> the binary field that stores them. ``favicon`` is the muk_web_theme field.
+GLASS_IMAGE_FIELDS = {
+    'glass_favicon': 'favicon',
+    'glass_login_bg_image': 'glass_login_bg_image',
+}
 
 GLASS_HEX_FIELDS = (
     'glass_accent_custom_light',
@@ -115,6 +164,16 @@ GLASS_DEFAULTS = {
     'glass_line_search': True,
     'glass_bookmarks': True,
     'glass_lang_switch': True,
+    'glass_brand_name': 'Frost',
+    'glass_help_url': '',
+    'glass_debrand': False,
+    **{f'glass_debrand_{name}': True for name in DEBRAND_TOGGLES},
+    'glass_login_design': 'card',
+    'glass_login_bg': 'aurora',
+    'glass_login_mode': 'light',
+    'glass_login_headline': 'Welcome back',
+    'glass_login_subtext': 'Sign in to continue.',
+    'glass_login_logo': True,
 }
 
 # Design ``PRESETS``: the option bundle a variant selects (used by the W5 settings UI).
@@ -151,12 +210,18 @@ GLASS_PRESETS = {
     },
 }
 
+# Stored, non-binary options (validated by the constraint, delivered by ``_glass_clean``).
 GLASS_FIELDS = (
     *GLASS_SELECTIONS,
     *GLASS_HEX_FIELDS,
     'glass_font_size',
     *GLASS_BOOLEANS,
+    *GLASS_TEXT_FIELDS,
+    *GLASS_URL_FIELDS,
 )
+
+# Everything ``glass_save_options`` accepts.
+GLASS_SAVE_KEYS = (*GLASS_FIELDS, *GLASS_IMAGE_FIELDS)
 
 
 class ResCompany(models.Model):
@@ -298,6 +363,127 @@ class ResCompany(models.Model):
     )
 
     # ----------------------------------------------------------
+    # W6: branding
+    # ----------------------------------------------------------
+
+    glass_brand_name = fields.Char(
+        string='Glass Brand Name',
+        default=GLASS_DEFAULTS['glass_brand_name'],
+        size=GLASS_TEXT_FIELDS['glass_brand_name'],
+        help='Plain text, at most 40 characters. Replaces "Odoo" where debranding is on.',
+        groups='base.group_system',
+    )
+
+    glass_help_url = fields.Char(
+        string='Glass Help Link',
+        help='https:// address the Help entry of the user menu points to. Empty keeps the default link, or hides it while "Remove Odoo branding" covers the user menu.',
+        groups='base.group_system',
+    )
+
+    glass_debrand = fields.Boolean(
+        string='Glass Remove Odoo Branding',
+        default=GLASS_DEFAULTS['glass_debrand'],
+        groups='base.group_system',
+    )
+
+    glass_debrand_title = fields.Boolean(
+        string='Glass Debrand Tab Title',
+        default=True,
+        groups='base.group_system',
+    )
+
+    glass_debrand_powered = fields.Boolean(
+        string='Glass Debrand Powered By',
+        default=True,
+        groups='base.group_system',
+    )
+
+    glass_debrand_email = fields.Boolean(
+        string='Glass Debrand Emails',
+        default=True,
+        groups='base.group_system',
+    )
+
+    glass_debrand_menu = fields.Boolean(
+        string='Glass Debrand User Menu',
+        default=True,
+        groups='base.group_system',
+    )
+
+    glass_debrand_errors = fields.Boolean(
+        string='Glass Debrand Error Titles',
+        default=True,
+        groups='base.group_system',
+    )
+
+    glass_debrand_upgrade = fields.Boolean(
+        string='Glass Debrand Upgrade Prompts',
+        default=True,
+        groups='base.group_system',
+    )
+
+    glass_debrand_db = fields.Boolean(
+        string='Glass Debrand Manage Databases',
+        default=True,
+        groups='base.group_system',
+    )
+
+    # ----------------------------------------------------------
+    # W6: login page designer
+    # ----------------------------------------------------------
+
+    glass_login_design = fields.Selection(
+        selection=GLASS_SELECTIONS['glass_login_design'],
+        string='Glass Login Design',
+        default=GLASS_DEFAULTS['glass_login_design'],
+        required=True,
+        groups='base.group_system',
+    )
+
+    glass_login_bg = fields.Selection(
+        selection=GLASS_SELECTIONS['glass_login_bg'],
+        string='Glass Login Background',
+        default=GLASS_DEFAULTS['glass_login_bg'],
+        required=True,
+        groups='base.group_system',
+    )
+
+    glass_login_mode = fields.Selection(
+        selection=GLASS_SELECTIONS['glass_login_mode'],
+        string='Glass Login Colours',
+        default=GLASS_DEFAULTS['glass_login_mode'],
+        required=True,
+        groups='base.group_system',
+    )
+
+    glass_login_headline = fields.Char(
+        string='Glass Login Headline',
+        default=GLASS_DEFAULTS['glass_login_headline'],
+        size=GLASS_TEXT_FIELDS['glass_login_headline'],
+        groups='base.group_system',
+    )
+
+    glass_login_subtext = fields.Char(
+        string='Glass Login Text',
+        default=GLASS_DEFAULTS['glass_login_subtext'],
+        size=GLASS_TEXT_FIELDS['glass_login_subtext'],
+        groups='base.group_system',
+    )
+
+    glass_login_logo = fields.Boolean(
+        string='Glass Login Logo',
+        default=GLASS_DEFAULTS['glass_login_logo'],
+        groups='base.group_system',
+    )
+
+    glass_login_bg_image = fields.Binary(
+        string='Glass Login Background Picture',
+        attachment=True,
+        help='Validated and re-encoded PNG or JPEG (see tools.glass_check_image). Never SVG.',
+        groups='base.group_system',
+    )
+
+    # ----------------------------------------------------------
     # Validation
     # ----------------------------------------------------------
 
@@ -306,6 +492,19 @@ class ResCompany(models.Model):
         """Return whether ``value`` is an allowed color (grammar of the W0 validator)."""
         regex = self.env['muk_web_colors.color_assets_editor'].COLOR_REGEX
         return isinstance(value, str) and bool(regex.fullmatch(value))
+
+    @api.model
+    def _glass_text_error(self, name: str, value):
+        """Return the ``ValidationError`` of a text / URL option value, or ``None`` when it is valid."""
+        label = self._fields[name].string
+        try:
+            if name in GLASS_TEXT_FIELDS:
+                check_plain_text(self.env, value or '', GLASS_TEXT_FIELDS[name], label)
+            elif value:
+                check_https_url(self.env, value, label)
+        except ValidationError as error:
+            return error
+        return None
 
     @api.constrains(*GLASS_FIELDS)
     def _check_glass_options(self) -> None:
@@ -331,6 +530,34 @@ class ResCompany(models.Model):
                             company._fields[name].string,
                         )
                     )
+            for name in (*GLASS_TEXT_FIELDS, *GLASS_URL_FIELDS):
+                if error := self._glass_text_error(name, company[name]):
+                    raise error
+
+    @api.constrains('glass_login_bg_image', 'favicon')
+    def _check_glass_images(self) -> None:
+        """Whatever the write path (drawer, settings form, import, RPC), stored pictures are raster only."""
+        for company in self.sudo().with_context(bin_size=False):
+            for name, allowed in (
+                ('glass_login_bg_image', {'PNG', 'JPEG'}),
+                ('favicon', {'PNG', 'JPEG', 'WEBP', 'ICO', 'GIF'}),
+            ):
+                value = company[name]
+                if not value:
+                    continue
+                try:
+                    head = base64.b64decode(bytes(value)[:64])
+                except (ValueError, TypeError):
+                    head = b''
+                kind = sniff_image_format(head)
+                if kind is None and head.startswith(b'\x00\x00\x01\x00'):
+                    kind = 'ICO'
+                if kind is None and head[:6] in (b'GIF87a', b'GIF89a'):
+                    kind = 'GIF'
+                if kind not in allowed:
+                    raise ValidationError(
+                        _('%s must be a PNG, JPEG or WEBP picture (SVG is not allowed).', company._fields[name].string)
+                    )
 
     # ----------------------------------------------------------
     # Save (theme settings drawer)
@@ -343,6 +570,8 @@ class ResCompany(models.Model):
         Strict about the JSON type (``True`` is not a font size, ``'14'`` is not an int, ``1`` is
         not a boolean); the error never echoes the submitted value.
         """
+        if name in GLASS_IMAGE_FIELDS:
+            return glass_check_image(self.env, value)
         label = self._fields[name].string
         invalid = ValidationError(_('Invalid value for %s.', label))
         if name in GLASS_SELECTIONS:
@@ -368,14 +597,24 @@ class ResCompany(models.Model):
                     _('%s must be a hex color such as #2f5bd3.', label)
                 )
             return value
-        raise invalid  # pragma: no cover - GLASS_FIELDS is covered above
+        if name in GLASS_TEXT_FIELDS:
+            if value is False or value is None:
+                value = ''
+            return check_plain_text(self.env, value, GLASS_TEXT_FIELDS[name], label)
+        if name in GLASS_URL_FIELDS:
+            if value is False or value is None or (isinstance(value, str) and not value.strip()):
+                return ''
+            return check_https_url(self.env, value, label)
+        raise invalid  # pragma: no cover - GLASS_SAVE_KEYS is covered above
 
     def glass_save_options(self, vals: dict) -> dict:
         """Single mutation endpoint of the theme settings drawer (system administrators only).
 
-        Every key is whitelisted (``GLASS_FIELDS``) and type checked *before* anything is written, so
-        one bad value rejects the whole call and nothing is stored. Returns the validated options as
-        delivered in ``session_info`` so the client can adopt them without another round trip.
+        Every key is whitelisted (``GLASS_SAVE_KEYS``) and type checked *before* anything is written, so
+        one bad value rejects the whole call and nothing is stored. Upload keys are validated and
+        re-encoded by ``tools.glass_check_image`` and stored in their binary field (``favicon`` is the
+        muk_web_theme field). Returns the validated options as delivered in ``session_info`` so the
+        client can adopt them without another round trip.
         """
         self.ensure_one()
         if not self.env.user._is_system():
@@ -384,9 +623,12 @@ class ResCompany(models.Model):
             raise AccessError(_('You can only change the theme of your own companies.'))
         if not isinstance(vals, dict):
             raise ValidationError(_('The theme settings must be a dictionary.'))
-        if any(not isinstance(key, str) or key not in GLASS_FIELDS for key in vals):
+        if any(not isinstance(key, str) or key not in GLASS_SAVE_KEYS for key in vals):
             raise ValidationError(_('Unknown theme option.'))
-        clean = {name: self._glass_check_value(name, value) for name, value in vals.items()}
+        clean = {
+            GLASS_IMAGE_FIELDS.get(name, name): self._glass_check_value(name, value)
+            for name, value in vals.items()
+        }
         if clean:
             self.write(clean)  # no sudo: the caller is system; field constraints re-validate
         return self._glass_client_values()
@@ -418,16 +660,28 @@ class ResCompany(models.Model):
             values[name] = company[name] if self._glass_is_hex(company[name]) else ''
         for name in GLASS_BOOLEANS:
             values[name] = bool(company[name])
+        for name in (*GLASS_TEXT_FIELDS, *GLASS_URL_FIELDS):
+            value = company[name] or ''
+            if self._glass_text_error(name, value):
+                value = GLASS_DEFAULTS[name]
+            values[name] = value.strip()
         return values
 
     def _glass_client_values(self) -> dict:
-        """Return the validated options as exposed in ``session_info`` (no ``glass_`` prefix)."""
-        return {name[len('glass_'):]: value for name, value in self._glass_clean().items()}
+        """Return the validated options as exposed in ``session_info`` (no ``glass_`` prefix).
+
+        Binary options are never sent, only ``has_favicon`` / ``has_login_bg`` flags.
+        """
+        values = {name[len('glass_'):]: value for name, value in self._glass_clean().items()}
+        company = self.sudo().with_context(bin_size=True)  # sudo: only two booleans are derived
+        values['has_favicon'] = bool(company.favicon)
+        values['has_login_bg'] = bool(company.glass_login_bg_image)
+        return values
 
     def _glass_html_data(self) -> dict:
         """Return the ``data-glass-*`` attributes of the ``<html>`` element."""
         values = self._glass_clean()
-        return {
+        data = {
             'data-glass-variant': values['glass_variant'],
             'data-glass-menu': values['glass_menu'],
             'data-glass-topbar': values['glass_topbar'],
@@ -439,4 +693,60 @@ class ResCompany(models.Model):
             'data-glass-popup-anim': values['glass_popup_anim'],
             'data-glass-accent': values['glass_accent_template'],
             'data-glass-font-size': str(values['glass_font_size']),
+        }
+        if values['glass_debrand'] and values['glass_debrand_upgrade']:
+            data['data-glass-debrand-upgrade'] = '1'
+        return data
+
+    # ----------------------------------------------------------
+    # Branding (W6)
+    # ----------------------------------------------------------
+
+    def _glass_debrand_on(self, name: str) -> bool:
+        """Return whether debranding ``name`` (one of ``DEBRAND_TOGGLES``) is effective for this company.
+
+        Used by templates (login, brand promotion, mail layouts) rendered for any user, so it reads
+        through ``sudo``: scope is exactly the two boolean fields ``glass_debrand`` and
+        ``glass_debrand_<name>``; nothing but a boolean is returned.
+        """
+        if name not in DEBRAND_TOGGLES or len(self) != 1:
+            return False
+        company = self.sudo()
+        return bool(company.glass_debrand and company[f'glass_debrand_{name}'])
+
+    def _glass_brand(self) -> str:
+        """Return the validated brand name, falling back to the company name (plain text)."""
+        self.ensure_one()
+        return self._glass_clean()['glass_brand_name'] or self.sudo().name or ''
+
+    def _glass_login_values(self) -> dict:
+        """Return what the public login page needs, as validated primitives (never a record).
+
+        Only enum members, booleans, plain text and one same-origin URL: no email, phone, address or
+        other company data. A picture background without a stored picture falls back to aurora.
+        """
+        self.ensure_one()
+        clean = self._glass_clean()
+        company = self.sudo().with_context(bin_size=True)  # sudo: reads the stored-picture flag only
+        background = clean['glass_login_bg']
+        has_image = bool(company.glass_login_bg_image)
+        if background == 'picture' and not has_image:
+            background = 'aurora'
+        version = int(company.write_date.timestamp()) if company.write_date else 0
+        brand = clean['glass_brand_name'] or company.name or ''
+        return {
+            'variant': clean['glass_variant'],
+            'accent': clean['glass_accent_template'],
+            'design': clean['glass_login_design'],
+            'bg': background,
+            'mode': clean['glass_login_mode'],
+            'headline': clean['glass_login_headline'],
+            'subtext': clean['glass_login_subtext'],
+            'logo': clean['glass_login_logo'],
+            'brand': brand,
+            'brand_shown': clean['glass_debrand'],
+            'bg_image': f'/web/glass/login_background?v={version}' if background == 'picture' else False,
+            'show_powered': not self._glass_debrand_on('powered'),
+            'show_db': not self._glass_debrand_on('db'),
+            'title': brand if self._glass_debrand_on('title') else False,
         }

@@ -1,5 +1,6 @@
 import { Component, onWillDestroy, useState } from '@odoo/owl';
 
+import { browser } from '@web/core/browser/browser';
 import { _t } from '@web/core/l10n/translation';
 import { useHotkey } from '@web/core/hotkeys/hotkey_hook';
 import { RPCError } from '@web/core/network/rpc';
@@ -12,11 +13,19 @@ import { Setting } from '@web/views/form/setting/setting';
 
 import { rovingFocus } from '../shell/utils';
 import {
+    BRANDING_KEYS,
+    DEBRAND_ROWS,
+    LOGIN_KEYS,
+    LOGIN_PREVIEW_URL,
     TEMPLATES,
+    TEXT_LIMITS,
     applyPreview,
     expandHex,
     fontSizes,
     isHex,
+    isHttpsUrl,
+    isPlainText,
+    loginSections,
     pickOptions,
     presetValues,
     rectStyle,
@@ -24,8 +33,24 @@ import {
     styleToggles,
     swatchStyle,
     toServerVals,
+    uploadError,
     wireframe,
 } from './options';
+
+/** Base64 text of a file the administrator picked (the data URL prefix is dropped). */
+function readBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',', 2)[1] || '');
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+    });
+}
+
+/** The options a layout preset / reset must not touch: branding and login are not part of a preset. */
+function keepBrandAndLogin(draft) {
+    return Object.fromEntries([...BRANDING_KEYS, ...LOGIN_KEYS].map((key) => [key, draft[key]]));
+}
 
 /** CSS wireframe (no images) of one option tile. */
 export class GlassWireframe extends Component {
@@ -63,6 +88,8 @@ export class ThemeDrawer extends Component {
         this.sections = styleSections();
         this.toggles = styleToggles();
         this.sizes = fontSizes();
+        this.debrandRows = DEBRAND_ROWS;
+        this.login = loginSections();
         this.templates = TEMPLATES.map(([id, name, hue, chroma]) => ({
             id,
             name,
@@ -85,6 +112,10 @@ export class ThemeDrawer extends Component {
             },
             error: '',
             saving: false,
+            // W6 uploads: undefined = unchanged, false = remove, text = new picture (base64)
+            uploads: { favicon: undefined, login_bg_image: undefined },
+            fileNames: { favicon: '', login_bg_image: '' },
+            uploadErrors: { favicon: '', login_bg_image: '' },
         });
         // The overlay can disappear without Cancel (closed by the service, shell replaced): never leave an
         // unsaved preview on <html>. A successful save stores the server answer first, so nothing is reverted then.
@@ -121,8 +152,6 @@ export class ThemeDrawer extends Component {
 
     get placeholderTabs() {
         return {
-            branding: _t('Branding options (name, browser tab icon, links) arrive in a later update.'),
-            login: _t('Login page designs arrive in a later update.'),
             pwa: _t('Installable app options arrive in a later update.'),
         };
     }
@@ -149,8 +178,43 @@ export class ThemeDrawer extends Component {
         return expandHex(isHex(current) ? current : row.fallback);
     }
 
+    textInvalid(key) {
+        return !isPlainText(this.state.draft[key], TEXT_LIMITS[key]);
+    }
+
+    get urlInvalid() {
+        const url = this.state.draft.help_url.trim();
+        return url !== '' && !isHttpsUrl(url);
+    }
+
+    get brandInitial() {
+        const name = (this.state.draft.brand_name || '').trim() || this.companyName || '';
+        return name ? [...name][0].toUpperCase() : '?';
+    }
+
+    get debrandOff() {
+        return !this.state.draft.debrand;
+    }
+
+    /** Whether a picture is stored (or about to be): `favicon` / `login_bg_image`. */
+    hasPicture(key) {
+        const pending = this.state.uploads[key];
+        if (pending !== undefined) {
+            return pending !== false;
+        }
+        const flag = key === 'favicon' ? 'has_favicon' : 'has_login_bg';
+        return !!this.company?.glass?.[flag];
+    }
+
     get canSave() {
-        return !!this.company && !this.state.saving && !this.hexInvalid('light') && !this.hexInvalid('dark');
+        return (
+            !!this.company &&
+            !this.state.saving &&
+            !this.hexInvalid('light') &&
+            !this.hexInvalid('dark') &&
+            !this.urlInvalid &&
+            !Object.keys(TEXT_LIMITS).some((key) => this.textInvalid(key))
+        );
     }
 
     preview() {
@@ -181,6 +245,7 @@ export class ThemeDrawer extends Component {
                 line_search: draft.line_search,
                 bookmarks: draft.bookmarks,
                 lang_switch: draft.lang_switch,
+                ...keepBrandAndLogin(draft),
             });
             this.clearCustom();
         } else {
@@ -205,6 +270,50 @@ export class ThemeDrawer extends Component {
     onToggle(key, ev) {
         this.state.draft[key] = ev.target.checked;
         this.state.error = '';
+        this.preview(); // "Enterprise upgrade prompts" shows live
+    }
+
+    /** Plain text option (brand name, headline, text): the server caps and re-validates it. */
+    onText(key, ev) {
+        this.state.draft[key] = ev.target.value;
+        this.state.error = '';
+    }
+
+    onUrl(ev) {
+        this.state.draft.help_url = ev.target.value.trim();
+        this.state.error = '';
+    }
+
+    async onFile(key, ev) {
+        const input = ev.target;
+        const file = input.files?.[0];
+        input.value = '';
+        if (!file) {
+            return;
+        }
+        const problem = uploadError(file);
+        this.state.uploadErrors[key] = problem;
+        if (problem) {
+            return;
+        }
+        try {
+            this.state.uploads[key] = await readBase64(file);
+            this.state.fileNames[key] = file.name;
+        } catch {
+            this.state.uploadErrors[key] = _t('The file could not be read.');
+        }
+        this.state.error = '';
+    }
+
+    removePicture(key) {
+        this.state.uploads[key] = false;
+        this.state.fileNames[key] = '';
+        this.state.uploadErrors[key] = '';
+    }
+
+    /** Opens the saved login page of this company in a new tab; the URL is a constant (nothing is passed along). */
+    previewLogin() {
+        browser.open(LOGIN_PREVIEW_URL, '_blank', 'noopener');
     }
 
     /**
@@ -221,7 +330,7 @@ export class ThemeDrawer extends Component {
     }
 
     reset() {
-        Object.assign(this.state.draft, presetValues(this.state.draft.variant));
+        Object.assign(this.state.draft, presetValues(this.state.draft.variant), keepBrandAndLogin(this.state.draft));
         this.clearCustom();
         this.state.error = '';
         this.preview();
@@ -244,12 +353,13 @@ export class ThemeDrawer extends Component {
         try {
             const saved = await this.orm.call('res.company', 'glass_save_options', [
                 [this.company.id],
-                toServerVals(this.state.draft),
+                toServerVals(this.state.draft, this.state.uploads),
             ]);
             // the server answers with the validated options (same payload as `session_info`)
             this.company.glass = saved;
             this.committed = true;
             applyPreview(this.rootEl, pickOptions(saved));
+            this.state.uploads = { favicon: undefined, login_bg_image: undefined };
             this.notification.add(
                 _t('Theme saved for all users of %s.', this.companyName),
                 { type: 'success' }

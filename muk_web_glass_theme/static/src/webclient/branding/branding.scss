@@ -1,0 +1,12 @@
+// Debranding "Enterprise upgrade prompts" (W6, cosmetic): the server sets `data-glass-debrand-upgrade` on <html>
+// only while "Remove Odoo branding" and this switch are both on. The settings that open the upgrade dialog
+// (`upgrade_boolean` widget, "Enterprise" badge on the label) are hidden: no element is removed from the view.
+:root[data-glass-debrand-upgrade] {
+    .o_setting_box:has(.o_field_upgrade_boolean),
+    .o_setting_box:has(.o_enterprise_label) {
+        display: none;
+    }
+    .o_enterprise_label {
+        display: none;
+    }
+}
