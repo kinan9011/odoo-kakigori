@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="muk_web_glass_theme.BarChart">
+        <svg class="o_glass_chart" t-att-viewBox="'0 0 ' + width + ' ' + height" preserveAspectRatio="xMidYMax meet"
+            role="img" t-att-aria-label="summary">
+            <g t-foreach="layout" t-as="bar" t-key="bar.key" t-att-class="'o_glass_chart_bar' + (bar.last ? ' o_glass_chart_last' : '')">
+                <title t-esc="barTitle(bar)"/>
+                <rect class="o_glass_chart_rect" t-att-x="bar.x" t-att-y="bar.y" t-att-width="bar.width" t-att-height="bar.height" rx="4"/>
+                <text class="o_glass_chart_value" t-att-x="bar.cx" t-att-y="valueY(bar)" text-anchor="middle" t-esc="bar.value"/>
+                <text class="o_glass_chart_label" t-att-x="bar.cx" t-att-y="labelY" text-anchor="middle" t-esc="bar.label"/>
+            </g>
+        </svg>
+    </t>
+
+    <t t-name="muk_web_glass_theme.Dashboard">
+        <div class="o_glass_dashboard" t-att-aria-busy="state.loading ? 'true' : 'false'">
+            <section class="o_glass_dash_hero">
+                <div class="o_glass_dash_hero_text">
+                    <span class="o_glass_dash_date" t-esc="dateLine"/>
+                    <h1 class="o_glass_dash_title" t-esc="greeting"/>
+                    <span class="o_glass_dash_sub">Here is what needs your attention today.</span>
+                </div>
+                <div class="o_glass_dash_quick" t-if="quick.length">
+                    <button t-foreach="quick" t-as="item" t-key="item.key" type="button" class="o_glass_dash_quick_btn"
+                        t-att-data-quick="item.key" t-on-click="() => this.openQuick(item.key)">
+                        <i t-att-class="'fa ' + item.icon" aria-hidden="true"/>
+                        <span t-esc="item.label"/>
+                    </button>
+                </div>
+            </section>
+
+            <div t-if="state.failed" class="o_glass_dash_error" role="alert">The dashboard could not be loaded.</div>
+
+            <t t-if="state.data">
+                <div class="o_glass_dash_toolbar">
+                    <div class="o_glass_dash_ranges" role="group" aria-label="Period">
+                        <button t-foreach="ranges" t-as="range" t-key="range.id" type="button" class="o_glass_dash_range"
+                            t-att-data-range="range.id" t-att-aria-pressed="state.range === range.id ? 'true' : 'false'"
+                            t-on-click="() => this.setRange(range.id)">
+                            <t t-esc="range.label"/>
+                        </button>
+                    </div>
+                    <span class="o_glass_dash_rangeline" t-esc="rangeLine"/>
+                </div>
+
+                <section t-if="myDay.length" class="o_glass_dash_grid o_glass_dash_myday" aria-label="My day">
+                    <div t-foreach="myDay" t-as="card" t-key="card.key" class="o_glass_dash_stat" t-att-data-key="card.key">
+                        <span t-att-class="'o_glass_dash_stat_icon o_glass_tone_' + card.tone"><i t-att-class="'fa ' + card.icon" aria-hidden="true"/></span>
+                        <div class="o_glass_dash_stat_body">
+                            <span class="o_glass_dash_stat_value" t-esc="card.value"/>
+                            <span class="o_glass_dash_stat_label" t-esc="card.label"/>
+                        </div>
+                    </div>
+                </section>
+
+                <section t-if="kpis.length" class="o_glass_dash_grid o_glass_dash_kpis" aria-label="Key figures">
+                    <div t-foreach="kpis" t-as="kpi" t-key="kpi.key" class="o_glass_dash_kpi" t-att-data-key="kpi.key">
+                        <div class="o_glass_dash_kpi_label"><i t-att-class="'fa ' + kpi.icon" aria-hidden="true"/><span t-esc="kpi.label"/></div>
+                        <span class="o_glass_dash_kpi_value" t-esc="kpi.value"/>
+                        <span t-att-class="'o_glass_dash_pill o_glass_pill_' + kpi.pill.tone">
+                            <i t-att-class="'fa ' + kpi.pill.icon" aria-hidden="true"/>
+                            <t t-esc="kpi.pill.text"/>
+                        </span>
+                    </div>
+                </section>
+
+                <div t-if="chart or state.data.overdue.length" class="o_glass_dash_cols">
+                    <section t-if="chart" class="o_glass_dash_panel o_glass_dash_chartpanel" aria-label="Revenue by week">
+                        <div class="o_glass_dash_panel_head">
+                            <div>
+                                <div class="o_glass_dash_panel_title" t-esc="chartTitle"/>
+                                <div class="o_glass_dash_panel_sub">By week, without taxes</div>
+                            </div>
+                            <span class="o_glass_dash_panel_total" t-esc="chartTotal"/>
+                        </div>
+                        <GlassBarChart bars="chart.bars" label="chartTitle" formatValue="format"/>
+                    </section>
+                    <section t-if="state.data.overdue.length" class="o_glass_dash_panel" aria-label="Overdue invoices">
+                        <div class="o_glass_dash_panel_head">
+                            <div>
+                                <div class="o_glass_dash_panel_title">Overdue invoices</div>
+                                <div class="o_glass_dash_panel_sub">Customers who are late to pay</div>
+                            </div>
+                            <button type="button" class="o_glass_dash_viewall" t-on-click="openOverdue">View all</button>
+                        </div>
+                        <button t-foreach="overdue" t-as="row" t-key="row.id" type="button" class="o_glass_dash_row"
+                            t-on-click="() => this.openInvoice(row)">
+                            <span class="o_glass_dash_row_icon"><i class="fa fa-file-text-o" aria-hidden="true"/></span>
+                            <span class="o_glass_dash_row_main">
+                                <span class="o_glass_dash_row_name" t-esc="row.name"/>
+                                <span class="o_glass_dash_row_ref" t-esc="row.ref"/>
+                            </span>
+                            <span class="o_glass_dash_row_side">
+                                <span class="o_glass_dash_row_amount" t-esc="row.amountText"/>
+                                <span class="o_glass_dash_row_late" t-esc="row.lateText"/>
+                            </span>
+                        </button>
+                    </section>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

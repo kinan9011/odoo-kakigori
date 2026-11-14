@@ -1,3 +1,4 @@
+import { Component, xml } from '@odoo/owl';
 import { afterEach, beforeEach, describe, expect, test } from '@odoo/hoot';
 import { click, edit, press, queryAll, queryAllTexts, queryFirst, setInputFiles } from '@odoo/hoot-dom';
 import { animationFrame } from '@odoo/hoot-mock';
@@ -942,4 +943,82 @@ test('a layout switch and Reset keep the branding and login choices', async () =
     expect('#o_glass_login_headline').toHaveValue('Keep me');
     await tap('#o_glass_tab_branding');
     expect('#o_glass_brand_name').toHaveValue('Keeper');
+});
+
+// ----------------------------------------------------------------------
+// Tabs of other addons (registry glass_drawer_tabs, W9)
+// ----------------------------------------------------------------------
+
+class ExtTab extends Component {
+    static props = { '*': true };
+    static template = xml`
+        <div class="o_ext_tab">
+            <input type="checkbox" class="o_ext_flag" t-att-checked="props.values.ext_flag"
+                t-on-change="(ev) => props.values.ext_flag = ev.target.checked"/>
+            <input type="password" class="o_ext_secret" t-on-input="(ev) => props.values.ext_secret = ev.target.value"/>
+            <span class="o_ext_name" t-esc="props.company.name"/>
+        </div>`;
+}
+
+function addExtension(extra = {}) {
+    registry.category('glass_drawer_tabs').add('test_ext', {
+        label: 'Extra',
+        span: 4,
+        component: ExtTab,
+        keys: ['ext_flag', 'ext_secret'],
+        ...extra,
+    });
+}
+
+test.tags('muk_web_glass_theme');
+test('a registered tab is added after the core tabs and renders its component with the draft values', async () => {
+    addExtension();
+    await openDrawer({ ext_flag: true });
+    expect(queryAllTexts('.o_glass_drawer_tab').at(-1)).toBe('Extra');
+    expect(queryAll('.o_glass_drawer_tab')).toHaveLength(7);
+    await tap('#o_glass_tab_ext_test_ext');
+    expect('#o_glass_tab_ext_test_ext').toHaveAttribute('aria-selected', 'true');
+    expect('.o_ext_flag').toBeChecked();
+    expect('.o_ext_name').toHaveText('Acme <b>Ltd</b>');
+    expect(queryAll('.o_glass_drawer_body b').length).toBe(0);
+});
+
+test.tags('muk_web_glass_theme');
+test('a registered tab sends only its declared keys, and only the ones that were set', async () => {
+    addExtension();
+    onSave((args) => ({ ...STORED, ext_flag: args[1].glass_ext_flag }));
+    await openDrawer({ ext_flag: false });
+    await tap('.o_glass_drawer_save');
+    expect(saved[0][1].glass_ext_flag).toBe(false);
+    expect('glass_ext_secret' in saved[0][1]).toBe(false); // write-only secret: never sent while untouched
+    expect(Object.keys(saved[0][1]).filter((key) => key.startsWith('glass_ext_')).sort()).toEqual(['glass_ext_flag']);
+});
+
+test.tags('muk_web_glass_theme');
+test('a typed secret is sent with Save and the field starts empty', async () => {
+    addExtension();
+    onSave(() => ({ ...STORED, ext_flag: false }));
+    await openDrawer({ ext_flag: false });
+    await tap('#o_glass_tab_ext_test_ext');
+    expect('.o_ext_secret').toHaveValue('');
+    await setText('.o_ext_secret', 'typed-secret');
+    await tap('.o_glass_drawer_save');
+    expect(saved[0][1].glass_ext_secret).toBe('typed-secret');
+});
+
+test.tags('muk_web_glass_theme');
+test('a tab can veto Save while its values are invalid', async () => {
+    addExtension({ valid: (values) => values.ext_flag !== true });
+    await openDrawer({ ext_flag: true });
+    expect('.o_glass_drawer_save').toHaveProperty('disabled', true);
+});
+
+test.tags('muk_web_glass_theme');
+test('without registered tabs the drawer keeps its six tabs and sends no extra key', async () => {
+    onSave(STORED);
+    await openDrawer();
+    expect(queryAll('.o_glass_drawer_tab')).toHaveLength(6);
+    await tap('.o_glass_drawer_save');
+    expect(Object.keys(saved[0][1]).every((key) => SAVE_KEYS.includes(key.slice(6)) || key.startsWith('glass_'))).toBe(true);
+    expect(Object.keys(saved[0][1]).length).toBe(SAVE_KEYS.length);
 });

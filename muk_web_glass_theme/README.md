@@ -242,6 +242,22 @@ Python + HOOT tests):
 
 Expect `RESULT: PASS` on the last line.
 
+## Dashboard (W9)
+
+Menu **Dashboard** (client action `glass_dashboard`) shows the hero with quick create, "my day" counters,
+KPI cards with the change against the previous period, an 8-week bar chart (plain SVG, no chart library)
+and the overdue invoices. Everything comes from one RPC, `glass.dashboard.get_data(range)`, computed with the
+rights of the calling user (record rules and the allowed companies apply, no `sudo`). A card whose app
+(sales, accounting, CRM) is not installed, or that the user may not read, is simply not shown. Amounts are
+converted to the currency of the active company.
+
+## Extension point for other addons: `glass_drawer_tabs`
+
+An addon can add a tab to the theme drawer by registering `{ label, span, component, keys, valid? }` in the
+registry `glass_drawer_tabs`. `keys` are company options (without the `glass_` prefix) edited by the tab; the
+drawer sends the ones that are not `null` with `glass_save_options`, which the addon extends and validates
+(see `muk_web_glass_theme_ai`). The core theme knows nothing about the tabs of other addons.
+
 ## License
 
 LGPL-3, see `LICENSE`.

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="mail.Chatter" t-inherit-mode="extension">
+        <xpath expr="//span[hasclass('o-mail-Chatter-topbarGrow')]" position="before">
+            <button t-if="glassAiSummariseVisible" type="button" class="o_glass_ai_summarise btn btn-link text-action text-nowrap"
+                t-att-disabled="glassAiState.busy" t-on-click="glassAiSummarise">
+                <i t-att-class="'fa ' + (glassAiState.busy ? 'fa-circle-o-notch fa-spin' : 'fa-magic')" aria-hidden="true"/> Summarise
+            </button>
+        </xpath>
+    </t>
+
+</templates>

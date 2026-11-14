@@ -1,0 +1,78 @@
+// Frost glass theme AI addon (W9). Design: GlassTheme L147-239 (top bar), L270-301 (search chip),
+// L588-626 (Summarise). Tokens only; the drawer tab reuses the core drawer classes.
+
+:root[data-glass-variant] {
+    .o_glass_ai_button {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: var(--btn-r);
+        background: transparent;
+        color: var(--acc);
+        font-size: calc(16px * var(--fz));
+        cursor: pointer;
+
+        &:hover { background: var(--hover); }
+        &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    }
+
+    .o_glass_ai_chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+        height: 24px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: calc(var(--r) - 6px);
+        background: var(--hover);
+        color: var(--acc);
+        font-size: calc(11.5px * var(--fz));
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover:not(:disabled) { background: var(--acc-soft); }
+        &:disabled { opacity: .5; cursor: default; }
+        &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    }
+
+    .o_glass_ai_summarise {
+        color: var(--acc);
+        font-size: calc(12px * var(--fz));
+        font-weight: 500;
+
+        &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    }
+
+    .o_glass_ai_result {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .o_glass_ai_badge {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: var(--acc-soft);
+        color: var(--acc);
+        font-size: calc(11.5px * var(--fz));
+        font-weight: 600;
+    }
+
+    .o_glass_ai_text {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .o_glass_ai_note { margin: 0; color: var(--muted); font-size: calc(12px * var(--fz)); }
+
+    .o_glass_ai_tab { display: flex; flex-direction: column; gap: 12px; }
+}

@@ -88,10 +88,9 @@ class TestGlassShellSources(TransactionCase):
 
     def test_only_the_bookmark_model_is_new(self):
         """W8 adds exactly one model, ``glass.bookmark`` (owner-only, see test_bookmarks)."""
-        self.assertEqual(
-            self.env['ir.model.access'].search([('model_id.model', 'like', 'glass')]).model_id.mapped('model'),
-            ['glass.bookmark'],
-        )
+        models = self.env['ir.model.access'].search([('model_id.model', '=like', 'glass.%')]).model_id.mapped('model')
+        # ``glass.ai.*`` belongs to the optional muk_web_glass_theme_ai addon (audit log, system-only read)
+        self.assertEqual([m for m in models if not m.startswith('glass.ai.')], ['glass.bookmark'])
 
     def test_important_budget(self):
         """Only Bootstrap utilities (`d-flex`, `rounded`) need !important."""

@@ -75,7 +75,8 @@ class TestGlassSessionInfo(HttpCase):
         self.assertEqual({int(k) for k in allowed}, {self.company_a.id, self.company_b.id})
         glass_a, glass_b = (allowed[str(c.id)]['glass'] for c in (self.company_a, self.company_b))
         for glass in (glass_a, glass_b):
-            self.assertEqual(set(glass), GLASS_KEYS)
+            # ``ai_*``: the optional W9 addon (muk_web_glass_theme_ai) adds booleans, covered by its own tests
+            self.assertEqual({k for k in glass if not k.startswith('ai_')}, GLASS_KEYS)
             self.assertFalse([k for k in glass if any(h in k for h in SECRET_HINTS)])
         self.assertEqual(glass_a['variant'], 'clear')
         self.assertEqual(glass_a['font_size'], 13)

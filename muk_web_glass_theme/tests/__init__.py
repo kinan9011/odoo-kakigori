@@ -4,6 +4,8 @@ from . import test_assets
 from . import test_bookmarks
 from . import test_branding
 from . import test_contrast
+from . import test_dashboard
+from . import test_dashboard_apps
 from . import test_features
 from . import test_fonts
 from . import test_glass_options

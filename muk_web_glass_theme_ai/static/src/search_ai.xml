@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="web.SearchBar" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_searchview_input_container')]" position="after">
+            <button t-if="glassAiVisible" type="button" class="o_glass_ai_chip d-print-none"
+                title="Describe a filter in plain words" aria-label="Search with AI"
+                t-att-disabled="glassAiDisabled" t-on-click="glassAiSearch">
+                <i t-att-class="'fa ' + (glassAiState.busy ? 'fa-circle-o-notch fa-spin' : 'fa-magic')" aria-hidden="true"/>AI
+            </button>
+        </xpath>
+    </t>
+
+</templates>

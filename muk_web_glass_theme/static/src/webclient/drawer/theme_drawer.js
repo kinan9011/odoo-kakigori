@@ -115,6 +115,14 @@ export class ThemeDrawer extends Component {
             { id: 'login', label: _t('Login'), span: 2 },
             { id: 'pwa', label: _t('Progressive Web App'), span: 2 },
         ];
+        // Tabs of other addons (W9: AI). Registry `glass_drawer_tabs`, key = tab id, value =
+        // `{ label, span, component, keys, valid?, sequence? }`. `keys` are the company options (without the
+        // `glass_` prefix) the tab edits; the addon's own `glass_save_options` override validates them. A key whose
+        // value stays `null` (write-only secrets) is not sent.
+        this.extensions = registry.category('glass_drawer_tabs').getEntries().map(([id, def]) => ({ ...def, id }));
+        for (const ext of this.extensions) {
+            this.tabs.push({ id: `ext_${ext.id}`, label: ext.label, span: ext.span || 1 });
+        }
         this.state = useState({
             tab: 'style',
             draft: { ...this.snapshot },
@@ -122,6 +130,9 @@ export class ThemeDrawer extends Component {
                 light: this.snapshot.accent_custom_light,
                 dark: this.snapshot.accent_custom_dark,
             },
+            ext: Object.fromEntries(
+                this.extensions.flatMap((ext) => ext.keys || []).map((key) => [key, this.company?.glass?.[key] ?? null])
+            ),
             error: '',
             saving: false,
             // uploads (W6, W7): undefined = unchanged, false = remove, text = new picture (base64)
@@ -220,10 +231,31 @@ export class ThemeDrawer extends Component {
         return !!this.company?.glass?.[HAS_FLAGS[key]];
     }
 
+    get activeExtension() {
+        return this.extensions.find((ext) => `ext_${ext.id}` === this.state.tab);
+    }
+
+    get extensionsValid() {
+        return this.extensions.every((ext) => !ext.valid || ext.valid(this.state.ext));
+    }
+
+    /** Payload part of the tabs of other addons: only the keys each tab declared and only values that were set. */
+    extensionVals() {
+        const vals = {};
+        for (const key of this.extensions.flatMap((ext) => ext.keys || [])) {
+            const value = this.state.ext[key];
+            if (value !== null && value !== undefined) {
+                vals[`glass_${key}`] = value;
+            }
+        }
+        return vals;
+    }
+
     get canSave() {
         return (
             !!this.company &&
             !this.state.saving &&
+            this.extensionsValid &&
             !this.hexInvalid('light') &&
             !this.hexInvalid('dark') &&
             !this.urlInvalid &&
@@ -376,7 +408,7 @@ export class ThemeDrawer extends Component {
         try {
             const saved = await this.orm.call('res.company', 'glass_save_options', [
                 [this.company.id],
-                toServerVals(this.state.draft, this.state.uploads),
+                { ...toServerVals(this.state.draft, this.state.uploads), ...this.extensionVals() },
             ]);
             // the server answers with the validated options (same payload as `session_info`)
             this.company.glass = saved;

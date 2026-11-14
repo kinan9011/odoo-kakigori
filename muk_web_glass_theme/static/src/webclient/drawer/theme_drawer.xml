@@ -305,7 +305,7 @@
                 </t>
 
                 <!-- Progressive Web App (W7) -->
-                <t t-else="">
+                <t t-elif="state.tab === 'pwa'">
                     <p class="o_glass_drawer_hint">The app people install from their browser (Install App in the user menu). Applies to <b t-esc="companyName"/>.</p>
                     <section class="o_glass_drawer_section">
                         <label class="o_glass_drawer_label" for="o_glass_pwa_name">App name</label>
@@ -379,6 +379,11 @@
                         </div>
                         <span class="o_glass_drawer_hint">Opens on a screen only when its app is installed; otherwise Home. Changes apply after the app is installed again.</span>
                     </section>
+                </t>
+
+                <!-- Tabs registered by other addons (registry glass_drawer_tabs) -->
+                <t t-elif="activeExtension">
+                    <t t-component="activeExtension.component" values="state.ext" company="company"/>
                 </t>
             </div>
 

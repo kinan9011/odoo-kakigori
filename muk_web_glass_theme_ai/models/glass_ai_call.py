@@ -1,0 +1,93 @@
+from __future__ import annotations
+
+from contextlib import contextmanager
+from datetime import timedelta
+
+from odoo import SUPERUSER_ID, api, fields, models
+
+RATE_LIMIT = 10  # provider calls per user and minute
+RATE_WINDOW = 60  # seconds
+RETENTION_DAYS = 90
+COUNTED = ('pending', 'ok', 'error')
+FEATURES = [
+    ('search', 'Natural language search'),
+    ('summary', 'Chatter summary'),
+    ('draft', 'Discuss reply draft'),
+]
+
+
+class GlassAICall(models.Model):
+    """Audit trail of the AI calls of the Frost theme: who, which feature, which model and how many tokens.
+
+    **No content is stored** (neither prompts, nor messages, nor answers). The rows are written through a
+    cursor of their own, so a refused or failed request is audited too, and they double as the per-user
+    rate limit counter. Only system administrators can read them; nobody can change them.
+    """
+
+    _name = 'glass.ai.call'
+    _description = 'Frost AI Call'
+    _order = 'id desc'
+
+    user_id = fields.Many2one('res.users', string='User', required=True, index=True, ondelete='cascade', readonly=True)
+    company_id = fields.Many2one('res.company', string='Company', ondelete='cascade', readonly=True)
+    feature = fields.Selection(FEATURES, string='Feature', required=True, readonly=True)
+    status = fields.Selection(
+        [
+            ('pending', 'Pending'),
+            ('ok', 'Done'),
+            ('error', 'Failed'),
+            ('limited', 'Rate limited'),
+        ],
+        string='Status', required=True, default='pending', readonly=True, index=True,
+    )
+    provider = fields.Char(string='Provider', readonly=True)
+    model_name = fields.Char(string='Model', readonly=True)
+    input_tokens = fields.Integer(string='Input Tokens', readonly=True)
+    output_tokens = fields.Integer(string='Output Tokens', readonly=True)
+
+    # ----------------------------------------------------------
+    # Functions
+    # ----------------------------------------------------------
+
+    @api.model
+    @contextmanager
+    def _glass_audit_cursor(self):
+        """A cursor of its own (committed on exit, even when the request itself fails and rolls back)."""
+        with self.env.registry.cursor() as cr:
+            yield cr
+
+    @api.model
+    def _glass_reserve(self, feature: str, company) -> int | None:
+        """Count the user's calls of the last minute and, below the limit, book a pending call.
+
+        Returns the id of the audit row, or ``None`` when the user is over the limit (a ``limited`` row is
+        then written at most once a minute). The check and the insert run in a cursor of their own, under an
+        advisory lock of the user, so parallel requests cannot all pass the same count.
+        """
+        uid = self.env.uid
+        # sudo scope: append-only audit rows of the calling user in a private cursor; nothing is read back out
+        with self._glass_audit_cursor() as cr:
+            env = api.Environment(cr, SUPERUSER_ID, {})
+            cr.execute('SELECT pg_advisory_xact_lock(%s, %s)', (7351, uid))
+            calls = env[self._name]
+            since = fields.Datetime.now() - timedelta(seconds=RATE_WINDOW)
+            recent = calls.search_count([('user_id', '=', uid), ('create_date', '>=', since), ('status', 'in', COUNTED)])
+            if recent >= RATE_LIMIT:
+                if not calls.search_count([('user_id', '=', uid), ('create_date', '>=', since), ('status', '=', 'limited')]):
+                    calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature, 'status': 'limited'})
+                return None
+            return calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature}).id
+
+    @api.model
+    def _glass_finish(self, call_id: int, status: str, **values) -> None:
+        """Close the audit row of a call (tokens and model names only)."""
+        allowed = {key: values[key] for key in ('provider', 'model_name', 'input_tokens', 'output_tokens') if key in values}
+        with self._glass_audit_cursor() as cr:
+            env = api.Environment(cr, SUPERUSER_ID, {})  # sudo scope: the audit row this request booked
+            env[self._name].browse(call_id).write({'status': status, **allowed})
+
+    @api.autovacuum
+    def _gc_glass_ai_calls(self) -> None:
+        """Delete the audit rows older than the retention."""
+        limit = fields.Datetime.now() - timedelta(days=RETENTION_DAYS)
+        self.sudo().search([('create_date', '<', limit)]).unlink()

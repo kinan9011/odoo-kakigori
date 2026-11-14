@@ -1,0 +1,284 @@
+// Frost glass theme (W9): dashboard screen. Design: GlassTheme L324-388.
+// Surfaces use the same tokens as the rest of the theme, so every variant, accent and the dark mode apply.
+
+:root[data-glass-variant] {
+    --dash: var(--acc);
+
+    .o_glass_dashboard {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        overflow: auto;
+        height: 100%;
+        font-size: calc(13px * var(--fz));
+
+        &[aria-busy="true"] .o_glass_dash_grid,
+        &[aria-busy="true"] .o_glass_dash_cols { opacity: .6; }
+    }
+
+    .o_glass_dash_hero {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 22px 24px;
+        border-radius: calc(var(--r) + 6px);
+        background: var(--glass);
+        backdrop-filter: blur(var(--blur)) saturate(1.5);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow), var(--hl);
+    }
+
+    .o_glass_dash_hero_text {
+        flex: 1;
+        min-width: 260px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .o_glass_dash_date {
+        font-size: calc(11.5px * var(--fz));
+        font-weight: 600;
+        color: var(--dash);
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+
+    .o_glass_dash_title {
+        margin: 0;
+        font-size: calc(26px * var(--fz));
+        font-weight: 600;
+        letter-spacing: -.02em;
+    }
+
+    .o_glass_dash_sub { color: var(--muted); }
+
+    .o_glass_dash_quick { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .o_glass_dash_quick_btn,
+    .o_glass_dash_viewall {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: var(--btn-r);
+        background: var(--glass-2);
+        color: var(--fg);
+        border: 1px solid var(--border-strong);
+        font-size: calc(13px * var(--fz));
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover { background: var(--solid); }
+        &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    }
+
+    .o_glass_dash_viewall { height: 28px; padding: 0 10px; }
+
+    .o_glass_dash_error {
+        padding: 10px 14px;
+        border-radius: var(--r);
+        background: var(--bad-s);
+        color: var(--bad);
+    }
+
+    .o_glass_dash_toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .o_glass_dash_ranges {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: calc(var(--r) - 2px);
+        background: var(--glass);
+        backdrop-filter: blur(var(--blur));
+        border: 1px solid var(--border);
+    }
+
+    .o_glass_dash_range {
+        height: 28px;
+        padding: 0 11px;
+        border: 0;
+        border-radius: calc(var(--r) - 5px);
+        background: transparent;
+        color: var(--muted);
+        font-size: calc(12.5px * var(--fz));
+        font-weight: 500;
+        cursor: pointer;
+
+        &[aria-pressed="true"] {
+            background: var(--solid);
+            color: var(--fg);
+            box-shadow: var(--seg-shadow);
+        }
+        &:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+    }
+
+    .o_glass_dash_rangeline { color: var(--muted); font-size: calc(12.5px * var(--fz)); }
+
+    .o_glass_dash_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+    }
+
+    .o_glass_dash_stat,
+    .o_glass_dash_kpi,
+    .o_glass_dash_panel {
+        border-radius: var(--r);
+        background: var(--card);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+    }
+
+    .o_glass_dash_stat {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    .o_glass_dash_stat_icon {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: calc(var(--r) - 3px);
+        font-size: calc(18px * var(--fz));
+
+        &.o_glass_tone_bad { background: var(--bad-s); color: var(--bad); }
+        &.o_glass_tone_acc { background: var(--acc-soft); color: var(--acc); }
+        &.o_glass_tone_muted { background: var(--hover); color: var(--muted); }
+    }
+
+    .o_glass_dash_stat_body { display: flex; flex-direction: column; line-height: 1.2; }
+    .o_glass_dash_stat_value { font-size: calc(22px * var(--fz)); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .o_glass_dash_stat_label { color: var(--muted); font-size: calc(12.5px * var(--fz)); }
+
+    .o_glass_dash_kpi {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px;
+    }
+
+    .o_glass_dash_kpi_label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-weight: 500;
+    }
+
+    .o_glass_dash_kpi_value {
+        font-size: calc(28px * var(--fz));
+        font-weight: 600;
+        letter-spacing: -.02em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_glass_dash_pill {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        font-size: calc(11.5px * var(--fz));
+        font-weight: 500;
+
+        &.o_glass_pill_up { background: var(--ok-s); color: var(--ok); }
+        &.o_glass_pill_down { background: var(--bad-s); color: var(--bad); }
+        &.o_glass_pill_acc { background: var(--acc-soft); color: var(--acc); }
+        &.o_glass_pill_muted { background: var(--hover); color: var(--muted); }
+    }
+
+    .o_glass_dash_cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 10px;
+    }
+
+    .o_glass_dash_panel {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 18px 20px;
+    }
+
+    .o_glass_dash_chartpanel { gap: 16px; }
+
+    .o_glass_dash_panel_head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .o_glass_dash_panel_title { font-weight: 600; font-size: calc(14px * var(--fz)); }
+    .o_glass_dash_panel_sub { color: var(--muted); font-size: calc(12.5px * var(--fz)); }
+    .o_glass_dash_panel_total { font-size: calc(18px * var(--fz)); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .o_glass_chart {
+        width: 100%;
+        height: 200px;
+        overflow: visible;
+
+        .o_glass_chart_rect { fill: color-mix(in oklch, var(--dash) 24%, transparent); }
+        .o_glass_chart_last .o_glass_chart_rect { fill: var(--dash); }
+        .o_glass_chart_value,
+        .o_glass_chart_label { font-size: 11px; font-variant-numeric: tabular-nums; fill: var(--muted); }
+        .o_glass_chart_label { font-weight: 500; }
+        .o_glass_chart_last .o_glass_chart_label { fill: var(--dash); }
+    }
+
+    .o_glass_dash_row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 8px 0;
+        border: 0;
+        border-top: 1px solid var(--border);
+        background: transparent;
+        color: var(--fg);
+        text-align: left;
+        cursor: pointer;
+
+        &:hover { background: var(--hover); }
+        &:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+    }
+
+    .o_glass_dash_row_icon {
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border-radius: calc(var(--r) - 4px);
+        background: var(--acc-soft);
+        color: var(--acc);
+    }
+
+    .o_glass_dash_row_main { flex: 1; display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+    .o_glass_dash_row_name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .o_glass_dash_row_ref { font-family: var(--glass-font-mono); font-size: calc(11px * var(--fz)); color: var(--muted); }
+    .o_glass_dash_row_side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .o_glass_dash_row_amount { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .o_glass_dash_row_late {
+        font-size: calc(11px * var(--fz));
+        font-weight: 500;
+        color: var(--bad);
+        background: var(--bad-s);
+        padding: 1px 6px;
+        border-radius: 999px;
+    }
+}

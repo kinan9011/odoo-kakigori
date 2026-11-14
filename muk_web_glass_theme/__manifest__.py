@@ -24,6 +24,7 @@
     'data': [
         'security/ir.model.access.csv',
         'security/glass_bookmark_rules.xml',
+        'data/dashboard.xml',
         'templates/webclient.xml',
         'templates/login.xml',
         'templates/mail.xml',
