@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@odoo/hoot';
 import { click, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
-import { animationFrame } from '@odoo/hoot-mock';
+import { advanceTime, animationFrame } from '@odoo/hoot-mock';
 
 import { currencies } from '@web/core/currency';
 import { user } from '@web/core/user';
@@ -15,6 +15,7 @@ import {
     compactValue,
 } from '@muk_web_glass_theme/webclient/dashboard/bar_chart';
 import {
+    DASHBOARD_TTL,
     GlassDashboard,
     QUICK_ACTIONS,
     RANGE_KEYS,
@@ -143,6 +144,7 @@ test('renders hero, my day, KPI cards, the 8-bar chart and the overdue list', as
     expect(queryAll('.o_glass_chart_last rect').length).toBe(1);
     expect(queryAll('.o_glass_dash_row').length).toBe(2);
     expect('.o_glass_dash_quick_btn').toHaveCount(4);
+    expect('.o_glass_dash_converted').toHaveCount(0);
 });
 
 test.tags('muk_web_glass_theme');
@@ -177,13 +179,113 @@ test('changing the range asks the server again, an unknown range is never sent',
 });
 
 test.tags('muk_web_glass_theme');
-test('clicking back to the range that is shown while another request is pending asks again', async () => {
+test('clicking back to the range that is shown while another request is pending shows it again, from the memo', async () => {
     const calls = await open();
     await click('.o_glass_dash_range[data-range="last_7"]');
     await click('.o_glass_dash_range[data-range="this_month"]');
     await animationFrame();
-    expect(calls.map((args) => args[0])).toEqual(['this_month', 'last_7', 'this_month']);
+    expect(calls.map((args) => args[0])).toEqual(['this_month', 'last_7']);
     expect('.o_glass_dash_range[data-range="this_month"]').toHaveAttribute('aria-pressed', 'true');
+});
+
+test.tags('muk_web_glass_theme');
+test('a range asked again within 30 s makes no call, after that it does', async () => {
+    const calls = await open();
+    await click('.o_glass_dash_range[data-range="last_7"]');
+    await animationFrame();
+    await click('.o_glass_dash_range[data-range="this_month"]');
+    await animationFrame();
+    await click('.o_glass_dash_range[data-range="last_7"]');
+    await animationFrame();
+    expect(calls.map((args) => args[0])).toEqual(['this_month', 'last_7']);
+    expect('.o_glass_dash_range[data-range="last_7"]').toHaveAttribute('aria-pressed', 'true');
+    await advanceTime(DASHBOARD_TTL + 1000);
+    await click('.o_glass_dash_range[data-range="this_month"]');
+    await animationFrame();
+    expect(calls.map((args) => args[0])).toEqual(['this_month', 'last_7', 'this_month']);
+});
+
+test.tags('muk_web_glass_theme');
+test('a failed range can be clicked again and a Retry button repeats the call', async () => {
+    let fail = false;
+    const calls = await open(payload(), () => {
+        if (fail) {
+            fail = false;
+            throw new Error('offline');
+        }
+    });
+    fail = true;
+    await click('.o_glass_dash_range[data-range="last_7"]');
+    await animationFrame();
+    expect('.o_glass_dash_error').toHaveCount(1);
+    expect('.o_glass_dash_retry').toHaveCount(1);
+    expect('.o_glass_dashboard').toHaveClass('o_glass_dash_stale');
+    // the stale figures keep the tab they belong to
+    expect('.o_glass_dash_range[data-range="this_month"]').toHaveAttribute('aria-pressed', 'true');
+    // the same range again is a new request, not ignored
+    await click('.o_glass_dash_range[data-range="last_7"]');
+    await animationFrame();
+    expect(calls.map((args) => args[0])).toEqual(['this_month', 'last_7', 'last_7']);
+    expect('.o_glass_dash_error').toHaveCount(0);
+    expect('.o_glass_dash_range[data-range="last_7"]').toHaveAttribute('aria-pressed', 'true');
+    // Retry
+    fail = true;
+    await click('.o_glass_dash_range[data-range="last_month"]');
+    await animationFrame();
+    await click('.o_glass_dash_retry');
+    await animationFrame();
+    expect(calls.map((args) => args[0])).toEqual(['this_month', 'last_7', 'last_7', 'last_month', 'last_month']);
+    expect('.o_glass_dash_error').toHaveCount(0);
+    expect('.o_glass_dash_range[data-range="last_month"]').toHaveAttribute('aria-pressed', 'true');
+});
+
+test.tags('muk_web_glass_theme');
+test('a failed first load renders a Retry button that loads the dashboard', async () => {
+    let fail = true;
+    const calls = await open(payload(), () => {
+        if (fail) {
+            fail = false;
+            throw new Error('offline');
+        }
+    });
+    expect('.o_glass_dash_kpi').toHaveCount(0);
+    expect('.o_glass_dash_error .o_glass_dash_retry').toHaveCount(1);
+    await click('.o_glass_dash_retry');
+    await animationFrame();
+    expect(calls).toHaveLength(2);
+    expect('.o_glass_dash_error').toHaveCount(0);
+    expect('.o_glass_dash_kpi').toHaveCount(4);
+});
+
+test.tags('muk_web_glass_theme');
+test('tiles are grouped into "Selected period" and "Right now"', async () => {
+    await open(payload({ kpis: { ...payload().kpis, pipeline: { value: 216000, count: 4 } } }));
+    expect(queryAllTexts('.o_glass_dash_group_title')).toEqual(['Selected period', 'Right now']);
+    expect(queryAllTexts('.o_glass_dash_period .o_glass_dash_kpi_label')).toEqual(['Sales', 'Invoiced']);
+    expect(queryAllTexts('.o_glass_dash_now .o_glass_dash_kpi_label')).toEqual(['To collect', 'Open quotations', 'Pipeline']);
+    expect('.o_glass_dash_group:eq(1) .o_glass_dash_myday .o_glass_dash_stat').toHaveCount(4);
+});
+
+test.tags('muk_web_glass_theme');
+test('a converted multi-currency total is flagged', async () => {
+    await open(payload({ mixed_currency: true }));
+    expect('.o_glass_dash_converted').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme');
+test('the chart states its window and the fallback source', async () => {
+    await open();
+    expect('.o_glass_dash_chartpanel .o_glass_dash_panel_sub:first').toHaveText('Last 8 weeks, invoiced, without taxes');
+    expect('.o_glass_dash_chart_note').toHaveCount(0);
+});
+
+test.tags('muk_web_glass_theme');
+test('without invoices the chart says it shows confirmed sales', async () => {
+    const base = payload();
+    await open(payload({ chart: { ...base.chart, source: 'sales' } }));
+    expect('.o_glass_dash_panel_title:first').toHaveText('Sales');
+    expect('.o_glass_dash_chartpanel .o_glass_dash_panel_sub:first').toHaveText('Last 8 weeks, confirmed sales, without taxes');
+    expect('.o_glass_dash_chart_note').toHaveText('No invoices yet, showing confirmed sales');
 });
 
 test.tags('muk_web_glass_theme');

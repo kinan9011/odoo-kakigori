@@ -11,7 +11,7 @@ export function aiRows() {
     return [
         ['ai_top', _t('AI button in the top bar'), _t('Opens the AI assistant from anywhere.')],
         ['ai_search', _t('AI in the search bar'), _t('Describe a filter in plain words; AI builds the domain.')],
-        ['ai_chatter', _t('Summarise in the chatter'), _t('One click summarises the record history.')],
+        ['ai_chatter', _t('Summarise in the chatter'), _t('Summarise sends the record messages to the AI provider. Off by default.')],
         ['ai_discuss', _t('Draft replies in Discuss'), _t('Suggests a reply you can edit before sending.')],
     ];
 }
@@ -24,7 +24,8 @@ export function keyInvalid(value) {
 /**
  * AI tab of the theme drawer (registered in `glass_drawer_tabs`, system administrators only because the
  * drawer is). The provider list comes from MuK AI; the key is write-only: the field starts empty, the
- * server never sends a key (only "a key is stored") and the field is only sent when something was typed.
+ * server never sends a key (only "a key is stored") and the field is only sent when something was typed. The
+ * pending value (`values.ai_api_key`) lives in the drawer: a string = new key, `false` = remove the stored key.
  */
 export class GlassAiTab extends Component {
     static template = 'muk_web_glass_theme_ai.Tab';
@@ -54,7 +55,19 @@ export class GlassAiTab extends Component {
         return keyInvalid(this.props.values.ai_api_key);
     }
 
+    get keyValue() {
+        const key = this.props.values.ai_api_key;
+        return typeof key === 'string' ? key : '';
+    }
+
+    get removing() {
+        return this.props.values.ai_api_key === false;
+    }
+
     get status() {
+        if (this.removing) {
+            return _t('The stored key will be removed when you save.');
+        }
         if (this.props.values.ai_api_key) {
             return _t('A new key will be stored when you save.');
         }
@@ -80,6 +93,14 @@ export class GlassAiTab extends Component {
     pick(id) {
         this.state.selected = id;
         this.props.values.ai_provider_id = id;
+    }
+
+    removeKey() {
+        this.props.values.ai_api_key = false;
+    }
+
+    keepKey() {
+        this.props.values.ai_api_key = null;
     }
 
     onKey(ev) {

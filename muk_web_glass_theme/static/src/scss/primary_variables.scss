@@ -67,6 +67,8 @@ $glass-tokens-common: (
     "r-xl": "calc(var(--r) + 8px)",
     "blur": "22px",
     "glass-bf": "blur(var(--blur)) saturate(1.5)",
+    "scrim": "oklch(.15 .01 265 / .45)",
+    "scrim-bf": "blur(6px)",
     "b1h": "262",
     "b2h": "200",
     "b3h": "320",

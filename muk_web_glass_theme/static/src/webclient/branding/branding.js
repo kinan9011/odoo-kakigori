@@ -49,8 +49,9 @@ export const glassBrandingService = {
         function syncTitle() {
             const brand = debrandOn('title') ? brandName() : '';
             const match = brand && /^(\(\d+\) )?Odoo$/.exec(document.title);
-            if (match) {
-                document.title = (match[1] || '') + brand; // text assignment: no markup
+            const title = match && (match[1] || '') + brand;
+            if (title && title !== document.title) { // writing the same text would re-queue the observer forever
+                document.title = title; // text assignment: no markup
             }
         }
         new MutationObserver(syncTitle).observe(document.querySelector('title') || document.head, {

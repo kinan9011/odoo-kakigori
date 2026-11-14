@@ -230,12 +230,15 @@ class TestUploadStorage(TransactionCase):
                         self.company.sudo().write({field: base64.b64encode(payload)})
 
     def test_favicon_keeps_core_formats(self):
+        """Core's favicon formats are stored byte for byte (ICO and GIF cannot go through the raster pipeline)."""
         for data in (make_image('PNG'), make_image('ICO', (16, 16)), make_image('GIF'), WEBP_1X1):
             self.company.sudo().write({'favicon': base64.b64encode(data)})
+            self.assertEqual(base64.b64decode(self.company.sudo().with_context(bin_size=False).favicon), data)
         self.company.sudo().write({'favicon': False})
+        self.assertFalse(self.company.sudo().with_context(bin_size=True).favicon)
 
     def test_login_background_rejects_formats_the_helper_never_produces(self):
-        for data in (make_image('GIF'), make_image('ICO', (16, 16)), WEBP_1X1):
+        for data in (make_image('GIF'), make_image('ICO', (16, 16))):
             with self.assertRaises(ValidationError):
                 self.company.sudo().write({'glass_login_bg_image': base64.b64encode(data)})
 

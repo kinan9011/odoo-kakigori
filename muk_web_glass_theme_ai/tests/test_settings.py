@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+from unittest.mock import patch
 
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import HttpCase, tagged
 from odoo.tests.common import new_test_user
+from odoo.tools import mute_logger
 
 from odoo.addons.muk_web_glass_theme_ai.models.res_company import AI_DEFAULTS, AI_SAVE_KEYS, AI_TOGGLES
 
@@ -39,7 +42,26 @@ class TestGlassAISettings(HttpCase):
     def test_defaults_follow_the_design(self):
         company = self.env['res.company'].create({'name': 'Fresh Co'})
         self.assertEqual({n: company[n] for n in AI_TOGGLES}, AI_DEFAULTS)
-        self.assertEqual(AI_DEFAULTS, {'glass_ai_top': True, 'glass_ai_search': True, 'glass_ai_chatter': True, 'glass_ai_discuss': False})
+        self.assertEqual(AI_DEFAULTS, {'glass_ai_top': True, 'glass_ai_search': True, 'glass_ai_chatter': False, 'glass_ai_discuss': False})
+
+    def test_a_new_company_does_not_send_chatter_text_to_a_provider(self):
+        """BL-013 (D2): the chatter summary is opt in; the search (it sends only the typed request) stays on."""
+        company = self.env['res.company'].create({'name': 'Fresh Co'})
+        client = company._glass_client_values()
+        self.assertIs(client['ai_chatter'], False)
+        self.assertIs(client['ai_search'], True)
+        self.assertIs(self.env['res.company']._fields['glass_ai_chatter'].default(self.env['res.company']), False)
+
+    def test_an_existing_value_is_never_rewritten(self):
+        """The default only applies to new rows: no hook or data file touches the stored switch of existing databases."""
+        company = self.env['res.company'].create({'name': 'Old Co', 'glass_ai_chatter': True})
+        company.write({'name': 'Old Co renamed'})
+        self.assertTrue(company.sudo().glass_ai_chatter)
+        module = Path(__file__).parents[1]
+        self.assertNotIn('hook', (module / '__manifest__.py').read_text())
+        self.assertFalse((module / 'migrations').exists())
+        for path in list((module / 'data').glob('*')) if (module / 'data').exists() else []:
+            self.assertNotIn('glass_ai_chatter', path.read_text())
 
     def test_admin_saves_switches_provider_and_key(self):
         result = self.save({
@@ -59,10 +81,40 @@ class TestGlassAISettings(HttpCase):
         self.assertEqual(self.provider_b.sudo().api_key, KEY)
         self.assertFalse(self.provider.sudo().api_key)
 
-    def test_empty_key_leaves_the_stored_key_alone(self):
+    def test_nothing_sent_leaves_the_stored_key_alone(self):
         self.provider.sudo().api_key = KEY
-        self.save({'glass_ai_provider_id': self.provider.id, 'glass_ai_api_key': ''})
+        self.save({'glass_ai_provider_id': self.provider.id})
+        self.save({'glass_ai_provider_id': self.provider.id, 'glass_ai_api_key': None})
         self.assertEqual(self.provider.sudo().api_key, KEY)
+
+    def test_an_explicit_empty_value_removes_the_key(self):
+        """BL-025: an administrator who removes a leaked key must not get a success with the old key still active."""
+        for clear in ('', False):
+            with self.subTest(clear=clear):
+                self.provider.sudo().api_key = KEY
+                self.save({'glass_ai_provider_id': self.provider.id, 'glass_ai_api_key': clear})
+                self.assertFalse(self.provider.sudo().api_key)
+
+    def test_clearing_the_key_is_for_administrators_only(self):
+        self.provider.sudo().api_key = KEY
+        with self.assertRaises(AccessError):
+            self.save({'glass_ai_api_key': False}, user=self.employee)
+        self.assertEqual(self.provider.sudo().api_key, KEY)
+
+    def test_bad_key_values_are_still_rejected(self):
+        for bad in (0, True, [], {}, 'has space', 'x' * 513):
+            with self.subTest(bad=bad), self.assertRaises(ValidationError):
+                self.save({'glass_ai_api_key': bad})
+
+    def test_a_sql_error_inside_the_readiness_check_does_not_poison_the_transaction(self):
+        """BL-024: ``session_info`` runs in the request transaction; a failed statement must not leave it aborted."""
+        def broken(_self):
+            self.env.cr.execute('SELECT 1/0')
+
+        with mute_logger('odoo.sql_db'), patch.object(type(self.env['muk_ai.provider']), '_get_default', broken):
+            self.assertFalse(self.company._glass_ai_ready())
+        self.env.cr.execute('SELECT 1')  # raises InFailedSqlTransaction without the savepoint
+        self.assertEqual(self.env.cr.fetchone(), (1,))
 
     def test_no_second_place_keeps_the_key(self):
         self.save({'glass_ai_provider_id': self.provider.id, 'glass_ai_api_key': KEY})

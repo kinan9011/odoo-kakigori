@@ -241,154 +241,156 @@
     }
 }
 
-.o_glass_panel_title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 10px 14px;
-    font-weight: 600;
-    font-size: calc(14px * var(--fz));
-}
-
-.o_glass_panel_icon {
-    width: 20px;
-    height: 20px;
-    border-radius: 5px;
-    object-fit: contain;
-}
-
-.o_glass_panel_name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.o_glass_panel_list {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.o_glass_panel_group {
-    padding: 10px 10px 4px;
-    color: var(--muted);
-    font-size: calc(11px * var(--fz));
-    font-weight: 500;
-}
-
-.o_glass_panel_item {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-height: 34px;
-    padding: 0 10px;
-    border: 1px solid transparent;
-    border-radius: var(--r-sm);
-    background: transparent;
-    color: var(--muted);
-    font-size: calc(13px * var(--fz));
-    font-weight: 500;
-    text-align: left;
-
-    &[data-depth="1"] { padding-left: 20px; }
-    &[data-depth="2"] { padding-left: 30px; }
-
-    &:hover {
-        background: var(--hover);
-        color: var(--fg);
+:root[data-glass-variant] {
+    .o_glass_panel_title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px 14px;
+        font-weight: 600;
+        font-size: calc(14px * var(--fz));
     }
 
-    &.active {
-        background: var(--glass-2);
-        border-color: var(--border-strong);
-        box-shadow: var(--shadow), var(--hl);
-        color: var(--fg);
-    }
-}
-
-// ----------------------------------------------------------------------
-// Top menu: brand button in the header + app strip under it
-// ----------------------------------------------------------------------
-:root[data-glass-menu="top"] {
-    .o_web_client {
-        grid-template-areas:
-            '. .'
-            '. .'
-            '. .'
-            'navbar navbar'
-            'strip strip'
-            'content content'
-            'components components';
-        grid-template-rows: auto auto auto auto auto 1fr auto;
-        grid-template-columns: auto 1fr;
-
-        > .o_navbar { grid-area: navbar; }
-        > .o_glass_app_strip { grid-area: strip; }
-        > .o_action_manager { grid-area: content; }
-        > .o-main-components-container { grid-area: components; }
+    .o_glass_panel_icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        object-fit: contain;
     }
 
-    .mk_apps_sidebar_panel { display: none; }
-    .o_main_navbar .o_menu_sections,
-    .o_main_navbar .o_menu_brand { display: none !important; }
-    .o_action_manager { margin: 10px 10px 0 10px; }
-
-    .o_glass_app_strip {
-        position: relative;
-        z-index: 15;
-        margin: 10px 10px 0 10px;
-        padding: 7px 8px;
-        min-height: 54px;
+    .o_glass_panel_name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
-}
 
-.o_glass_strip_list {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px;
-}
-
-.o_glass_strip_item {
-    --glass-app-h: 255;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 40px;
-    height: 40px;
-    padding: 5px;
-    border: 0;
-    border-radius: calc(var(--r) - 2px);
-    background: transparent;
-    color: var(--muted);
-    font-size: calc(13.5px * var(--fz));
-    font-weight: 600;
-    white-space: nowrap;
-    text-decoration: none;
-    cursor: pointer;
-
-    &:hover { background: var(--hover); color: var(--fg); }
-
-    &.o_glass_strip_active {
-        padding-right: 12px;
-        background: var(--primary);
-        color: var(--primary-fg);
-        box-shadow: var(--shadow);
+    .o_glass_panel_list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
     }
-}
 
-.o_glass_strip_icon {
-    flex: none;
-    width: 30px;
-    height: 30px;
-    padding: 3px;
-    border-radius: calc(var(--r) - 4px);
-    background: oklch(var(--b-l) .09 var(--glass-app-h) / .55);
-    object-fit: contain;
+    .o_glass_panel_group {
+        padding: 10px 10px 4px;
+        color: var(--muted);
+        font-size: calc(11px * var(--fz));
+        font-weight: 500;
+    }
+
+    .o_glass_panel_item {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 34px;
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: var(--r-sm);
+        background: transparent;
+        color: var(--muted);
+        font-size: calc(13px * var(--fz));
+        font-weight: 500;
+        text-align: left;
+
+        &[data-depth="1"] { padding-left: 20px; }
+        &[data-depth="2"] { padding-left: 30px; }
+
+        &:hover {
+            background: var(--hover);
+            color: var(--fg);
+        }
+
+        &.active {
+            background: var(--glass-2);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow), var(--hl);
+            color: var(--fg);
+        }
+    }
+
+    // ----------------------------------------------------------------------
+    // Top menu: brand button in the header + app strip under it
+    // ----------------------------------------------------------------------
+    :root[data-glass-menu="top"] {
+        .o_web_client {
+            grid-template-areas:
+                '. .'
+                '. .'
+                '. .'
+                'navbar navbar'
+                'strip strip'
+                'content content'
+                'components components';
+            grid-template-rows: auto auto auto auto auto 1fr auto;
+            grid-template-columns: auto 1fr;
+
+            > .o_navbar { grid-area: navbar; }
+            > .o_glass_app_strip { grid-area: strip; }
+            > .o_action_manager { grid-area: content; }
+            > .o-main-components-container { grid-area: components; }
+        }
+
+        .mk_apps_sidebar_panel { display: none; }
+        .o_main_navbar .o_menu_sections,
+        .o_main_navbar .o_menu_brand { display: none !important; }
+        .o_action_manager { margin: 10px 10px 0 10px; }
+
+        .o_glass_app_strip {
+            position: relative;
+            z-index: 15;
+            margin: 10px 10px 0 10px;
+            padding: 7px 8px;
+            min-height: 54px;
+        }
+    }
+
+    .o_glass_strip_list {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .o_glass_strip_item {
+        --glass-app-h: 255;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 40px;
+        height: 40px;
+        padding: 5px;
+        border: 0;
+        border-radius: calc(var(--r) - 2px);
+        background: transparent;
+        color: var(--muted);
+        font-size: calc(13.5px * var(--fz));
+        font-weight: 600;
+        white-space: nowrap;
+        text-decoration: none;
+        cursor: pointer;
+
+        &:hover { background: var(--hover); color: var(--fg); }
+
+        &.o_glass_strip_active {
+            padding-right: 12px;
+            background: var(--primary);
+            color: var(--primary-fg);
+            box-shadow: var(--shadow);
+        }
+    }
+
+    .o_glass_strip_icon {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        padding: 3px;
+        border-radius: calc(var(--r) - 4px);
+        background: oklch(var(--b-l) .09 var(--glass-app-h) / .55);
+        object-fit: contain;
+    }
 }
 
 // ----------------------------------------------------------------------
@@ -420,7 +422,7 @@
     }
 
     // Core drawer (.o_app_menu_sidebar) as glass sheet
-    .o_app_menu_sidebar {
+    :root[data-glass-variant] .o_app_menu_sidebar {
         background: var(--pop);
         color: var(--fg);
         border-right: 1px solid var(--border);

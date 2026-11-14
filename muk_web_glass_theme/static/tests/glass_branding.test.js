@@ -98,6 +98,37 @@ test('the tab title falls back to the brand instead of Odoo, as plain text', asy
 });
 
 test.tags('muk_web_glass_theme');
+test('a brand named Odoo does not make the title observer rewrite the title forever', async () => {
+    setCompany({ brand_name: 'Odoo' });
+    await mountWithCleanup(MainComponentsContainer);
+    const { syncTitle } = getService('glass_branding');
+    const original = Object.getOwnPropertyDescriptor(Document.prototype, 'title');
+    let writes = 0;
+    Object.defineProperty(document, 'title', {
+        configurable: true,
+        get: () => original.get.call(document),
+        set: (value) => {
+            if (++writes > 20) {
+                throw new Error('document.title is rewritten in a loop');
+            }
+            original.set.call(document, value);
+        },
+    });
+    try {
+        document.title = 'Odoo';
+        for (let i = 0; i < 5; i++) {
+            await animationFrame();
+        }
+        expect(writes).toBe(1); // only the write above: the observer found nothing to change
+        syncTitle();
+        expect(writes).toBe(1); // the title already is the brand: no write
+        expect(document.title).toBe('Odoo');
+    } finally {
+        delete document.title;
+    }
+});
+
+test.tags('muk_web_glass_theme');
 test('the tab title stays Odoo while the title switch or the master switch is off', async () => {
     setCompany({ debrand_title: false });
     await mountWithCleanup(MainComponentsContainer);

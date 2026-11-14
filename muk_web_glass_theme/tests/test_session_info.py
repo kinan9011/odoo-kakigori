@@ -33,7 +33,7 @@ class TestGlassSessionInfo(HttpCase):
         cls.company_c = cls.env['res.company'].create({'name': 'Glass Co C (not allowed)'})
         cls.company_b.write({
             'glass_variant': 'aurora', 'glass_accent_template': 'rose', 'glass_font_size': 15,
-            'glass_accent_custom_light': '#2f5bd3', 'glass_bookmarks': False,
+            'glass_accent_custom_light': '#123456', 'glass_bookmarks': False,
         })
         cls.company_c.write({'glass_variant': 'graphite'})
         cls.user = new_test_user(
@@ -85,7 +85,7 @@ class TestGlassSessionInfo(HttpCase):
         self.assertEqual(glass_b['variant'], 'aurora')
         self.assertEqual(glass_b['accent_template'], 'rose')
         self.assertEqual(glass_b['font_size'], 15)
-        self.assertEqual(glass_b['accent_custom_light'], '#2f5bd3')
+        self.assertEqual(glass_b['accent_custom_light'], '#123456')
         self.assertFalse(glass_b['bookmarks'])
 
     def test_session_info_does_not_leak_other_companies(self):

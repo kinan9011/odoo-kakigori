@@ -13,8 +13,10 @@
         height: 100%;
         font-size: calc(13px * var(--fz));
 
-        &[aria-busy="true"] .o_glass_dash_grid,
-        &[aria-busy="true"] .o_glass_dash_cols { opacity: .6; }
+        &[aria-busy="true"] .o_glass_dash_group,
+        &[aria-busy="true"] .o_glass_dash_cols,
+        &.o_glass_dash_stale .o_glass_dash_group,
+        &.o_glass_dash_stale .o_glass_dash_cols { opacity: .6; }
     }
 
     .o_glass_dash_hero {
@@ -25,7 +27,8 @@
         padding: 22px 24px;
         border-radius: calc(var(--r) + 6px);
         background: var(--glass);
-        backdrop-filter: blur(var(--blur)) saturate(1.5);
+        -webkit-backdrop-filter: var(--glass-bf);
+        backdrop-filter: var(--glass-bf);
         border: 1px solid var(--border);
         box-shadow: var(--shadow), var(--hl);
     }
@@ -79,11 +82,42 @@
     .o_glass_dash_viewall { height: 28px; padding: 0 10px; }
 
     .o_glass_dash_error {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
         padding: 10px 14px;
         border-radius: var(--r);
         background: var(--bad-s);
         color: var(--bad);
     }
+
+    .o_glass_dash_retry {
+        flex: 0 0 auto;
+        height: 28px;
+        padding: 0 12px;
+        border-radius: var(--btn-r);
+        border: 1px solid currentColor;
+        background: transparent;
+        color: inherit;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    }
+
+    .o_glass_dash_group { display: flex; flex-direction: column; gap: 8px; }
+
+    .o_glass_dash_group_title {
+        margin: 6px 2px 0;
+        font-size: calc(11.5px * var(--fz));
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .o_glass_dash_chart_note { font-style: italic; }
 
     .o_glass_dash_toolbar {
         display: flex;
@@ -93,19 +127,25 @@
         flex-wrap: wrap;
     }
 
+    // the pills never wrap or shrink: on a narrow screen the row scrolls instead of clipping its last pill
     .o_glass_dash_ranges {
         display: flex;
         gap: 2px;
         padding: 3px;
+        max-width: 100%;
+        overflow-x: auto;
         border-radius: calc(var(--r) - 2px);
         background: var(--glass);
-        backdrop-filter: blur(var(--blur));
+        -webkit-backdrop-filter: var(--glass-bf);
+        backdrop-filter: var(--glass-bf);
         border: 1px solid var(--border);
     }
 
     .o_glass_dash_range {
+        flex: 0 0 auto;
         height: 28px;
         padding: 0 11px;
+        white-space: nowrap;
         border: 0;
         border-radius: calc(var(--r) - 5px);
         background: transparent;
@@ -120,6 +160,10 @@
             box-shadow: var(--seg-shadow);
         }
         &:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+    }
+
+    @media (max-width: 575px) {
+        .o_glass_dash_range { height: 44px; }
     }
 
     .o_glass_dash_rangeline { color: var(--muted); font-size: calc(12.5px * var(--fz)); }

@@ -99,6 +99,7 @@ export class GlassBookmarks extends Component {
         this.notification = useService('notification');
         this.on = useGlassFeatures();
         this.state = useState({ items: [], loaded: false, busy: false });
+        this.seq = 0;
         // the current controller is not reactive: show the state of the page that is open now
         useBus(this.env.bus, 'ACTION_MANAGER:UI-UPDATED', () => this.render());
         useEffect(
@@ -135,9 +136,18 @@ export class GlassBookmarks extends Component {
         return [app, page].filter(Boolean).join(' / ').slice(0, BOOKMARK_NAME_MAX).trim();
     }
 
+    /** Background load: a failure shows no dialog (the next open retries) and a stale answer never wins. */
     async load() {
-        this.state.items = await this.orm.searchRead('glass.bookmark', [], FIELDS, { limit: 50, order: 'id desc' });
-        this.state.loaded = true;
+        const seq = ++this.seq;
+        try {
+            const items = await this.orm.searchRead('glass.bookmark', [], FIELDS, { limit: 50, order: 'id desc' });
+            if (seq === this.seq) {
+                this.state.items = items;
+                this.state.loaded = true;
+            }
+        } catch {
+            // the list keeps its last known content; the user did not ask for this request
+        }
     }
 
     async toggleCurrent() {

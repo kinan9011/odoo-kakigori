@@ -1,3 +1,17 @@
+``Unreleased``
+--------------
+
+- Privacy: the chatter summary switch is off for new companies (databases that
+  already store a value keep it). The search stays on.
+- Limits: at most two calls per user and four per company run at the same time,
+  the per-user lock wait is bounded, the rate limit and the budget are checked
+  before the prompt is built, and a model without a catalogue price is refused
+  while a budget is set.
+- Errors: a missing and an unreadable record give the same answer, ordinary users
+  are not told the amount of the global budget, no audit row stays pending.
+- Settings: the API key can be removed from the AI tab; the tab keeps the key
+  that is waiting for Save.
+
 `1.0.0`
 -------
 

@@ -1,3 +1,20 @@
+``Unreleased``
+--------------
+
+- Fixed: the header fits at tablet width (the search is an icon below 1100 px),
+  the record form keeps two columns, the dashboard groups its tiles as "Selected
+  period" and "Right now" with a labelled chart window and a Retry button, the
+  period tabs fit on phones, presence options and bookmark remove buttons are
+  reachable by keyboard, the app launcher focuses its search, Shift+Enter opens
+  the record preview, reduced transparency applies to the login page, the preview
+  scrim and the dashboard blur, arrow keys follow right-to-left languages, and
+  background loads (bookmarks, languages) no longer raise error dialogs.
+- Security: custom accent colours are checked for contrast (drawer and server),
+  pictures are validated on every write path (create, write, import), the public
+  picture routes answer ``304`` before reading the file and no longer disclose a
+  write time, the mail footer keeps core translations, the dashboard runs on a
+  read-only cursor and converts with the owning company's rate.
+
 `1.0.0`
 -------
 

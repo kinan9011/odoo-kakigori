@@ -62,7 +62,9 @@ class TestGlassAISources(TransactionCase):
         tab = (SRC / 'ai_tab.xml').read_text()
         field = re.search(r'<input[^>]*id="o_glass_ai_api_key"[^>]*/>', tab, re.S).group(0)
         self.assertIn('type="password"', field)
-        self.assertNotRegex(field, r'\svalue=|t-att-value|t-model')
+        # the field shows only the key that is waiting for Save (drawer state), never one that came from the server
+        self.assertNotRegex(field, r'\svalue=|t-model')
+        self.assertEqual(re.findall(r't-att-value="([^"]+)"', field), ['keyValue'])
         self.assertIn('autocomplete="new-password"', field)
         for path in FILES:
             text = path.read_text()
@@ -70,7 +72,12 @@ class TestGlassAISources(TransactionCase):
                 # the key is only ever assigned from the typed input, never read from a record, session or answer
                 self.assertNotRegex(text, r'glass\??\.(ai_)?api_key|settings\??\.(api_)?key|\.api_key\b')
         js = (SRC / 'ai_tab.js').read_text()
-        self.assertEqual(re.findall(r"values\.ai_api_key\s*=", js), ['values.ai_api_key ='])
+        # assigned from the typed input, or to false / null (remove the stored key / send nothing); never from the server
+        self.assertEqual(
+            re.findall(r"values\.ai_api_key\s*=(?!=)\s*([^;]+);", js),
+            ['false', 'null', "value === '' ? null : value"],
+        )
+
 
     def test_model_output_is_rendered_as_text_only(self):
         xml = (SRC / 'result_dialog.xml').read_text()

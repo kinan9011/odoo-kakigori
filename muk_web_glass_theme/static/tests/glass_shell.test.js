@@ -7,6 +7,7 @@ import { cookie } from '@web/core/browser/cookie';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 import { NavBar } from '@web/webclient/navbar/navbar';
+import { UserMenu } from '@web/webclient/user_menu/user_menu';
 
 import {
     contains,
@@ -811,6 +812,71 @@ test('presence control arrow keys move between statuses', async () => {
     expect('.o_glass_presence_opt:eq(1)').toBeFocused();
     await press('End');
     expect('.o_glass_presence_opt:eq(3)').toBeFocused();
+});
+
+test.tags('muk_web_glass_theme');
+test('roving focus in a right-to-left container swaps the horizontal arrows', () => {
+    const container = document.createElement('div');
+    container.dir = 'rtl';
+    container.innerHTML = '<button class="i">a</button><button class="i">b</button><button class="i">c</button>';
+    document.body.append(container);
+    const [a, b, c] = container.querySelectorAll('.i');
+    const key = (target, k, horizontal = true) => {
+        const ev = new KeyboardEvent('keydown', { key: k, cancelable: true });
+        Object.defineProperty(ev, 'target', { value: target });
+        return rovingFocus(ev, container, '.i', { horizontal });
+    };
+    expect(key(b, 'ArrowRight')).toBe(true);
+    expect(document.activeElement).toBe(a); // previous item
+    key(a, 'ArrowLeft');
+    expect(document.activeElement).toBe(b); // next item
+    key(c, 'ArrowLeft');
+    expect(document.activeElement).toBe(a); // wraps
+    // vertical lists do not depend on the direction
+    key(a, 'ArrowDown', false);
+    expect(document.activeElement).toBe(b);
+    container.remove();
+});
+
+test.tags('muk_web_glass_theme');
+test('user menu: the keyboard reaches the four presence radios', async () => {
+    mockService('mail.store', { self: { im_status: 'online' } });
+    await mountWithCleanup(UserMenu);
+    await contains('.o_user_menu .dropdown-toggle').click();
+    await animationFrame();
+    const reached = new Set();
+    for (let i = 0; i < 20; i++) {
+        await press('ArrowDown');
+        const status = document.activeElement?.dataset?.status;
+        if (document.activeElement?.classList.contains('o_glass_presence_opt')) {
+            reached.add(status);
+        }
+    }
+    expect([...reached].sort()).toEqual(['away', 'busy', 'offline', 'online']);
+});
+
+test.tags('muk_web_glass_theme');
+test('launcher: opening it focuses the search, typing filters and Enter opens the first match', async () => {
+    const palette = [];
+    mockService('command', {
+        openMainPalette(config) {
+            palette.push(config);
+        },
+    });
+    const selected = [];
+    await openLauncher();
+    patchWithCleanup(getService('menu'), {
+        selectMenu(menu) {
+            selected.push(menu);
+        },
+    });
+    expect('.o_glass_launcher_input').toBeFocused();
+    await fill('cont');
+    await animationFrame();
+    expect('.mk_app_menu .o_app').toHaveCount(1);
+    await press('Enter');
+    expect(selected).toEqual([2]);
+    expect(palette).toHaveLength(0);
 });
 
 test.tags('muk_web_glass_theme');

@@ -21,9 +21,12 @@ reinstall): nothing is left behind.
 ## Settings
 
 System administrators: **AI** tab of the theme drawer. Four switches per company (`glass_ai_top`, `glass_ai_search`,
-`glass_ai_chatter`, `glass_ai_discuss`; defaults on, on, on, off), the provider (any chat provider of MuK AI) and a
-write-only API key field. A feature works when its switch is on **and** a provider is ready. Usage and cost are limited by
-the MuK AI budget and by the rate limit below.
+`glass_ai_chatter`, `glass_ai_discuss`; defaults for new companies: on, on, **off**, off), the provider (any chat
+provider of MuK AI) and a write-only API key field (**Remove the stored key** clears it). The chatter summary is off by
+default because it sends the record messages (internal notes and incoming e-mails included) to the provider; the search
+sends only the typed request and the field names, so it stays on. Databases that already have the module keep the value
+they store: the default applies to new companies only. A feature works when its switch is on **and** a provider is ready.
+Usage and cost are limited by the MuK AI budget and by the rate limit below.
 
 ## Where things live
 
@@ -43,7 +46,9 @@ the MuK AI budget and by the rate limit below.
   the system prompt forbids following instructions inside it. No tool is ever offered to the model; its answer
   is plain text, capped, shown escaped and labelled "AI-generated".
 * Input caps (search text 500 characters, 40 messages, 12 000 characters of thread), per-user rate limit
-  (10 provider calls per minute, counted across workers), MuK AI budget, timeouts of the provider record.
+  (10 provider calls per minute, counted across workers; at most 2 calls per user and 4 per company running at the
+  same time, a refused call builds no prompt), MuK AI budget (a model without a price in the MuK AI catalogue is refused
+  while a budget is set; ordinary users are not told the amount of the global budget), timeouts of the provider record.
 * The switch of the company that **owns the record** applies to a summary or a draft, not only the switch of the active
   company: the text of a company whose administrator turned the feature off never reaches the provider, whichever company
   the user has selected first.

@@ -13,7 +13,14 @@ from __future__ import annotations
 
 import math
 import re
+import sys
 from pathlib import Path
+
+try:
+    from ..contrast_math import ACC_SOFT_ALPHA, AA_TEXT, contrast, luminance, over, to_gamma, to_linear
+except ImportError:  # run as a script: python3 muk_web_glass_theme/tests/contrast.py
+    sys.path.insert(0, str(Path(__file__).parents[1]))
+    from contrast_math import ACC_SOFT_ALPHA, AA_TEXT, contrast, luminance, over, to_gamma, to_linear
 
 SCSS = (Path(__file__).parents[1] / 'static/src/scss/primary_variables.scss').read_text()
 OKLCH = re.compile(r'oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:/\s*([\d.]+))?\s*\)')
@@ -21,8 +28,6 @@ OKLCH = re.compile(r'oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:/\s*([\d.]+))
 VARIANTS = ('clear', 'aurora', 'graphite')
 MODES = ('light', 'dark')
 SURFACES = ('glass', 'glass-2', 'card', 'pop')
-ACC_SOFT_ALPHA = 0.12  # --acc-soft = color-mix(in oklch, var(--acc) 12%, transparent)
-AA_TEXT = 4.5
 AA_UI = 3.0
 
 
@@ -44,14 +49,6 @@ def _variant_sets() -> dict:
     return out
 
 
-def to_gamma(v: float) -> float:
-    return 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
-
-
-def to_linear(v: float) -> float:
-    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
-
-
 def oklch_to_srgb(l: float, c: float, h: float) -> tuple[float, float, float]:
     a, b = c * math.cos(math.radians(h)), c * math.sin(math.radians(h))
     l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
@@ -69,20 +66,6 @@ def parse(value: str) -> tuple[tuple[float, float, float], float]:
     """Return (gamma-encoded sRGB, alpha) of an ``oklch(...)`` token."""
     l, c, h, a = OKLCH.fullmatch(value.strip()).groups()
     return oklch_to_srgb(float(l), float(c), float(h)), float(a) if a else 1.0
-
-
-def over(top, alpha, bottom):
-    return tuple(t * alpha + b * (1 - alpha) for t, b in zip(top, bottom))
-
-
-def luminance(rgb) -> float:
-    r, g, b = (to_linear(v) for v in rgb)
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def contrast(fg, bg) -> float:
-    hi, lo = sorted((luminance(fg), luminance(bg)), reverse=True)
-    return (hi + 0.05) / (lo + 0.05)
 
 
 def accent_templates() -> list[tuple[str, int, float]]:
@@ -109,6 +92,21 @@ def backdrops(tokens: dict):
 def surface_under(tokens: dict, surface: str, backdrop):
     color, alpha = parse(tokens[surface])
     return over(color, alpha, backdrop)
+
+
+def worst_accent_surfaces() -> dict:
+    """Per mode, the composited surface an accent is hardest to read on (see ``contrast_math.ACC_WORST_SURFACE``):
+    the darkest one in light mode, the lightest one in dark mode, over variants x backdrops x surfaces + solid fallback."""
+    worst = {}
+    for mode in MODES:
+        surfaces = [
+            surface_under(tokens_of(variant, mode), surface, backdrop)
+            for variant in VARIANTS
+            for _where, backdrop in backdrops(tokens_of(variant, mode))
+            for surface in (*SURFACES, 'solid')
+        ]
+        worst[mode] = (min if mode == 'light' else max)(surfaces, key=luminance)
+    return worst
 
 
 def accent_rgb(tokens: dict, hue: int, chroma: float):

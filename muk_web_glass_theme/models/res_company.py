@@ -6,8 +6,11 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
+from ..contrast_math import clamp_accent
 from ..tools import (
+    MAX_IMAGE_BYTES,
     PWA_IMAGE_RULES,
+    CheckedImage,
     check_https_url,
     check_plain_text,
     check_pwa_image,
@@ -629,7 +632,7 @@ class ResCompany(models.Model):
     glass_pwa_icon_ios = fields.Binary(
         string='Glass iPhone and iPad Icon',
         attachment=True,
-        help='Square picture, 180 x 180 or larger.',
+        help='Square picture, 180 x 180 up to 1024 x 1024.',
         groups='base.group_system',
     )
 
@@ -649,6 +652,15 @@ class ResCompany(models.Model):
         """Return whether ``value`` is an allowed color (grammar of the W0 validator)."""
         regex = self.env['muk_web_colors.color_assets_editor'].COLOR_REGEX
         return isinstance(value, str) and bool(regex.fullmatch(value))
+
+    @staticmethod
+    def _glass_accent(name: str, value: str) -> str:
+        """Return the custom accent ``value`` of option ``name`` (``..._light`` / ``..._dark``), made readable.
+
+        A colour below AA on the worst surface of its mode is darkened (light) or lightened (dark) with the same hue;
+        a readable one is returned unchanged (``contrast_math.clamp_accent``).
+        """
+        return clamp_accent(value, name.rsplit('_', 1)[1])
 
     @api.model
     def _glass_text_error(self, name: str, value):
@@ -701,13 +713,51 @@ class ResCompany(models.Model):
         """Return whether ``value`` is exactly ``#rrggbb`` (no shorthand, no functions, no names)."""
         return isinstance(value, str) and bool(PWA_COLOR_REGEX.fullmatch(value))
 
+    @api.model
+    def _glass_picture_names(self) -> list[str]:
+        return ['glass_login_bg_image', 'favicon', *(f'glass_pwa_{slot}' for slot in PWA_IMAGE_RULES)]
+
+    def _glass_picture_attachments(self, names):
+        """Return the attachments that store the picture fields ``names`` of these companies, without reading content.
+
+        sudo: the picture fields are system-only. Callers use the SHA-1 ``checksum`` (cache key, ETag) and the
+        ``file_size`` (size cap) and, in the two public picture routes, the bytes of pictures that are public by design.
+        """
+        return self.env['ir.attachment'].sudo().search_fetch(
+            [('res_model', '=', 'res.company'), ('res_id', 'in', self.ids), ('res_field', 'in', list(names))],
+            ['res_field', 'res_id', 'checksum', 'file_size'],
+        )
+
+    def _glass_picture_versions(self, names) -> dict:
+        """Return ``{field: checksum[:12]}`` of the stored pictures among ``names``: the cache key of the public URLs.
+
+        The key changes only when the picture bytes change and carries no time (the company ``write_date`` would
+        disclose when an administrator last touched the company).
+        """
+        self.ensure_one()
+        return {
+            attachment.res_field: attachment.checksum[:12]
+            for attachment in self._glass_picture_attachments(names)
+            if attachment.checksum
+        }
+
     @api.constrains('glass_login_bg_image', 'favicon', *(f'glass_pwa_{slot}' for slot in PWA_IMAGE_RULES))
     def _check_glass_images(self) -> None:
-        """Whatever the write path (drawer, settings form, import, RPC), stored pictures are raster only."""
+        """Whatever the write path (drawer, settings form, import, RPC, SQL), stored pictures are raster only and capped."""
+        sizes = {
+            (attachment.res_id, attachment.res_field): attachment.file_size
+            for attachment in self._glass_picture_attachments(self._glass_picture_names())
+        }
         for company in self.sudo().with_context(bin_size=False):
-            for name, allowed in (
-                ('glass_login_bg_image', {'PNG', 'JPEG'}),
-                ('favicon', {'PNG', 'JPEG', 'WEBP', 'ICO', 'GIF'}),
+            # the size is known without reading the content: refuse before anything is decoded
+            for name in self._glass_picture_names():
+                if sizes.get((company.id, name), 0) > MAX_IMAGE_BYTES:
+                    raise ValidationError(
+                        _('%(name)s is too large (maximum %(size)s MB).', name=company._fields[name].string, size=MAX_IMAGE_BYTES // (1024 * 1024))
+                    )
+            for name, allowed, formats in (
+                ('glass_login_bg_image', {'PNG', 'JPEG'}, _('PNG, JPEG or WEBP')),
+                ('favicon', {'PNG', 'JPEG', 'WEBP', 'ICO', 'GIF'}, _('PNG, JPEG, WEBP, ICO or GIF')),
             ):
                 value = company[name]
                 if not value:
@@ -723,7 +773,7 @@ class ResCompany(models.Model):
                     kind = 'GIF'
                 if kind not in allowed:
                     raise ValidationError(
-                        _('%s must be a PNG, JPEG or WEBP picture (SVG is not allowed).', company._fields[name].string)
+                        _('%(name)s must be a %(formats)s picture (SVG is not allowed).', name=company._fields[name].string, formats=formats)
                     )
             for slot in PWA_IMAGE_RULES:
                 value = company[f'glass_pwa_{slot}']
@@ -777,7 +827,7 @@ class ResCompany(models.Model):
                 raise ValidationError(
                     _('%s must be a hex color such as #2f5bd3.', label)
                 )
-            return value
+            return self._glass_accent(name, value)
         if name in GLASS_PWA_COLOR_FIELDS:
             if not self._glass_is_pwa_color(value):
                 raise ValidationError(_('%s must be a hex color such as #2f5bd3.', label))
@@ -792,10 +842,42 @@ class ResCompany(models.Model):
             return check_https_url(self.env, value, label)
         raise invalid  # pragma: no cover - GLASS_SAVE_KEYS is covered above
 
-    def write(self, vals):
+    @api.model
+    def _glass_checked_pictures(self, vals: dict) -> dict:
+        """Return ``vals`` with every glass picture run through the upload pipeline, whatever the write path.
+
+        The drawer already ran it (``CheckedImage`` values pass untouched); a plain ``write`` / ``create``, an import
+        or an RPC gets the same byte cap, dimension cap, decode and re-encode. Only administrators reach these fields:
+        for anyone else the ORM refuses the field afterwards, so no decoding is spent on their input.
+        """
+        if not self.env.is_system():
+            return vals
+        checked = dict(vals)
+        for slot in PWA_IMAGE_RULES:
+            name = f'glass_pwa_{slot}'
+            if name in vals and not isinstance(vals[name], CheckedImage):
+                checked[name] = check_pwa_image(self.env, vals[name], slot)
+        if 'glass_login_bg_image' in vals and not isinstance(vals['glass_login_bg_image'], CheckedImage):
+            checked['glass_login_bg_image'] = glass_check_image(self.env, vals['glass_login_bg_image'])
+        favicon = vals.get('favicon')
+        if favicon and not isinstance(favicon, CheckedImage) and len(favicon) > (MAX_IMAGE_BYTES * 4) // 3 + 8:
+            # core formats (ICO, GIF) cannot go through the raster pipeline: only the size is capped here
+            raise ValidationError(_('The image is too large (maximum %s MB).', MAX_IMAGE_BYTES // (1024 * 1024)))
+        return checked
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        vals_list = [self._glass_checked_pictures(vals) for vals in vals_list]
         # Core downsizes stored pictures above 1920 px (``base.image_autoresize_max_px``): that would turn the exact
-        # 1170 x 2532 start screen into 887 x 1920 and fail the slot rule on the next write. The pictures are already
-        # validated and re-encoded here (or rejected by ``_check_glass_images``), so core's resize is skipped for them.
+        # 1170 x 2532 start screen into 887 x 1920 and fail the slot rule. The pictures are already validated and
+        # re-encoded above (or rejected by ``_check_glass_images``), so core's resize is skipped for them.
+        if any(f'glass_pwa_{slot}' in vals for vals in vals_list for slot in PWA_IMAGE_RULES):
+            self = self.with_context(image_no_postprocess=True)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        vals = self._glass_checked_pictures(vals)
+        # same reason as in ``create``
         if any(f'glass_pwa_{slot}' in vals for slot in PWA_IMAGE_RULES):
             self = self.with_context(image_no_postprocess=True)
         return super().write(vals)
@@ -850,7 +932,7 @@ class ResCompany(models.Model):
             else GLASS_DEFAULTS['glass_font_size']
         )
         for name in GLASS_HEX_FIELDS:
-            values[name] = company[name] if self._glass_is_hex(company[name]) else ''
+            values[name] = self._glass_accent(name, company[name]) if self._glass_is_hex(company[name]) else ''
         for name in GLASS_PWA_COLOR_FIELDS:
             values[name] = company[name] if self._glass_is_pwa_color(company[name]) else GLASS_DEFAULTS[name]
         for name in GLASS_BOOLEANS:
@@ -925,12 +1007,11 @@ class ResCompany(models.Model):
         """
         self.ensure_one()
         clean = self._glass_clean()
-        company = self.sudo().with_context(bin_size=True)  # sudo: reads the stored-picture flag only
+        company = self.sudo()  # sudo: reads the company name only
         background = clean['glass_login_bg']
-        has_image = bool(company.glass_login_bg_image)
-        if background == 'picture' and not has_image:
+        version = self._glass_picture_versions(['glass_login_bg_image']).get('glass_login_bg_image')
+        if background == 'picture' and not version:
             background = 'aurora'
-        version = int(company.write_date.timestamp()) if company.write_date else 0
         brand = clean['glass_brand_name'] or company.name or ''
         return {
             'variant': clean['glass_variant'],
@@ -974,12 +1055,12 @@ class ResCompany(models.Model):
         """
         self.ensure_one()
         clean = self._glass_clean()
-        company = self.sudo().with_context(bin_size=True)  # sudo: only validated options + "has picture" flags
-        version = int(company.write_date.timestamp()) if company.write_date else 0
-        pictures = {}
-        for slot in PWA_IMAGE_RULES:
-            if company[f'glass_pwa_{slot}']:
-                pictures[slot] = f'/web/glass/pwa/{slot}?v={version}'
+        versions = self._glass_picture_versions([f'glass_pwa_{slot}' for slot in PWA_IMAGE_RULES])
+        pictures = {
+            slot: f'/web/glass/pwa/{slot}?v={versions[f"glass_pwa_{slot}"]}'
+            for slot in PWA_IMAGE_RULES
+            if f'glass_pwa_{slot}' in versions
+        }
         return {
             'name': clean['glass_pwa_name'],
             'short_name': clean['glass_pwa_short_name'],

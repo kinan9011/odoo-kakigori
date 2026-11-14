@@ -5,6 +5,7 @@ from odoo.exceptions import AccessError, ValidationError
 
 BOOKMARK_LIMIT = 50
 BOOKMARK_NAME_MAX = 80
+INT4_MAX = 2 ** 31 - 1  # res_id is an int4 column
 BOOKMARK_VIEW_TYPES = [
     ('list', 'List'),
     ('kanban', 'Kanban'),
@@ -81,6 +82,17 @@ class GlassBookmark(models.Model):
     def _check_glass_target(self) -> None:
         self._glass_check_target()
 
+    @api.model
+    def _glass_invalid_target(self) -> ValidationError:
+        return ValidationError(_('This bookmark points to something that is not available.'))
+
+    @api.model
+    def _glass_check_res_id(self, vals: dict) -> None:
+        """Refuse an out of range record id before the INSERT / UPDATE: an int4 overflow would reach the user as a raw database error."""
+        res_id = vals.get('res_id')
+        if isinstance(res_id, int) and not 0 <= res_id <= INT4_MAX:
+            raise self._glass_invalid_target()
+
     def _glass_check_target(self) -> None:
         """Validate the tuple for the current user. Every failure gives the same generic message.
 
@@ -88,7 +100,7 @@ class GlassBookmark(models.Model):
         for a form); a given action must belong to the model, be visible for the user's groups and offer
         the view. The message never echoes record data, so it cannot be used to probe for records.
         """
-        invalid = ValidationError(_('This bookmark points to something that is not available.'))
+        invalid = self._glass_invalid_target()
         # Constraint methods run in a sudo environment: validate against the access of the real user.
         env = self.env(su=False)
         for bookmark in self:
@@ -127,6 +139,8 @@ class GlassBookmark(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            self._glass_check_res_id(vals)
         # Refuse before the INSERT: otherwise the unique index would reveal the bookmarks of another user.
         if not self.env.su:
             if any(vals.get('user_id', self.env.uid) != self.env.uid for vals in vals_list):
@@ -137,6 +151,7 @@ class GlassBookmark(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        self._glass_check_res_id(vals)
         if 'user_id' in vals and any(bookmark.user_id.id != vals['user_id'] for bookmark in self):
             raise AccessError(_('A bookmark cannot be handed over to another user.'))
         return super().write(vals)

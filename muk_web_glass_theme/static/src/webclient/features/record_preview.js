@@ -3,6 +3,7 @@ import { Component, onMounted, reactive, useEffect, useRef, useState, useSubEnv 
 import { _t } from '@web/core/l10n/translation';
 import { deserializeDate, deserializeDateTime } from '@web/core/l10n/dates';
 import { useHotkey } from '@web/core/hotkeys/hotkey_hook';
+import { getActiveHotkey } from '@web/core/hotkeys/hotkey_service';
 import { evaluateBooleanExpr } from '@web/core/py_js/py';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
@@ -248,5 +249,16 @@ patch(ListRenderer.prototype, {
 
     glassOnPreview(record) {
         this.glassPreview?.toggle(record);
+    },
+
+    /** Keyboard path of the pill (it is not a tab stop): Shift+Enter on any cell of a row toggles its preview. */
+    onCellKeydown(ev, group = null, record = null) {
+        if (record?.resId && this.glassPreviewPill && !this.editedRecord && getActiveHotkey(ev) === 'shift+enter') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.glassOnPreview(record);
+            return;
+        }
+        return super.onCellKeydown(...arguments);
     },
 });

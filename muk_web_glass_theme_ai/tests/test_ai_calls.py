@@ -7,12 +7,14 @@ from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch
 
+from psycopg2.errors import LockNotAvailable
+
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase, new_test_user
 
-from odoo.addons.muk_web_glass_theme_ai.models.glass_ai_call import RATE_LIMIT
+from odoo.addons.muk_web_glass_theme_ai.models.glass_ai_call import MAX_INFLIGHT, MAX_INFLIGHT_USER, RATE_LIMIT
 
 MODULE = Path(__file__).parents[1]
 CTX = {'no_reset_password': True, 'mail_notrack': True, 'mail_create_nosubscribe': True}
@@ -252,7 +254,7 @@ class TestGlassAICalls(TransactionCase):
             'groups': [(4, self.env.ref('base.group_user').id)],
         })
         with self.provider_replies(reply('x')) as calls:
-            with self.assertRaises(AccessError):
+            with self.assertRaises(ValidationError):  # the same answer as for a missing record (no existence oracle)
                 self.ai().summarise('res.partner', self.other.id)
             self.ai().summarise('res.partner', self.partner.id)
         self.assertEqual(len(calls), 1, 'the refused record never reached the provider')
@@ -307,7 +309,7 @@ class TestGlassAICalls(TransactionCase):
     def test_draft_needs_the_channel_to_be_readable(self):
         channel = self.channel([self.colleague, self.admin])
         channel.with_user(self.colleague).message_post(body='PRIVATE-CHANNEL-CANARY', message_type='comment')
-        with self.provider_replies(reply('x')) as calls, self.assertRaises(AccessError):
+        with self.provider_replies(reply('x')) as calls, self.assertRaises(ValidationError):
             self.ai().draft_reply(channel.id)
         self.assertEqual(calls, [])
 
@@ -358,10 +360,9 @@ class TestGlassAICalls(TransactionCase):
         with patch.object(
             type(self.env['muk_ai.usage']), '_check_budget', autospec=True, side_effect=UserError('Your monthly AI budget is used up.')
         ), self.provider_replies(reply('x')) as calls:
-            with self.assertRaises(UserError):
-                self.ai().summarise('res.partner', self.partner.id)
+            self.refused(lambda: self.ai().summarise('res.partner', self.partner.id))
         self.assertEqual(calls, [])
-        self.assertFalse(self.rows())
+        self.assertEqual(self.rows().mapped('status'), ['error'], 'the refusal is audited and nothing was built or sent')
 
     def test_usage_is_booked_for_the_model_that_was_asked_even_without_a_default(self):
         self.provider.sudo().default_chat_model_id = False
@@ -408,6 +409,146 @@ class TestGlassAICalls(TransactionCase):
             [('user_id', '=', self.employee.id), ('status', 'in', ('pending', 'ok', 'error'))]
         )
         self.assertEqual(counted, RATE_LIMIT)
+
+    # ------------------------------------------------------------- W11 hardening
+
+    def test_in_flight_calls_are_capped_per_user(self):
+        """BL-014: calls that are booked but not finished hold a worker each; the third one of a user is refused."""
+        calls = self.env['glass.ai.call'].with_user(self.employee)
+        booked = [calls._glass_reserve('search', self.company) for _n in range(MAX_INFLIGHT_USER)]
+        self.assertTrue(all(booked))
+        self.assertIsNone(calls._glass_reserve('search', self.company))
+        self.assertEqual(len(self.rows(status='limited')), 1)
+        self.env['glass.ai.call']._glass_finish(booked[0], 'ok')  # a finished call frees a slot ...
+        self.env.cr.execute("DELETE FROM glass_ai_call WHERE status = 'limited'")
+        self.env.invalidate_all()
+        self.assertTrue(calls._glass_reserve('search', self.company), '... for the next request')
+        self.assertTrue(self.env['glass.ai.call'].with_user(self.colleague)._glass_reserve('search', self.company), 'other users are not affected')
+
+    def test_in_flight_calls_are_capped_per_company(self):
+        calls = self.env['glass.ai.call']
+        users = [new_test_user(self.env, login=f'glass_ai_f{n}', groups='base.group_user', context=CTX) for n in range(MAX_INFLIGHT)]
+        for user in users:
+            self.assertTrue(calls.with_user(user)._glass_reserve('search', self.company))
+        extra = new_test_user(self.env, login='glass_ai_fx', groups='base.group_user', context=CTX)
+        self.assertIsNone(calls.with_user(extra)._glass_reserve('search', self.company))
+        other = self.env['res.company'].create({'name': 'Glass AI Busy Co'})
+        self.assertTrue(calls.with_user(extra)._glass_reserve('search', other), 'the cap is per company')
+
+    def test_stale_pending_rows_do_not_hold_a_slot(self):
+        calls = self.env['glass.ai.call'].with_user(self.employee)
+        for _n in range(MAX_INFLIGHT_USER):
+            calls._glass_reserve('search', self.company)
+        self.env.cr.execute("UPDATE glass_ai_call SET create_date = %s", (fields.Datetime.now() - timedelta(seconds=300),))
+        self.env.invalidate_all()
+        self.assertTrue(calls._glass_reserve('search', self.company), 'a row that never finished stops counting as in flight')
+
+    def test_a_lock_wait_that_times_out_counts_as_limited(self):
+        """BL-023: the per-user lock wait is bounded (a request must not hold its connections while it waits for ever)."""
+        executed = []
+
+        class Cursor:
+            def execute(self, query, params=None):
+                executed.append(query)
+                if 'pg_advisory' in query:
+                    raise LockNotAvailable()
+
+        @contextmanager
+        def locked(_model):
+            yield Cursor()
+
+        self.patch(type(self.env['glass.ai.call']), '_glass_audit_cursor', locked)
+        self.assertIsNone(self.env['glass.ai.call'].with_user(self.employee)._glass_reserve('search', self.company))
+        self.assertRegex(executed[0], r"(?i)^SET LOCAL lock_timeout = '\d+s?'")
+        self.assertIn('pg_advisory', executed[1])
+
+    def test_missing_and_unreadable_records_give_the_same_answer(self):
+        """BL-021: no existence oracle for record ids."""
+        self.env['ir.rule'].create({
+            'name': 'glass ai test: hide other partner',
+            'model_id': self.env['ir.model']._get_id('res.partner'),
+            'domain_force': f"[('id', '!=', {self.other.id})]",
+            'groups': [(4, self.env.ref('base.group_user').id)],
+        })
+        with self.provider_replies(reply('x')):
+            texts = set()
+            for res_id in (9999999, self.other.id):
+                with self.assertRaises(ValidationError) as caught:
+                    self.ai().summarise('res.partner', res_id)
+                texts.add(str(caught.exception))
+        self.assertEqual(texts, {'Invalid conversation.'})
+
+    def test_a_failing_setup_leaves_no_pending_row(self):
+        """BL-022: resolving the model happens before a row is booked and a failure is generic."""
+        client = type(self.provider._get_client())
+        with patch.object(client, 'model_for', side_effect=RuntimeError(KEY)), self.provider_replies(reply('x')) as calls:
+            caught = self.refused(lambda: self.ai().summarise('res.partner', self.partner.id))
+        self.assertEqual(str(caught), GENERIC)
+        self.assertEqual(calls, [])
+        self.assertFalse(self.rows(status='pending'))
+
+    def test_a_failure_while_building_the_prompt_closes_the_row(self):
+        with patch.object(type(self.env['glass.ai']), '_glass_thread_text', side_effect=RuntimeError('boom')):
+            try:
+                self.ai().summarise('res.partner', self.partner.id)
+            except RuntimeError:
+                pass  # not an assertRaises: its savepoint would roll back the audit row, which a private cursor commits
+            else:
+                self.fail('RuntimeError not raised')
+        self.assertEqual(self.rows().mapped('status'), ['error'])
+
+    def test_a_refused_call_builds_nothing(self):
+        """BL-032: the rate limit and the budget are checked before the (expensive) prompt is built."""
+        ai = self.env['glass.ai']
+        with self.provider_replies(reply('ok')):
+            for _n in range(RATE_LIMIT):
+                self.ai().summarise('res.partner', self.partner.id)
+        with patch.object(type(ai), '_glass_field_catalogue', autospec=True) as catalogue, \
+                patch.object(type(ai), '_glass_thread_text', autospec=True) as thread, self.provider_replies(reply('x')) as calls:
+            self.refused(lambda: self.ai().search_domain('res.partner', 'x'))
+            self.refused(lambda: self.ai().summarise('res.partner', self.partner.id))
+        self.assertFalse(catalogue.called or thread.called or calls)
+
+    def test_an_exhausted_budget_builds_nothing(self):
+        ai = self.env['glass.ai']
+        with patch.object(type(self.env['muk_ai.usage']), '_check_budget', autospec=True, side_effect=UserError('used up')), \
+                patch.object(type(ai), '_glass_field_catalogue', autospec=True) as catalogue, self.provider_replies(reply('x')) as calls:
+            self.refused(lambda: self.ai().search_domain('res.partner', 'x'))
+        self.assertFalse(catalogue.called or calls)
+        self.assertEqual(self.rows().mapped('status'), ['error'])
+
+    def test_the_budget_refusal_names_no_amount_to_ordinary_users(self):
+        """BL-034: the global budget is an administrator's figure."""
+        message = 'The monthly AI budget of 123.45 USD for all users is used up. Ask an administrator to raise it.'
+        with patch.object(type(self.env['muk_ai.usage']), '_check_budget', autospec=True, side_effect=UserError(message)), \
+                self.provider_replies(reply('x')) as calls:
+            user_error = self.refused(lambda: self.ai().summarise('res.partner', self.partner.id))
+            admin_error = self.refused(lambda: self.ai(self.admin).summarise('res.partner', self.partner.id))
+        self.assertEqual(str(user_error), 'The monthly AI budget is used up. Ask an administrator.')
+        self.assertNotIn('123', str(user_error))
+        self.assertEqual(str(admin_error), message)
+        self.assertEqual(calls, [])
+
+    def uncatalogued_model(self):
+        client = type(self.provider._get_client())
+        self.assertFalse(self.env['muk_ai.model'].sudo().search([('provider_id', '=', self.provider.id), ('technical_name', '=', 'glass-uncatalogued')]))
+        return patch.object(client, 'model_for', return_value='glass-uncatalogued')
+
+    def test_a_model_outside_the_catalogue_is_refused_when_a_budget_is_set(self):
+        """BL-035: a model without a price would never be charged, so a budget would silently stop applying."""
+        self.env['ir.config_parameter'].sudo().set_param('muk_ai.monthly_budget', '100')
+        with self.uncatalogued_model(), self.provider_replies(reply('x')) as calls:
+            caught = self.refused(lambda: self.ai().summarise('res.partner', self.partner.id))
+        self.assertIn('no price', str(caught))
+        self.assertEqual(calls, [])
+        self.assertFalse(self.rows(), 'nothing was booked')
+
+    def test_a_model_outside_the_catalogue_runs_without_a_budget(self):
+        self.env['ir.config_parameter'].sudo().set_param('muk_ai.monthly_budget', '0')
+        self.env['ir.config_parameter'].sudo().set_param('muk_ai.user_monthly_budget', '0')
+        with self.uncatalogued_model(), self.provider_replies(reply('fine')) as calls:
+            self.assertEqual(self.ai().summarise('res.partner', self.partner.id)['text'], 'fine')
+        self.assertEqual(calls[0]['model'], 'glass-uncatalogued')
 
     # ------------------------------------------------------------ errors / leaks
 

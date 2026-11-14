@@ -55,10 +55,15 @@ export class GlassLangSwitch extends Component {
         return langBadge(this.currentCode);
     }
 
+    /** Background load: a failure shows no dialog and leaves `loaded` false, so the switcher stays hidden. */
     async load() {
-        const langs = await this.orm.call('res.lang', 'get_installed', []);
-        this.state.langs = langs.map(([code, name]) => ({ code, name }));
-        this.state.loaded = true;
+        try {
+            const langs = await this.orm.call('res.lang', 'get_installed', []);
+            this.state.langs = langs.map(([code, name]) => ({ code, name }));
+            this.state.loaded = true;
+        } catch {
+            // not user-initiated: the switcher simply does not appear
+        }
     }
 
     async select(lang) {

@@ -13,8 +13,20 @@
         </svg>
     </t>
 
+    <t t-name="muk_web_glass_theme.DashboardKpi">
+        <div class="o_glass_dash_kpi" t-att-data-key="kpi.key">
+            <div class="o_glass_dash_kpi_label"><i t-att-class="'fa ' + kpi.icon" aria-hidden="true"/><span t-esc="kpi.label"/></div>
+            <span class="o_glass_dash_kpi_value" t-esc="kpi.value"/>
+            <span t-att-class="'o_glass_dash_pill o_glass_pill_' + kpi.pill.tone">
+                <i t-att-class="'fa ' + kpi.pill.icon" aria-hidden="true"/>
+                <t t-esc="kpi.pill.text"/>
+            </span>
+        </div>
+    </t>
+
     <t t-name="muk_web_glass_theme.Dashboard">
-        <div class="o_glass_dashboard" t-att-aria-busy="state.loading ? 'true' : 'false'">
+        <div class="o_glass_dashboard" t-att-aria-busy="state.loading ? 'true' : 'false'"
+            t-att-class="{ o_glass_dash_stale: state.failed and state.data }">
             <section class="o_glass_dash_hero">
                 <div class="o_glass_dash_hero_text">
                     <span class="o_glass_dash_date" t-esc="dateLine"/>
@@ -30,7 +42,10 @@
                 </div>
             </section>
 
-            <div t-if="state.failed" class="o_glass_dash_error" role="alert">The dashboard could not be loaded.</div>
+            <div t-if="state.failed" class="o_glass_dash_error" role="alert">
+                <span t-esc="errorText"/>
+                <button type="button" class="o_glass_dash_retry" t-on-click="retry">Retry</button>
+            </div>
 
             <t t-if="state.data">
                 <div class="o_glass_dash_toolbar">
@@ -42,26 +57,33 @@
                         </button>
                     </div>
                     <span class="o_glass_dash_rangeline" t-esc="rangeLine"/>
+                    <span t-if="state.data.mixed_currency" class="o_glass_dash_rangeline o_glass_dash_converted">Amounts in other currencies are converted to the company currency</span>
                 </div>
 
-                <section t-if="myDay.length" class="o_glass_dash_grid o_glass_dash_myday" aria-label="My day">
-                    <div t-foreach="myDay" t-as="card" t-key="card.key" class="o_glass_dash_stat" t-att-data-key="card.key">
-                        <span t-att-class="'o_glass_dash_stat_icon o_glass_tone_' + card.tone"><i t-att-class="'fa ' + card.icon" aria-hidden="true"/></span>
-                        <div class="o_glass_dash_stat_body">
-                            <span class="o_glass_dash_stat_value" t-esc="card.value"/>
-                            <span class="o_glass_dash_stat_label" t-esc="card.label"/>
-                        </div>
+                <section t-if="periodKpis.length" class="o_glass_dash_group" aria-labelledby="o_glass_dash_period_title">
+                    <h2 class="o_glass_dash_group_title" id="o_glass_dash_period_title">Selected period</h2>
+                    <div class="o_glass_dash_grid o_glass_dash_kpis o_glass_dash_period">
+                        <t t-foreach="periodKpis" t-as="kpi" t-key="kpi.key">
+                            <t t-call="muk_web_glass_theme.DashboardKpi"/>
+                        </t>
                     </div>
                 </section>
 
-                <section t-if="kpis.length" class="o_glass_dash_grid o_glass_dash_kpis" aria-label="Key figures">
-                    <div t-foreach="kpis" t-as="kpi" t-key="kpi.key" class="o_glass_dash_kpi" t-att-data-key="kpi.key">
-                        <div class="o_glass_dash_kpi_label"><i t-att-class="'fa ' + kpi.icon" aria-hidden="true"/><span t-esc="kpi.label"/></div>
-                        <span class="o_glass_dash_kpi_value" t-esc="kpi.value"/>
-                        <span t-att-class="'o_glass_dash_pill o_glass_pill_' + kpi.pill.tone">
-                            <i t-att-class="'fa ' + kpi.pill.icon" aria-hidden="true"/>
-                            <t t-esc="kpi.pill.text"/>
-                        </span>
+                <section t-if="myDay.length or nowKpis.length" class="o_glass_dash_group" aria-labelledby="o_glass_dash_now_title">
+                    <h2 class="o_glass_dash_group_title" id="o_glass_dash_now_title">Right now</h2>
+                    <div t-if="myDay.length" class="o_glass_dash_grid o_glass_dash_myday" aria-label="My day">
+                        <div t-foreach="myDay" t-as="card" t-key="card.key" class="o_glass_dash_stat" t-att-data-key="card.key">
+                            <span t-att-class="'o_glass_dash_stat_icon o_glass_tone_' + card.tone"><i t-att-class="'fa ' + card.icon" aria-hidden="true"/></span>
+                            <div class="o_glass_dash_stat_body">
+                                <span class="o_glass_dash_stat_value" t-esc="card.value"/>
+                                <span class="o_glass_dash_stat_label" t-esc="card.label"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div t-if="nowKpis.length" class="o_glass_dash_grid o_glass_dash_kpis o_glass_dash_now">
+                        <t t-foreach="nowKpis" t-as="kpi" t-key="kpi.key">
+                            <t t-call="muk_web_glass_theme.DashboardKpi"/>
+                        </t>
                     </div>
                 </section>
 
@@ -70,7 +92,8 @@
                         <div class="o_glass_dash_panel_head">
                             <div>
                                 <div class="o_glass_dash_panel_title" t-esc="chartTitle"/>
-                                <div class="o_glass_dash_panel_sub">By week, without taxes</div>
+                                <div class="o_glass_dash_panel_sub" t-esc="chartWindow"/>
+                                <div t-if="chart.source === 'sales'" class="o_glass_dash_panel_sub o_glass_dash_chart_note">No invoices yet, showing confirmed sales</div>
                             </div>
                             <span class="o_glass_dash_panel_total" t-esc="chartTotal"/>
                         </div>

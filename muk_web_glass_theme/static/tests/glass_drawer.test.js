@@ -338,6 +338,35 @@ test('a layout tile previews the whole preset live, including the menu layout', 
 });
 
 test.tags('muk_web_glass_theme');
+test('Colours tab: a pale or very dark custom accent shows an error and blocks Save', async () => {
+    await openDrawer();
+    await tap('#o_glass_tab_colours');
+    await tap('#o_glass_hex_light');
+    await edit('#ffee00');
+    await animationFrame();
+    expect('#o_glass_hex_light').toHaveAttribute('aria-invalid', 'true');
+    expect('.o_glass_hex_error').toHaveCount(1);
+    expect('.o_glass_hex_error').toHaveText(/too light/);
+    expect('.o_glass_drawer_save').toHaveProperty('disabled', true);
+
+    await edit('#123456');
+    await animationFrame();
+    expect('.o_glass_hex_error').toHaveCount(0);
+    expect('.o_glass_drawer_save').toHaveProperty('disabled', false);
+
+    await tap('#o_glass_hex_dark');
+    await edit('#101010');
+    await animationFrame();
+    expect('.o_glass_hex_error').toHaveText(/too dark/);
+    expect('.o_glass_drawer_save').toHaveProperty('disabled', true);
+
+    await edit('#aabbff');
+    await animationFrame();
+    expect('.o_glass_hex_error').toHaveCount(0);
+    expect('.o_glass_drawer_save').toHaveProperty('disabled', false);
+});
+
+test.tags('muk_web_glass_theme');
 test('Colours tab: template and custom hex preview with live validation', async () => {
     await openDrawer();
     await tap('#o_glass_tab_colours');

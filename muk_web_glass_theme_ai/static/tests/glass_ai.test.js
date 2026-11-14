@@ -235,6 +235,52 @@ test('switches, provider and key go into the drawer values; the key only when ty
 });
 
 test.tags('muk_web_glass_theme_ai');
+test('a pending key is still shown after leaving the tab and coming back', async () => {
+    const { values } = await openTab();
+    await click('#o_glass_ai_api_key');
+    await edit(KEY);
+    await animationFrame();
+    const again = await mountWithCleanup(GlassAiTab, { props: { values, company: { id: 1, name: 'Acme' } } });
+    await animationFrame();
+    expect(values.ai_api_key).toBe(KEY);
+    expect(again.props.values.ai_api_key).toBe(KEY);
+    expect(queryAll('#o_glass_ai_api_key').map((input) => input.value)).toEqual([KEY, KEY]);
+    expect(queryAllTexts('.o_glass_ai_status')).toEqual([
+        'A new key will be stored when you save.',
+        'A new key will be stored when you save.',
+    ]);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('the stored key can be removed and the removal can be taken back', async () => {
+    const { values } = await openTab();
+    await click('.o_glass_ai_remove_key');
+    await animationFrame();
+    expect(values.ai_api_key).toBe(false);
+    expect('.o_glass_ai_status').toHaveText('The stored key will be removed when you save.');
+    expect('#o_glass_ai_api_key').toHaveValue('');
+    expect(REGISTERED_TAB.valid(values)).toBe(true);
+    expect('.o_glass_ai_remove_key').toHaveCount(0);
+    await click('.o_glass_ai_keep_key');
+    await animationFrame();
+    expect(values.ai_api_key).toBe(null);
+    expect('.o_glass_ai_status').toHaveText('A key is stored.');
+    await click('[data-option="ai_provider:6"]');
+    await animationFrame();
+    expect('.o_glass_ai_remove_key').toHaveCount(0); // nothing is stored for this provider
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('typing a key after a removal replaces the removal', async () => {
+    const { values } = await openTab();
+    await click('.o_glass_ai_remove_key');
+    await click('#o_glass_ai_api_key');
+    await edit(KEY);
+    await animationFrame();
+    expect(values.ai_api_key).toBe(KEY);
+});
+
+test.tags('muk_web_glass_theme_ai');
 test('an invalid key is flagged and vetoes Save through the registry entry', async () => {
     const { values } = await openTab();
     await click('#o_glass_ai_api_key');

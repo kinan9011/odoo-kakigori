@@ -4,10 +4,9 @@ import base64
 import binascii
 import io
 import re
-import threading
 from urllib.parse import urlsplit
 
-from PIL import Image, ImageFile
+from PIL import Image
 
 # Odoo only preloads the common Pillow plugins: register the WEBP reader explicitly (without it WEBP
 # uploads would be rejected as unknown files).
@@ -21,15 +20,39 @@ MAX_IMAGE_BYTES = 2 * 1024 * 1024
 MAX_IMAGE_SIDE = 4096
 MAX_URL_LENGTH = 2048
 
-# Core (ir_actions_report) sets ImageFile.LOAD_TRUNCATED_IMAGES = True process-wide; the check below flips it for
-# the duration of one decode, so the flip is serialized to always restore the original value.
-_DECODE_LOCK = threading.Lock()
-
 PNG_MAGIC = b'\x89PNG\r\n\x1a\n'
 JPEG_MAGIC = b'\xff\xd8\xff'
 
-CONTROL_CHARS = re.compile(r'[\x00-\x1f\x7f-\x9f  ]')
+CONTROL_CHARS = re.compile(r'[\x00-\x1f\x7f-\x9f\u2028\u2029]')
 URL_FORBIDDEN = re.compile(r'[\s\x00-\x1f\x7f<>"\'\\`]')
+
+
+class CheckedImage(bytes):
+    """Base64 bytes that already went through the upload pipeline (``glass_check_image`` / ``check_pwa_image``).
+
+    ``ResCompany`` re-validates every picture it is given and leaves only values of this type alone, so one upload is
+    processed once (a second lossy JPEG re-encode would degrade it). A JSON client can never send this type.
+    """
+
+
+def _is_complete(data: bytes, fmt: str) -> bool:
+    """Whether the file ends where its format says it does.
+
+    Core sets ``ImageFile.LOAD_TRUNCATED_IMAGES = True`` for the whole process, so Pillow decodes a cut-off file
+    without complaint: completeness is checked on the container instead (PNG chunk walk to ``IEND``, JPEG end-of-image
+    marker, WEBP RIFF size). Bytes after the end are allowed here: the re-encode drops them.
+    """
+    if fmt == 'PNG':
+        pos = len(PNG_MAGIC)
+        while pos + 12 <= len(data):
+            kind = data[pos + 4:pos + 8]
+            pos += 12 + int.from_bytes(data[pos:pos + 4], 'big')
+            if kind == b'IEND':
+                return pos <= len(data)
+        return False
+    if fmt == 'JPEG':
+        return data.rfind(b'\xff\xd9') > 0
+    return len(data) >= int.from_bytes(data[4:8], 'little') + 8
 
 
 def sniff_image_format(data: bytes) -> str | None:
@@ -84,26 +107,22 @@ def glass_check_image(env, value, max_bytes: int = MAX_IMAGE_BYTES, max_side: in
         raise invalid
     # Pillow reports a multi-picture JPEG (typical phone photo) as MPO
     accepted = {'JPEG', 'MPO'} if fmt == 'JPEG' else {fmt}
-    with _DECODE_LOCK:
-        previous_truncated = ImageFile.LOAD_TRUNCATED_IMAGES
-        ImageFile.LOAD_TRUNCATED_IMAGES = False
-        try:
-            try:
-                image = Image.open(io.BytesIO(data))
-                if (image.format or '').upper() not in accepted:
-                    raise invalid
-                width, height = image.size
-                if not (0 < width <= max_side and 0 < height <= max_side):
-                    raise ValidationError(
-                        env._('The image dimensions must not exceed %(side)s x %(side)s pixels.', side=max_side)
-                    )
-                image.load()
-            except ValidationError:
-                raise
-            except Exception:  # noqa: BLE001 - PIL raises many types on hostile input; none is echoed
-                raise invalid from None
-        finally:
-            ImageFile.LOAD_TRUNCATED_IMAGES = previous_truncated
+    if not _is_complete(data, fmt):
+        raise invalid
+    try:
+        image = Image.open(io.BytesIO(data))
+        if (image.format or '').upper() not in accepted:
+            raise invalid
+        width, height = image.size
+        if not (0 < width <= max_side and 0 < height <= max_side):
+            raise ValidationError(
+                env._('The image dimensions must not exceed %(side)s x %(side)s pixels.', side=max_side)
+            )
+        image.load()
+    except ValidationError:
+        raise
+    except Exception:  # noqa: BLE001 - PIL raises many types on hostile input; none is echoed
+        raise invalid from None
     image = image_fix_orientation(image)
     output_format = 'JPEG' if fmt == 'JPEG' else 'PNG'
     params = {'quality': 90, 'optimize': True} if output_format == 'JPEG' else {'optimize': True}
@@ -115,17 +134,17 @@ def glass_check_image(env, value, max_bytes: int = MAX_IMAGE_BYTES, max_side: in
         raise ValidationError(
             env._('The image is too large (maximum %s MB).', max(1, max_bytes // (1024 * 1024)))
         )
-    return base64.b64encode(encoded)
+    return CheckedImage(base64.b64encode(encoded))
 
 
 # W7: PWA picture slots. ``formats`` = accepted *uploaded* formats; ``stored`` = formats kept after the pipeline
 # (WEBP always becomes PNG; the manifest icons are stored as PNG because Chrome only accepts a manifest icon that
-# declares ``type: image/png``); ``size`` = ('exact', w, h) or ('min_square', n).
+# declares ``type: image/png``); ``size`` = ('exact', w, h) or ('square_range', min, max).
 _ANY = {'PNG', 'JPEG', 'WEBP'}
 PWA_IMAGE_RULES = {
     'icon': {'label': 'Android icon', 'formats': _ANY, 'stored': {'PNG'}, 'size': ('exact', 512, 512)},
     'icon_maskable': {'label': 'Android adaptive icon', 'formats': {'PNG'}, 'stored': {'PNG'}, 'size': ('exact', 512, 512)},
-    'icon_ios': {'label': 'iPhone and iPad icon', 'formats': _ANY, 'stored': {'PNG', 'JPEG'}, 'size': ('min_square', 180)},
+    'icon_ios': {'label': 'iPhone and iPad icon', 'formats': _ANY, 'stored': {'PNG', 'JPEG'}, 'size': ('square_range', 180, 1024)},
     'splash': {'label': 'iPhone start screen', 'formats': _ANY, 'stored': {'PNG', 'JPEG'}, 'size': ('exact', 1170, 2532)},
 }
 
@@ -134,12 +153,12 @@ def _pwa_size_ok(rule: dict, width: int, height: int) -> bool:
     kind, *args = rule['size']
     if kind == 'exact':
         return (width, height) == tuple(args)
-    return width == height and width >= args[0]
+    return width == height and args[0] <= width <= args[1]
 
 
 def _pwa_size_text(rule: dict) -> str:
     kind, *args = rule['size']
-    return '%s x %s' % tuple(args) if kind == 'exact' else 'square, at least %s x %s' % (args[0], args[0])
+    return '%s x %s' % tuple(args) if kind == 'exact' else 'square, %s to %s' % tuple(args)
 
 
 def pwa_image_ok(data: bytes, slot: str) -> bool:
@@ -181,7 +200,7 @@ def check_pwa_image(env, value, slot: str):
             if len(out.getvalue()) > MAX_IMAGE_BYTES:
                 raise ValidationError(env._('The image is too large (maximum %s MB).', MAX_IMAGE_BYTES // (1024 * 1024)))
             encoded = base64.b64encode(out.getvalue())
-    return encoded
+    return CheckedImage(encoded)
 
 
 def image_mimetype(data: bytes) -> str | None:

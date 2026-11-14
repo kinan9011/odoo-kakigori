@@ -1,33 +1,38 @@
 from __future__ import annotations
 
-import base64
-import hashlib
-
 from odoo import http
 from odoo.addons.mail.controllers.webmanifest import WebManifest
 from odoo.addons.web.controllers.home import Home
 from odoo.http import request
 from odoo.tools import config
 
-from ..tools import PWA_IMAGE_RULES, image_mimetype
+from ..tools import MAX_IMAGE_BYTES, PWA_IMAGE_RULES, image_mimetype
 
 
-def glass_image_response(data: bytes):
+def glass_picture_response(attachment):
     """Response for a stored, validated picture: mimetype from the magic bytes, ``nosniff``, locked CSP, ETag.
 
-    Returns ``None`` when ``data`` is not a PNG / JPEG (nothing else is ever served by these routes).
+    ``attachment`` is the ``ir.attachment`` row that stores the picture (``company._glass_picture_attachments``). The
+    ETag is its SHA-1 ``checksum``, so a conditional request is answered with 304 before the file is read, and a
+    picture above the upload cap that got into the filestore around the pipeline is never served. ``Vary: Cookie``
+    because the company comes from the session. Nothing but a PNG / JPEG is ever served: ``None`` otherwise.
     """
-    mimetype = image_mimetype(data)
-    if not mimetype:
+    if not attachment or not attachment.checksum or not 0 < attachment.file_size <= MAX_IMAGE_BYTES:
         return None
-    response = request.make_response(data, headers=[
-        ('Content-Type', mimetype),
+    headers = [
+        ('ETag', f'"{attachment.checksum}"'),
+        ('Vary', 'Cookie'),
         ('X-Content-Type-Options', 'nosniff'),
         ('Content-Security-Policy', "default-src 'none'"),
         ('Cache-Control', 'no-cache'),  # always revalidate: a removed / replaced picture is never served stale
-    ])
-    response.set_etag(hashlib.sha1(data).hexdigest())
-    return response.make_conditional(request.httprequest)
+    ]
+    if request.httprequest.if_none_match.contains_weak(attachment.checksum):
+        return request.make_response(b'', headers=headers, status=304)
+    data = attachment.raw
+    mimetype = image_mimetype(data)
+    if not mimetype:
+        return None
+    return request.make_response(data, headers=[('Content-Type', mimetype), *headers])
 
 
 class GlassHome(Home):
@@ -78,10 +83,10 @@ class GlassLoginController(http.Controller):
         the stored bytes (validated and re-encoded on upload) are read through ``sudo`` on this one
         field and returned with a mimetype derived from the magic bytes, ``nosniff`` and a locked CSP.
         """
-        company = request.env.company.sudo().with_context(bin_size=False)  # sudo: one picture shown publicly by design
-        if company.glass_login_bg != 'picture' or not company.glass_login_bg_image:
+        company = request.env.company.sudo()  # sudo: one picture shown publicly by design
+        if company.glass_login_bg != 'picture':
             raise request.not_found()
-        response = glass_image_response(base64.b64decode(company.glass_login_bg_image))
+        response = glass_picture_response(company._glass_picture_attachments(['glass_login_bg_image'])[:1])
         if response is None:
             raise request.not_found()
         return response
@@ -129,9 +134,8 @@ class GlassWebManifest(WebManifest):
         field: app icons are public by nature (the browser fetches them without admin rights)."""
         if slot not in PWA_IMAGE_RULES:
             raise request.not_found()
-        company = request.env['ir.http']._glass_active_company().sudo().with_context(bin_size=False)
-        value = company[f'glass_pwa_{slot}']
-        response = glass_image_response(base64.b64decode(value)) if value else None
+        company = request.env['ir.http']._glass_active_company().sudo()
+        response = glass_picture_response(company._glass_picture_attachments([f'glass_pwa_{slot}'])[:1])
         if response is None:
             raise request.not_found()
         return response

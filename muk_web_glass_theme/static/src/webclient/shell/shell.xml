@@ -131,6 +131,7 @@
     <t t-name="muk_web_glass_theme.NavBar.AppsMenu" t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
         <xpath expr="//AppsMenu" position="attributes">
             <attribute name="onStateChanged">(isOpen) => !isOpen and this.resetLauncher()</attribute>
+            <attribute name="onOpened">() => this.focusLauncher()</attribute>
         </xpath>
         <xpath expr="//AppsMenu/t[@t-set-slot='content']" position="replace">
             <t t-set-slot="content">
@@ -238,7 +239,7 @@
     <t t-name="muk_web_glass_theme.ImStatus">
         <div class="o_glass_presence" role="radiogroup" t-att-aria-label="groupLabel" t-on-keydown="onKeydown">
             <t t-foreach="options" t-as="opt" t-key="opt.value">
-                <button type="button" role="radio" class="o_glass_presence_opt"
+                <button type="button" role="radio" class="o_glass_presence_opt o-navigable"
                     t-att-data-status="opt.value"
                     t-att-aria-checked="isSelected(opt.value) ? 'true' : 'false'"
                     t-on-click="() => this.onSelect(opt.value)">

@@ -31,8 +31,9 @@ Configuration
 =============
 
 System administrators open the AI tab of the theme drawer: four switches per
-company (top bar, search, chatter, Discuss), the provider and a write-only API key
-field. The provider, the models, the key and the budget live in MuK AI.
+company (top bar, search, chatter, Discuss; the chatter summary is off for new
+companies because it sends the record messages to the provider), the provider and a
+write-only API key field (the stored key can be removed). The provider, the models, the key and the budget live in MuK AI.
 
 Usage
 =====

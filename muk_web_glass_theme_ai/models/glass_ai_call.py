@@ -3,11 +3,16 @@ from __future__ import annotations
 from contextlib import contextmanager
 from datetime import timedelta
 
+from psycopg2.errors import LockNotAvailable
+
 from odoo import SUPERUSER_ID, api, fields, models
 
 RATE_LIMIT = 10  # provider calls per user and minute
 RATE_WINDOW = 60  # seconds
 RETENTION_DAYS = 90
+INFLIGHT_WINDOW = 120  # seconds a booked call counts as running (a row that never finished stops holding a slot)
+MAX_INFLIGHT_USER = 2  # running calls per user
+MAX_INFLIGHT = 4  # running calls per company
 COUNTED = ('pending', 'ok', 'error')
 FEATURES = [
     ('search', 'Natural language search'),
@@ -58,11 +63,14 @@ class GlassAICall(models.Model):
 
     @api.model
     def _glass_reserve(self, feature: str, company) -> int | None:
-        """Count the user's calls of the last minute and, below the limit, book a pending call.
+        """Count the user's calls and, below the limits, book a pending call.
 
-        Returns the id of the audit row, or ``None`` when the user is over the limit (a ``limited`` row is
-        then written at most once a minute). The check and the insert run in a cursor of their own, inside an
-        advisory lock of the user (held by a second cursor), so parallel requests cannot all pass the same count.
+        Returns the id of the audit row, or ``None`` when the user is over a limit (a ``limited`` row is
+        then written at most once a minute): ``RATE_LIMIT`` calls per minute, ``MAX_INFLIGHT_USER`` calls of
+        the user and ``MAX_INFLIGHT`` calls of the company that are booked and not finished (each of them
+        holds a worker while it waits for the provider). The check and the insert run in a cursor of their own,
+        inside an advisory lock of the user (held by a second cursor, waited for at most two seconds: a
+        timeout counts as limited), so parallel requests cannot all pass the same count.
         """
         uid = self.env.uid
         # sudo scope: append-only audit rows of the calling user in private cursors; nothing is read back out
@@ -70,18 +78,29 @@ class GlassAICall(models.Model):
         # count must run in a transaction that starts only *after* the per-user lock is held. The previous holder
         # commits its row (inner cursor) before it releases the lock (outer cursor), and the next holder's count
         # then sees it.
-        with self._glass_audit_cursor() as lock_cr:
-            lock_cr.execute('SELECT pg_advisory_xact_lock(%s, %s)', (7351, uid))
-            with self._glass_audit_cursor() as cr:
-                env = api.Environment(cr, SUPERUSER_ID, {})
-                calls = env[self._name]
-                since = fields.Datetime.now() - timedelta(seconds=RATE_WINDOW)
-                recent = calls.search_count([('user_id', '=', uid), ('create_date', '>=', since), ('status', 'in', COUNTED)])
-                if recent >= RATE_LIMIT:
-                    if not calls.search_count([('user_id', '=', uid), ('create_date', '>=', since), ('status', '=', 'limited')]):
-                        calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature, 'status': 'limited'})
-                    return None
-                return calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature}).id
+        try:
+            with self._glass_audit_cursor() as lock_cr:
+                lock_cr.execute("SET LOCAL lock_timeout = '2s'")
+                lock_cr.execute('SELECT pg_advisory_xact_lock(%s, %s)', (7351, uid))
+                with self._glass_audit_cursor() as cr:
+                    env = api.Environment(cr, SUPERUSER_ID, {})
+                    calls = env[self._name]
+                    now = fields.Datetime.now()
+                    since = now - timedelta(seconds=RATE_WINDOW)
+                    running = now - timedelta(seconds=INFLIGHT_WINDOW)
+                    mine = [('user_id', '=', uid), ('create_date', '>=', since)]
+                    limited = (
+                        calls.search_count(mine + [('status', 'in', COUNTED)]) >= RATE_LIMIT
+                        or calls.search_count([('user_id', '=', uid), ('create_date', '>=', running), ('status', '=', 'pending')]) >= MAX_INFLIGHT_USER
+                        or calls.search_count([('company_id', '=', company.id), ('create_date', '>=', running), ('status', '=', 'pending')]) >= MAX_INFLIGHT
+                    )
+                    if limited:
+                        if not calls.search_count(mine + [('status', '=', 'limited')]):
+                            calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature, 'status': 'limited'})
+                        return None
+                    return calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature}).id
+        except LockNotAvailable:
+            return None
 
     @api.model
     def _glass_finish(self, call_id: int, status: str, **values) -> None:

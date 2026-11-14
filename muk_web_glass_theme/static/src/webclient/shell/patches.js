@@ -150,6 +150,11 @@ patch(NavBar.prototype, {
         this.launcher.query = '';
     },
 
+    /** Typing starts in the search field, so the command palette of muk's window listener never opens. */
+    focusLauncher() {
+        document.querySelector('.mk_app_menu .o_glass_launcher_input')?.focus();
+    },
+
     get launcherData() {
         const apps = this.appMenuService.getAppsMenuItems();
         // sub menus are only needed (and traversed) when there is something to search for

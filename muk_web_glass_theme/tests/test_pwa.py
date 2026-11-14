@@ -198,13 +198,15 @@ class TestPwaSettings(TransactionCase):
         with self.assertRaises(ValidationError):
             self._save({'glass_pwa_icon_maskable': b64(png((512, 512), 'JPEG'))})
         # constraint path: bytes that bypassed the upload pipeline (ORM write by a system user, import)
-        for slot, data in (('icon', SVG), ('icon', png((100, 100))), ('splash', png((512, 512))), ('icon_maskable', png((512, 512), 'JPEG')),
-                           ('icon', png((512, 512), 'JPEG'))):
+        for slot, data in (('icon', SVG), ('icon', png((100, 100))), ('splash', png((512, 512))), ('icon_maskable', png((512, 512), 'JPEG'))):
             with self.subTest(slot=slot):
                 with self.assertRaises(ValidationError):
                     self.company.sudo().write({f'glass_pwa_{slot}': b64(data)})
                 self.env.invalidate_all()
         self.assertFalse(self.company.sudo().glass_pwa_icon)
+        # a JPEG icon is as valid as in the drawer: any write path stores it as the PNG the manifest needs
+        self.company.sudo().write({'glass_pwa_icon': b64(png((512, 512), 'JPEG'))})
+        self.assertEqual(sniff_image_format(base64.b64decode(self.company.sudo().with_context(bin_size=False).glass_pwa_icon)), 'PNG')
 
     def test_one_bad_value_stores_nothing(self):
         before = self.company._glass_pwa_values()
@@ -409,8 +411,8 @@ class TestPwaManifest(HttpCase):
         self.assertNotIn('apple-touch-startup-image', html)
         self._save({'glass_pwa_icon_ios': b64(png((180, 180))), 'glass_pwa_splash': b64(png((1170, 2532)))})
         html = self.url_open('/odoo').text
-        self.assertRegex(html, r'rel="apple-touch-icon"[^>]*href="/web/glass/pwa/icon_ios\?v=\d+"')
-        self.assertRegex(html, r'rel="apple-touch-startup-image"[^>]*href="/web/glass/pwa/splash\?v=\d+"')
+        self.assertRegex(html, r'rel="apple-touch-icon"[^>]*href="/web/glass/pwa/icon_ios\?v=[0-9a-f]{12}"')
+        self.assertRegex(html, r'rel="apple-touch-startup-image"[^>]*href="/web/glass/pwa/splash\?v=[0-9a-f]{12}"')
         self.assertIn('rel="manifest" href="/web/manifest.webmanifest"', html)
 
     def test_service_worker_is_core_and_scoped(self):

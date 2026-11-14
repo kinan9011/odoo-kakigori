@@ -71,8 +71,10 @@
             font-weight: 500;
         }
     }
-    .o_form_view .o_group {
-        column-gap: 40px;
+    // 40px gutter between the two columns of a group: Bootstrap puts it in the columns' padding, so
+    // two col-lg-6 children still fit on one row (a flex column-gap would push the second one below)
+    .o_form_view .o_group.row {
+        --bs-gutter-x: 40px;
     }
 
     // Notebook

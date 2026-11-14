@@ -11,6 +11,7 @@ import { useActiveElement } from '@web/core/ui/ui_service';
 import { standardWidgetProps } from '@web/views/widgets/standard_widget_props';
 import { Setting } from '@web/views/form/setting/setting';
 
+import { accentContrastOk } from '@muk_web_glass_theme/core/glass_accent';
 import { bumpFeatures } from '../features/features';
 import { rovingFocus } from '../shell/utils';
 import {
@@ -199,6 +200,24 @@ export class ThemeDrawer extends Component {
         return text !== '' && !isHex(text);
     }
 
+    /** A valid colour that is too pale (light) or too dark (dark) to read as accent text: the server would clamp it. */
+    hexLowContrast(mode) {
+        const text = this.state.hex[mode];
+        return isHex(text) && !accentContrastOk(text, mode);
+    }
+
+    hexError(mode) {
+        if (this.hexInvalid(mode)) {
+            return _t('Use a hex colour such as #2f5bd3.');
+        }
+        if (this.hexLowContrast(mode)) {
+            return mode === 'light'
+                ? _t('This colour is too light to read on the light theme. Pick a darker one.')
+                : _t('This colour is too dark to read on the dark theme. Pick a lighter one.');
+        }
+        return '';
+    }
+
     pickerValue(row) {
         const current = this.state.draft[`accent_custom_${row.mode}`];
         return expandHex(isHex(current) ? current : row.fallback);
@@ -256,8 +275,8 @@ export class ThemeDrawer extends Component {
             !!this.company &&
             !this.state.saving &&
             this.extensionsValid &&
-            !this.hexInvalid('light') &&
-            !this.hexInvalid('dark') &&
+            !this.hexError('light') &&
+            !this.hexError('dark') &&
             !this.urlInvalid &&
             !this.pwa.colours.some(([key]) => !isHex6(this.state.draft[key])) &&
             !Object.keys(TEXT_LIMITS).some((key) => this.textInvalid(key))

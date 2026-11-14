@@ -37,11 +37,14 @@
                 <label class="o_glass_drawer_label" for="o_glass_ai_api_key">API key</label>
                 <input type="password" class="o_glass_input" id="o_glass_ai_api_key" maxlength="512" autocomplete="new-password"
                     spellcheck="false" placeholder="Paste a new key to replace the stored one"
+                    t-att-value="keyValue"
                     t-att-class="{ 'is-invalid': invalid }"
                     t-att-aria-invalid="invalid ? 'true' : 'false'"
                     t-on-input="onKey"/>
                 <span t-if="invalid" class="o_glass_hex_error" role="alert">The key may only contain letters, digits and symbols, without spaces.</span>
                 <span class="o_glass_drawer_hint o_glass_ai_status" t-esc="status"/>
+                <button t-if="removing" type="button" class="btn btn-link o_glass_ai_keep_key" t-on-click="keepKey">Keep the stored key</button>
+                <button t-elif="selectedProvider?.has_key" type="button" class="btn btn-link o_glass_ai_remove_key" t-on-click="removeKey">Remove the stored key</button>
                 <span class="o_glass_drawer_hint">The key is kept on the server in the MuK AI provider. It is never shown again and never sent to the browser.</span>
             </section>
         </div>

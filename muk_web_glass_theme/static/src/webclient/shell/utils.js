@@ -113,8 +113,9 @@ export function dayPart(hour) {
  * focusable items of `container`. Returns true when the key was handled.
  */
 export function rovingFocus(ev, container, selector, { horizontal = false } = {}) {
-    const next = horizontal ? 'ArrowRight' : 'ArrowDown';
-    const prev = horizontal ? 'ArrowLeft' : 'ArrowUp';
+    const rtl = horizontal && getComputedStyle(container).direction === 'rtl';
+    const next = horizontal ? (rtl ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown';
+    const prev = horizontal ? (rtl ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp';
     if (![next, prev, 'Home', 'End'].includes(ev.key) || ev.ctrlKey || ev.altKey || ev.metaKey) {
         return false;
     }

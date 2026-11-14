@@ -66,25 +66,36 @@ class GlassDashboard(models.AbstractModel):
         return start - timedelta(days=days), start - timedelta(days=1)
 
     @api.model
-    def _glass_convert(self, amount: float, currency, on: date) -> float:
-        """Return ``amount`` in the currency of the active company."""
+    def _glass_convert(self, amount: float, currency, on: date, company=None, foreign: set | None = None) -> float:
+        """Return ``amount`` in the currency of the active company.
+
+        An empty ``currency`` is taken as the active company currency (no conversion). ``company`` owns the rate:
+        the company of the record, else the active company. The id of every currency that really needed a rate is
+        added to ``foreign``, so the answer can say that a figure was converted.
+        """
         target = self.env.company.currency_id
         if not currency or currency == target:
             return amount
-        return currency._convert(amount, target, self.env.company, on)
+        if foreign is not None and amount:
+            foreign.add(currency.id)
+        return currency._convert(amount, target, company or self.env.company, on)
 
     @api.model
-    def _glass_total(self, model: str, domain: list, field: str, by: str, on: date) -> float:
+    def _glass_total(self, model: str, domain: list, field: str, by: str, on: date, foreign: set | None = None) -> float:
         """Sum ``field`` over ``domain``, converted to the active company currency.
 
         ``by`` is ``currency_id`` (amount in a document currency) or ``company_id`` (amount in the company
-        currency of each record).
+        currency of each record, converted at the rate of that company). A record without company (or without
+        currency) is counted in the currency of the active company.
         """
         rows = self.env[model]._read_group(domain, groupby=[by], aggregates=[f'{field}:sum'])
         total = 0.0
         for group, amount in rows:
-            currency = group if by == 'currency_id' else group.currency_id
-            total += self._glass_convert(amount or 0.0, currency, on)
+            if by == 'currency_id':
+                currency, owner = group, None
+            else:
+                currency, owner = group.currency_id, group
+            total += self._glass_convert(amount or 0.0, currency, on, owner or None, foreign)
         return total
 
     @staticmethod
@@ -126,7 +137,7 @@ class GlassDashboard(models.AbstractModel):
         return result
 
     @api.model
-    def _glass_kpis(self, start: date, end: date, today: date) -> dict:
+    def _glass_kpis(self, start: date, end: date, today: date, foreign: set) -> dict:
         """Sales, invoiced, to collect, open quotations and pipeline (only the installed, readable ones)."""
         p_start, p_end = self._glass_previous(start, end)
         kpis = {}
@@ -135,13 +146,13 @@ class GlassDashboard(models.AbstractModel):
                 return self._glass_total(
                     'sale.order',
                     [('state', '=', 'sale'), ('date_order', '>=', self._glass_dt(a)), ('date_order', '<', self._glass_dt(b, True))],
-                    'amount_untaxed', 'currency_id', b,
+                    'amount_untaxed', 'currency_id', b, foreign,
                 )
             value = sales(start, end)
             kpis['sales'] = {'value': value, 'delta': self._glass_delta(value, sales(p_start, p_end))}
             quotes = [('state', 'in', ('draft', 'sent'))]
             kpis['quotations'] = {
-                'value': self._glass_total('sale.order', quotes, 'amount_untaxed', 'currency_id', today),
+                'value': self._glass_total('sale.order', quotes, 'amount_untaxed', 'currency_id', today, foreign),
                 'sent': self.env['sale.order'].search_count([('state', '=', 'sent')]),
             }
         if self._glass_can('account.move'):
@@ -149,27 +160,27 @@ class GlassDashboard(models.AbstractModel):
                 return self._glass_total(
                     'account.move',
                     [('move_type', 'in', OUT_TYPES), ('state', '=', 'posted'), ('invoice_date', '>=', a), ('invoice_date', '<=', b)],
-                    'amount_untaxed_signed', 'company_id', b,
+                    'amount_untaxed_signed', 'company_id', b, foreign,
                 )
             value = invoiced(start, end)
             kpis['invoiced'] = {'value': value, 'delta': self._glass_delta(value, invoiced(p_start, p_end))}
             open_domain = [('move_type', 'in', OUT_TYPES), ('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial'))]
             kpis['collect'] = {
-                'value': self._glass_total('account.move', open_domain, 'amount_residual_signed', 'company_id', today),
+                'value': self._glass_total('account.move', open_domain, 'amount_residual_signed', 'company_id', today, foreign),
                 'overdue': self._glass_total(
-                    'account.move', [*open_domain, ('invoice_date_due', '<', today)], 'amount_residual_signed', 'company_id', today
+                    'account.move', [*open_domain, ('invoice_date_due', '<', today)], 'amount_residual_signed', 'company_id', today, foreign
                 ),
             }
         if self._glass_can('crm.lead'):
             domain = [('type', '=', 'opportunity'), ('probability', '<', 100)]
             kpis['pipeline'] = {
-                'value': self._glass_total('crm.lead', domain, 'expected_revenue', 'company_id', today),
+                'value': self._glass_total('crm.lead', domain, 'expected_revenue', 'company_id', today, foreign),
                 'count': self.env['crm.lead'].search_count(domain),
             }
         return kpis
 
     @api.model
-    def _glass_chart(self, today: date) -> dict | None:
+    def _glass_chart(self, today: date, foreign: set) -> dict | None:
         """Revenue without taxes of the last eight weeks: invoiced, else (nothing invoiced yet) sold.
 
         Only the sources the user may read are tried; ``None`` when there is none.
@@ -196,8 +207,8 @@ class GlassDashboard(models.AbstractModel):
                 day = fields.Date.to_date(bucket)
                 day = day - timedelta(days=day.weekday())
                 if day in values:
-                    currency = record if by == 'currency_id' else record.currency_id
-                    values[day] += self._glass_convert(amount or 0.0, currency, day)
+                    currency, owner = (record, None) if by == 'currency_id' else (record.currency_id, record)
+                    values[day] += self._glass_convert(amount or 0.0, currency, day, owner or None, foreign)
             candidate = {
                 'source': source,
                 'bars': [{'week': day.isocalendar()[1], 'value': round(value, 2)} for day, value in values.items()],
@@ -239,6 +250,7 @@ class GlassDashboard(models.AbstractModel):
     # ----------------------------------------------------------
 
     @api.model
+    @api.readonly
     def get_data(self, range_key: str = 'this_month') -> dict:
         """Return every card of the dashboard for the range, as plain numbers and strings."""
         if not self.env.user._is_internal():
@@ -247,14 +259,16 @@ class GlassDashboard(models.AbstractModel):
             raise ValidationError(_('Unknown dashboard range.'))
         today = fields.Date.context_today(self)
         start, end = self._glass_period(range_key, today)
+        foreign = set()  # currencies that needed a rate: any figure converted into the company currency is approximate
         return {
             'range': {'key': range_key, 'start': fields.Date.to_string(start), 'end': fields.Date.to_string(end)},
             'currency_id': self.env.company.currency_id.id,
             'my_day': self._glass_my_day(today),
-            'kpis': self._glass_kpis(start, end, today),
-            'chart': self._glass_chart(today),
+            'kpis': self._glass_kpis(start, end, today, foreign),
+            'chart': self._glass_chart(today, foreign),
             'overdue': self._glass_overdue(today),
             'quick': [
                 key for key, model in QUICK_MODELS.items() if self._glass_can(model, 'create')
             ],
+            'mixed_currency': bool(foreign),
         }

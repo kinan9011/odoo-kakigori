@@ -9,6 +9,7 @@ from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase, new_test_user
 
+from odoo.addons.muk_web_glass_theme.contrast_math import clamp_accent
 from odoo.addons.muk_web_glass_theme.models.res_company import (
     ACCENT_TEMPLATES,
     GLASS_BOOLEANS,
@@ -142,7 +143,8 @@ class TestGlassOptions(TransactionCase):
             for value in HEX_OK:
                 with self.subTest(field=field, value=value):
                     self.company.write({field: value})
-                    self.assertEqual(self.company._glass_clean()[field], value)
+                    # delivered colours are readable on the worst surface of their mode (unchanged when they already are)
+                    self.assertEqual(self.company._glass_clean()[field], clamp_accent(value, field.rsplit('_', 1)[1]))
             for value in ('', False):
                 with self.subTest(field=field, value=value):
                     self.company.write({field: value})

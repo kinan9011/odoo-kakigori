@@ -9,7 +9,7 @@ from odoo.exceptions import AccessError, ValidationError
 _logger = logging.getLogger(__name__)
 
 AI_TOGGLES = ('glass_ai_top', 'glass_ai_search', 'glass_ai_chatter', 'glass_ai_discuss')
-AI_DEFAULTS = {'glass_ai_top': True, 'glass_ai_search': True, 'glass_ai_chatter': True, 'glass_ai_discuss': False}
+AI_DEFAULTS = {'glass_ai_top': True, 'glass_ai_search': True, 'glass_ai_chatter': False, 'glass_ai_discuss': False}
 # Keys of the AI tab: the four switches, the provider (a muk_ai provider id) and the write-only API key.
 AI_SAVE_KEYS = (*AI_TOGGLES, 'glass_ai_provider_id', 'glass_ai_api_key')
 API_KEY = re.compile(r'[\x21-\x7e]{1,512}')  # printable ASCII without white space
@@ -33,8 +33,9 @@ class ResCompany(models.Model):
         """Whether an assistant provider with its credentials is configured (no secret leaves this method)."""
         self.ensure_one()
         try:
-            provider = self.env['muk_ai.provider'].with_company(self)._get_default()
-            return bool(provider) and provider._can_serve()
+            with self.env.cr.savepoint():  # a failed statement must not leave the request transaction aborted
+                provider = self.env['muk_ai.provider'].with_company(self)._get_default()
+                return bool(provider) and provider._can_serve()
         except Exception:  # noqa: BLE001 - an optional addon must never stop ``session_info`` (the web client boot)
             _logger.warning('Frost AI: readiness of company %s could not be determined', self.id)
             return False
@@ -55,10 +56,13 @@ class ResCompany(models.Model):
                 raise ValidationError(_('Choose one of the available providers.'))
             clean['glass_ai_provider_id'] = provider.id
         key = values.get('glass_ai_api_key')
-        if 'glass_ai_api_key' in values and key not in ('', None):
-            if type(key) is not str or not API_KEY.fullmatch(key):
+        if 'glass_ai_api_key' in values and key is not None:
+            if key is False or key == '':  # an explicit empty value removes the stored key
+                clean['glass_ai_api_key'] = False
+            elif type(key) is not str or not API_KEY.fullmatch(key):
                 raise ValidationError(_('The API key is not valid.'))
-            clean['glass_ai_api_key'] = key
+            else:
+                clean['glass_ai_api_key'] = key
         return clean
 
     # ----------------------------------------------------------

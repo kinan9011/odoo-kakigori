@@ -147,11 +147,13 @@ unsupported or installed, state only in `localStorage`, no tracking). The module
 | `glass_pwa_theme_color` / `glass_pwa_bg_color` | strict `#rrggbb` |
 | `glass_pwa_start` | Selection home / discuss / calendar / contacts -> constant `/odoo`, `/odoo/discuss`, ... (`PWA_START_URLS`); an app whose module is not loaded opens `/odoo`; always inside the scope |
 | `glass_pwa_display` | standalone / fullscreen / `minimal-ui` ("With browser buttons"; `browser` would not be installable) |
-| `glass_pwa_icon` (512 x 512), `glass_pwa_icon_maskable` (512 x 512, PNG only), `glass_pwa_icon_ios` (square >= 180), `glass_pwa_splash` (1170 x 2532) | upload pipeline (`tools.glass_check_image`: magic bytes, no SVG, caps, re-encode) + slot rules (`tools.check_pwa_image`); the manifest icons are stored as PNG because Chrome needs `type: image/png`; core's 1920 px attachment downsizing is skipped for these fields (`write` context `image_no_postprocess`) |
+| `glass_pwa_icon` (512 x 512), `glass_pwa_icon_maskable` (512 x 512, PNG only), `glass_pwa_icon_ios` (square, 180 to 1024), `glass_pwa_splash` (1170 x 2532) | upload pipeline (`tools.glass_check_image`: magic bytes, no SVG, caps, re-encode) + slot rules (`tools.check_pwa_image`); the manifest icons are stored as PNG because Chrome needs `type: image/png`; core's 1920 px attachment downsizing is skipped for these fields (`write` context `image_no_postprocess`) |
 
 Pictures are served by `GET /web/glass/pwa/<slot>` (four fixed slot names, no record id, current company, magic-byte
 mimetype, `nosniff`, `CSP default-src 'none'`, ETag): the fields are system-only, so `/web/image` could not serve
-them to the browser. The HTML head gets the `theme-color` meta, the iOS touch icon and the start image from the
+them to the browser. The route answers a matching `If-None-Match` with `304` before it reads the file (ETag = the SHA-1
+checksum of the stored bytes), sends `Vary: Cookie` (the company comes from the session) and `?v=` in the HTML is the first 12
+characters of that checksum, so it changes only when the picture changes and never discloses a write time. The HTML head gets the `theme-color` meta, the iOS touch icon and the start image from the
 same validated values. Installability was checked in Chrome (`Page.getInstallabilityErrors` empty,
 `beforeinstallprompt` fired); Lighthouse 12 no longer has a PWA category.
 
@@ -222,7 +224,10 @@ attributes on `<html>`).
   (light/dark x Clear/Aurora/Graphite x the 16 accent templates x the page background and each blob x glass / card / popup
   surfaces): text and accent text 4.5:1 (also on the 12 % accent tint and on hover tints), accent indicators 3:1;
   `python3 muk_web_glass_theme/tests/contrast.py` prints the report and `tests/test_contrast.py` fails on a regression.
-  A **custom** accent colour (hex) is the administrator's choice and is not checked.
+  A **custom** accent colour (hex) is clamped: the drawer shows an error and disables Save below 4.5:1 and the server
+  darkens (light mode) or lightens (dark mode) an accent that is too pale or too dark (`contrast_math.clamp_accent`), so a
+  typical mid-tone blue such as `#2f5bd3` is stored as `#284fba` in light mode. The accent text colour is pure black or white,
+  whichever measures better.
 - **Keyboard**: every control of the shell, the drawer (tabs with arrow keys, `Esc` closes and returns the focus) and the
   login page is reachable and shows a focus ring; the drawer is a labelled modal dialog, switches and tiles expose
   `role` / `aria-pressed`, icon-only buttons have an accessible name.
@@ -255,10 +260,14 @@ backend bundles, which shows as a cold first paint about 100-260 ms later on a l
   integer 12-16, text options have length caps and no control characters, the help URL is `https://` only. Option values are
   never written into stylesheets: the accent, font and shape options select precompiled rules, the custom accent is set
   through `style.setProperty` after a regex check. Templates only use escaped output (`t-esc`).
-- **Uploads** (favicon, login background, PWA pictures): PNG, JPEG or WEBP only (never SVG, GIF, ICO or HTML, whatever the
-  file name), 2 MB, 4096 px, full decode and re-encode. Stored pictures are served by routes without a record id
+- **Uploads** (favicon, login background, PWA pictures): PNG, JPEG or WEBP (the favicon also ICO and GIF; never SVG or HTML,
+  whatever the file name), 2 MB, 4096 px, full decode and re-encode. The check runs in `create()` and `write()` of the
+  company, so the drawer, the form, import and RPC share it; a WEBP or JPEG written by any of them is stored as PNG. Stored pictures are served by routes without a record id
   (`/web/glass/login_background`, `/web/glass/pwa/<slot>`), mimetype from the magic bytes, `nosniff` and
   `Content-Security-Policy: default-src 'none'`; they are public by design (login page and app icons).
+- **Known limits** (documented, not code): the public picture routes are `auth=public`, so put a `limit_req` rule for
+  `/web/glass/` in front of them if the server is exposed; the colour editor of `muk_web_colors` is for system administrators
+  and a custom group with access rights on `res.config.settings` but without the Settings group would meet its `AccessError`.
 - The colour settings come from `muk_web_colors`, which validates every value server-side (`#rgb` / `#rrggbb`, else
   `ValidationError`) and restricts reading, changing and resetting colour assets to `base.group_system`.
 - The audit of the whole branch is in the project notes; the optional AI addon has its own section in its README.
@@ -310,7 +319,11 @@ KPI cards with the change against the previous period, an 8-week bar chart (plai
 and the overdue invoices. Everything comes from one RPC, `glass.dashboard.get_data(range)`, computed with the
 rights of the calling user (record rules and the allowed companies apply, no `sudo`). A card whose app
 (sales, accounting, CRM) is not installed, or that the user may not read, is simply not shown. Amounts are
-converted to the currency of the active company.
+converted to the currency of the active company (the owning company's rate for records grouped by company; `mixed_currency`
+in the answer marks a total that needed a conversion, and the cards then read "converted"). The tiles are grouped as
+"Selected period" (the period tabs apply) and "Right now" (they do not). There is deliberately no server cache: the
+answer depends on the user's rights, record rules, companies, language and time zone. `get_data` is `@api.readonly`, the client
+keeps an answer for 30 seconds per period and company set, and a failed call shows a Retry button.
 
 ## Extension point for other addons: `glass_drawer_tabs`
 

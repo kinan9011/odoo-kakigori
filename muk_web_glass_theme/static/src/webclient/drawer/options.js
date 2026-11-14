@@ -773,7 +773,7 @@ export function pwaSections() {
         uploads: [
             ['pwa_icon', _t('Android icon'), _t('Square PNG, 512 × 512')],
             ['pwa_icon_maskable', _t('Android adaptive icon'), _t('PNG, 512 × 512, logo inside the middle 80%')],
-            ['pwa_icon_ios', _t('iPhone and iPad icon'), _t('Square PNG, 180 × 180 or larger')],
+            ['pwa_icon_ios', _t('iPhone and iPad icon'), _t('Square PNG, 180 to 1024 pixels')],
             ['pwa_splash', _t('iPhone start screen'), _t('Portrait PNG, 1170 × 2532')],
         ],
         colours: [

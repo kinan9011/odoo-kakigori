@@ -13,6 +13,12 @@ const { DateTime } = luxon;
 
 export const RANGE_KEYS = Object.freeze(['today', 'yesterday', 'last_7', 'this_month', 'last_month', 'this_year']);
 
+/** An answer is reused for this long (ms) when the same range is asked again from the same dashboard. */
+export const DASHBOARD_TTL = 30000;
+
+/** KPI cards that follow the period switch; every other card is a point-in-time figure ("Right now"). */
+export const PERIOD_KPIS = Object.freeze(['sales', 'invoiced']);
+
 /** Quick-create buttons: the server only names the keys, the actions live here (nothing from the server is a model or URL). */
 export const QUICK_ACTIONS = Object.freeze({
     quotation: { icon: 'fa-file-o', model: 'sale.order', context: {} },
@@ -131,8 +137,10 @@ export class GlassDashboard extends Component {
         this.orm = useService('orm');
         this.action = useService('action');
         this.ranges = rangeOptions();
-        this.state = useState({ range: 'this_month', data: null, loading: true, failed: false });
+        this.state = useState({ range: 'this_month', data: null, loading: true, failed: false, failedRange: null });
         this.seq = 0;
+        this.answers = new Map(); // `${range}|${companyIds}` -> { at, data }
+        this.inflight = new Map(); // same key -> promise of the running call
         this.alive = true;
         onWillDestroy(() => {
             this.alive = false;
@@ -140,26 +148,50 @@ export class GlassDashboard extends Component {
         onWillStart(() => this.load());
     }
 
+    /** One server run per (range, companies) within `DASHBOARD_TTL`; a failed call is never kept. */
+    fetchData(range) {
+        const key = `${range}|${(user.activeCompanies || []).map((company) => company.id).join(',')}`;
+        const hit = this.answers.get(key);
+        if (hit && Date.now() - hit.at < DASHBOARD_TTL) {
+            return Promise.resolve(hit.data);
+        }
+        if (!this.inflight.has(key)) {
+            const call = this.orm.call('glass.dashboard', 'get_data', [range]).then((data) => {
+                this.answers.set(key, { at: Date.now(), data });
+                return data;
+            }).finally(() => this.inflight.delete(key));
+            this.inflight.set(key, call);
+        }
+        return this.inflight.get(key);
+    }
+
     async load(range = this.state.range) {
         const seq = ++this.seq;
         this.requested = range;
         this.state.loading = true;
+        this.state.failed = false;
         try {
-            const data = await this.orm.call('glass.dashboard', 'get_data', [range]);
+            const data = await this.fetchData(range);
             if (this.alive && seq === this.seq) {
                 this.state.data = data;
                 this.state.range = range;
-                this.state.failed = false;
             }
         } catch {
             if (this.alive && seq === this.seq) {
+                // forget the request so the same tab can be clicked again; the shown figures stay those of `state.range`
+                this.requested = null;
                 this.state.failed = true;
+                this.state.failedRange = range;
             }
         } finally {
             if (this.alive && seq === this.seq) {
                 this.state.loading = false;
             }
         }
+    }
+
+    retry() {
+        this.load(this.state.failedRange || this.state.range);
     }
 
     // ------------------------------------------------------------------
@@ -200,8 +232,18 @@ export class GlassDashboard extends Component {
         return myDayCards(this.state.data?.my_day);
     }
 
-    get kpis() {
-        return kpiCards(this.state.data?.kpis, this.format);
+    get periodKpis() {
+        return kpiCards(this.state.data?.kpis, this.format).filter((card) => PERIOD_KPIS.includes(card.key));
+    }
+
+    get nowKpis() {
+        return kpiCards(this.state.data?.kpis, this.format).filter((card) => !PERIOD_KPIS.includes(card.key));
+    }
+
+    get errorText() {
+        return this.state.data
+            ? _t('This period could not be loaded. The figures shown are still those of the previous period.')
+            : _t('The dashboard could not be loaded.');
     }
 
     get chart() {
@@ -214,6 +256,13 @@ export class GlassDashboard extends Component {
 
     get chartTitle() {
         return this.chart?.source === 'sales' ? _t('Sales') : _t('Invoiced revenue');
+    }
+
+    /** The chart does not follow the period switch: it always covers the last 8 weeks. */
+    get chartWindow() {
+        return this.chart?.source === 'sales'
+            ? _t('Last 8 weeks, confirmed sales, without taxes')
+            : _t('Last 8 weeks, invoiced, without taxes');
     }
 
     get overdue() {

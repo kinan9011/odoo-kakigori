@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from '@odoo/hoot';
 import { click, fill, press, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
-import { advanceTime, animationFrame } from '@odoo/hoot-mock';
+import { Deferred, advanceTime, animationFrame } from '@odoo/hoot-mock';
 
 import { browser } from '@web/core/browser/browser';
 import { registry } from '@web/core/registry';
@@ -350,6 +350,22 @@ test('record preview: Escape and the close button close the panel', async () => 
 });
 
 test.tags('muk_web_glass_theme');
+test('record preview: Shift+Enter on a row opens the preview, focus moves in and Escape returns to the row', async () => {
+    await mountList();
+    expect('.o_data_row:eq(0) .o_glass_preview_pill').toHaveAttribute('aria-keyshortcuts', 'Shift+Enter');
+    queryFirst('.o_data_row .o_data_cell').focus();
+    await press(['shift', 'enter']);
+    await settle();
+    expect('.o_glass_record_preview').toHaveCount(1);
+    expect('.o_glass_pv_title').toHaveText('First');
+    expect('.o_glass_record_preview').toBeFocused();
+    await press('escape');
+    await settle();
+    expect('.o_glass_record_preview').toHaveCount(0);
+    expect('.o_data_row:eq(0) .o_glass_preview_pill').toBeFocused();
+});
+
+test.tags('muk_web_glass_theme');
 test('record preview: an access error is shown as text and nothing else', async () => {
     onRpc('gitem', 'web_read', () => {
         throw new Error(EVIL);
@@ -587,6 +603,55 @@ test('bookmarks: lists own bookmarks as text, opens through glass_target and doA
 });
 
 test.tags('muk_web_glass_theme');
+test('bookmarks: the keyboard reaches the remove buttons', async () => {
+    mockBookmarks();
+    await mountWithCleanup(GlassBookmarks);
+    await contains('.o_glass_bm_btn').click();
+    let removes = 0;
+    for (let i = 0; i < 8; i++) {
+        await press('ArrowDown');
+        if (document.activeElement?.classList.contains('o_glass_bm_remove')) {
+            removes++;
+        }
+    }
+    expect(removes).toBeGreaterThan(1); // both saved bookmarks (the loop wraps around)
+});
+
+test.tags('muk_web_glass_theme');
+test('bookmarks: a failing background load shows no error and does not mark the list loaded', async () => {
+    onRpc('glass.bookmark', 'search_read', () => {
+        throw new Error('offline');
+    });
+    mockService('action', { currentController: null });
+    mockService('menu', { getCurrentApp: () => ({ name: 'Sales' }) });
+    const bookmarks = await mountWithCleanup(GlassBookmarks);
+    await animationFrame();
+    expect(bookmarks.state.loaded).toBe(false);
+    expect('.o_glass_bookmarks').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme');
+test('bookmarks: an older answer arriving last does not replace the newest one', async () => {
+    const pending = [];
+    onRpc('glass.bookmark', 'search_read', () => {
+        const deferred = new Deferred();
+        pending.push(deferred);
+        return deferred;
+    });
+    mockService('action', { currentController: null });
+    mockService('menu', { getCurrentApp: () => ({ name: 'Sales' }) });
+    const bookmarks = await mountWithCleanup(GlassBookmarks); // first load (from the effect)
+    bookmarks.load(); // second load
+    await animationFrame();
+    expect(pending).toHaveLength(2);
+    pending[1].resolve([{ id: 2, name: 'newest', res_model: 'gitem', res_id: 0, action_id: false, view_type: 'list' }]);
+    await animationFrame();
+    pending[0].resolve([{ id: 1, name: 'oldest', res_model: 'gitem', res_id: 0, action_id: false, view_type: 'list' }]);
+    await animationFrame();
+    expect(bookmarks.state.items.map((item) => item.name)).toEqual(['newest']);
+});
+
+test.tags('muk_web_glass_theme');
 test('bookmarks: an answer without action opens the model view, never a URL', async () => {
     mockBookmarks({ target: { res_model: 'gitem', res_id: 0, action_id: false, view_type: 'list' } });
     await mountWithCleanup(GlassBookmarks);
@@ -680,6 +745,17 @@ test('language switch: lists active languages, writes the own lang and reloads',
     expect(writes[0][0]).toEqual([user.userId]);
     expect(writes[0][1]).toEqual({ lang: 'fr_FR' });
     expect(reloaded).toBe(1);
+});
+
+test.tags('muk_web_glass_theme');
+test('language switch: a failing language list shows no error and keeps the switcher hidden', async () => {
+    onRpc('res.lang', 'get_installed', () => {
+        throw new Error('offline');
+    });
+    const lang = await mountWithCleanup(GlassLangSwitch);
+    await animationFrame();
+    expect(lang.state.loaded).toBe(false);
+    expect('.o_glass_lang').toHaveCount(0);
 });
 
 test.tags('muk_web_glass_theme');

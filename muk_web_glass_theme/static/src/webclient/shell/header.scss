@@ -262,130 +262,153 @@
     .o_glass_search_kbd { display: none; }
 }
 
-// ----------------------------------------------------------------------
-// User menu popover (300px): identity card, presence control, native items
-// ----------------------------------------------------------------------
-.o-dropdown--menu:has(.o_glass_user_card) {
-    width: 300px;
-    max-width: calc(100vw - 20px);
-}
-
-.o_glass_user_card {
-    display: flex;
-    gap: 12px;
-    padding: 10px;
-}
-
-.o_glass_user_avatar {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.o_glass_user_text {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-}
-
-.o_glass_user_name {
-    font-weight: 600;
-    font-size: calc(14px * var(--fz));
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.o_glass_user_login {
-    color: var(--muted);
-    font-size: calc(12px * var(--fz));
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.o_glass_user_db {
-    align-self: flex-start;
-    padding: 2px 7px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--hover);
-    font-family: var(--glass-font-mono);
-    font-size: calc(11px * var(--fz));
-}
-
-.o_glass_presence {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2px;
-    margin: 4px 6px 6px;
-    padding: 3px;
-    border-radius: var(--r-sm);
-    background: var(--hover);
-}
-
-.o_glass_presence_opt {
-    --dot: var(--muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    min-height: 28px;
-    padding: 0 4px;
-    border: 0;
-    border-radius: calc(var(--r) - 6px);
-    background: transparent;
-    color: var(--fg);
-    font-size: calc(12px * var(--fz));
-    font-weight: 500;
-
-    &[data-status="online"] { --dot: var(--ok); }
-    &[data-status="away"] { --dot: var(--warn); }
-    &[data-status="busy"] { --dot: var(--bad); }
-
-    &[aria-checked="true"] {
-        background: var(--solid);
-        box-shadow: var(--seg-shadow);
+:root[data-glass-variant] {
+    // ----------------------------------------------------------------------
+    // User menu popover (300px): identity card, presence control, native items
+    // ----------------------------------------------------------------------
+    .o-dropdown--menu:has(.o_glass_user_card) {
+        width: 300px;
+        max-width: calc(100vw - 20px);
     }
 
-    &:focus-visible {
-        outline: none;
-        box-shadow: var(--focus-ring);
+    .o_glass_user_card {
+        display: flex;
+        gap: 12px;
+        padding: 10px;
     }
-}
 
-.o_glass_presence_dot {
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--dot);
-}
+    .o_glass_user_avatar {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
 
-// ----------------------------------------------------------------------
-// Messaging menu (mail's systray dropdown): 440 x 560 glass popover, no logic forked
-// ----------------------------------------------------------------------
-.o-mail-MessagingMenu {
-    --mail-MessagingMenu-bg: var(--pop);
-    --mail-MessagingMenu-listBorderColor: var(--border);
-    width: 440px;
-    max-width: calc(100vw - 20px);
-    // libsass would read min() as its own function: interpolate the CSS one
-    max-height: #{"min(560px, calc(100vh - 80px))"};
-    background: var(--pop);
-    color: var(--fg);
+    .o_glass_user_text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
 
-    .o-mail-MessagingMenu-list { background: var(--pop); }
-    .list-group-item { background: transparent; border-color: var(--border); }
-    .list-group-item:hover { background: var(--hover); }
+    .o_glass_user_name {
+        font-weight: 600;
+        font-size: calc(14px * var(--fz));
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
-    .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .o_glass_user_login {
+        color: var(--muted);
+        font-size: calc(12px * var(--fz));
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .o_glass_user_db {
+        align-self: flex-start;
+        padding: 2px 7px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--hover);
+        font-family: var(--glass-font-mono);
+        font-size: calc(11px * var(--fz));
+    }
+
+    .o_glass_presence {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2px;
+        margin: 4px 6px 6px;
+        padding: 3px;
+        border-radius: var(--r-sm);
+        background: var(--hover);
+    }
+
+    .o_glass_presence_opt {
+        --dot: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-height: 28px;
+        padding: 0 4px;
+        border: 0;
+        border-radius: calc(var(--r) - 6px);
+        background: transparent;
+        color: var(--fg);
+        font-size: calc(12px * var(--fz));
+        font-weight: 500;
+
+        &[data-status="online"] { --dot: var(--ok); }
+        &[data-status="away"] { --dot: var(--warn); }
+        &[data-status="busy"] { --dot: var(--bad); }
+
+        &[aria-checked="true"] {
+            background: var(--solid);
+            box-shadow: var(--seg-shadow);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--focus-ring);
+        }
+    }
+
+    .o_glass_presence_dot {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--dot);
+    }
+
+    // ----------------------------------------------------------------------
+    // Messaging menu (mail's systray dropdown): 440 x 560 glass popover, no logic forked
+    // ----------------------------------------------------------------------
+    .o-mail-MessagingMenu {
+        --mail-MessagingMenu-bg: var(--pop);
+        --mail-MessagingMenu-listBorderColor: var(--border);
+        width: 440px;
+        max-width: calc(100vw - 20px);
+        // libsass would read min() as its own function: interpolate the CSS one
+        max-height: #{"min(560px, calc(100vh - 80px))"};
+        background: var(--pop);
+        color: var(--fg);
+
+        .o-mail-MessagingMenu-list { background: var(--pop); }
+        .list-group-item { background: transparent; border-color: var(--border); }
+        .list-group-item:hover { background: var(--hover); }
+
+        .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    }
 }
 
 // ----------------------------------------------------------------------
 // Responsive: touch targets >= 40px, no search trigger label on small screens
 // ----------------------------------------------------------------------
+
+// Tablets (768px): the 250px search field is an icon, so the systray, company switcher and user menu stay on screen.
+@media (max-width: 1099.98px) {
+    :root[data-glass-menu] {
+        .o_main_navbar {
+            min-width: 0;
+
+            .o_navbar_breadcrumbs { min-width: 0; }
+
+            .o_menu_systray {
+                min-width: 0;
+
+                .o_glass_search_btn { width: var(--glass-ico); padding: 0; justify-content: center; }
+            }
+        }
+
+        .o_glass_search_label,
+        .o_glass_search_kbd { display: none; }
+    }
+}
+
 @include media-breakpoint-down(md) {
     :root[data-glass-menu] {
         .o_main_navbar {

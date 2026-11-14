@@ -121,22 +121,55 @@ class GlassAI(models.AbstractModel):
             raise UserError(_('This assistant feature is turned off.'))
 
     @api.model
-    def _glass_ai_call(self, feature: str, company, provider, system: str, content: str) -> str:
+    def _glass_ai_model(self, provider):
+        """The technical name and the catalogue entry of the model that will be asked.
+
+        A model that MuK AI has no price for would never be charged, so a configured budget would silently stop
+        applying: it is refused while any budget is set. Runs before an audit row is booked.
+        """
+        try:
+            technical = provider._get_client().model_for()
+            model = self.env['muk_ai.model'].search(
+                [('provider_id', '=', provider.id), ('technical_name', '=', technical)], limit=1
+            )
+        except Exception as error:  # noqa: BLE001 - whatever the provider layer raises, the caller sees one generic text
+            _logger.warning('Frost AI model lookup failed (%s)', type(error).__name__)
+            raise UserError(_('The assistant request failed. Try again later.')) from None
+        if not model and self.env['muk_ai.usage']._glass_budget_is_set():
+            raise UserError(_('The assistant model has no price in the catalogue. Ask an administrator.'))
+        return technical, model
+
+    @api.model
+    def _glass_check_budget(self) -> None:
+        """MuK AI budget check; the amount of the global budget is shown to administrators only."""
+        try:
+            self.env['muk_ai.usage']._check_budget()
+        except UserError:
+            if self.env.user._is_system():
+                raise
+            raise UserError(_('The monthly AI budget is used up. Ask an administrator.')) from None
+
+    @api.model
+    def _glass_ai_call(self, feature: str, company, provider, system: str, build_content) -> str:
         """Ask the model once (no tools) and return its answer as plain text.
 
-        The call is budget checked, rate limited per user, audited and its failures are generic: the vendor
-        message (which may quote a request, an URL or a key fragment) is never passed on.
+        ``build_content`` returns the user part of the prompt; it runs only after the rate limit and the
+        budget let the call through, because building it (field catalogue, message search) is the costly part.
+        The call is rate limited per user, audited and its failures are generic: the vendor message (which may
+        quote a request, an URL or a key fragment) is never passed on.
         """
-        self.env['muk_ai.usage']._check_budget()
+        technical, model = self._glass_ai_model(provider)
         calls = self.env['glass.ai.call']
         call_id = calls._glass_reserve(feature, company)
         if call_id is None:
             raise UserError(_('Too many assistant requests. Wait a minute and try again.'))
-        technical = provider._get_client().model_for()
-        model = self.env['muk_ai.model'].search(
-            [('provider_id', '=', provider.id), ('technical_name', '=', technical)], limit=1
-        )
         names = {'provider': provider.name, 'model_name': technical}
+        try:
+            self._glass_check_budget()
+            content = build_content()
+        except Exception:
+            calls._glass_finish(call_id, 'error', **names)  # a booked row never stays pending
+            raise
         try:
             result = provider._request_responses(
                 inputs=[
@@ -177,9 +210,13 @@ class GlassAI(models.AbstractModel):
         if model._abstract or model._transient or 'message_ids' not in model._fields:
             raise ValidationError(_('Invalid conversation.'))
         record = model.browse(res_id).exists()
+        if record:
+            try:
+                record.check_access('read')
+            except AccessError:
+                record = model  # the same answer as for a missing record: no existence oracle
         if not record:
             raise ValidationError(_('Invalid conversation.'))
-        record.check_access('read')
         return record
 
     @api.model
@@ -206,6 +243,18 @@ class GlassAI(models.AbstractModel):
             lines.append(line)
             total += len(line)
         return '\n'.join(reversed(lines))
+
+    @api.model
+    def _glass_thread_prompt(self, record, empty: str):
+        """The ``build_content`` callable of a thread feature: the messages in an untrusted block (``empty`` if none)."""
+
+        def build_content():
+            thread = self._glass_thread_text(record)
+            if not thread:
+                raise UserError(empty)
+            return f'<untrusted_messages>\n{thread}\n</untrusted_messages>'
+
+        return build_content
 
     @api.model
     def _glass_field_catalogue(self, res_model: str) -> str:
@@ -252,13 +301,16 @@ class GlassAI(models.AbstractModel):
         if len(text.strip()) > MAX_SEARCH_TEXT:
             raise UserError(_('The request is too long.'))
         model = check_model(self.env, res_model)
-        content = (
-            f'<model>{_plain(model._description, 80)} ({res_model})</model>\n'
-            f'<fields>\n{self._glass_field_catalogue(res_model)}\n</fields>\n'
-            f'<request>{_plain(text)}</request>'
-        )
+
+        def build_content():
+            return (
+                f'<model>{_plain(model._description, 80)} ({res_model})</model>\n'
+                f'<fields>\n{self._glass_field_catalogue(res_model)}\n</fields>\n'
+                f'<request>{_plain(text)}</request>'
+            )
+
         system = SEARCH_SYSTEM.format(today=fields.Date.context_today(self), leaves=12)
-        data = parse_model_json(self._glass_ai_call('search', company, provider, system, content))
+        data = parse_model_json(self._glass_ai_call('search', company, provider, system, build_content))
         domain = validate_domain(self.env, res_model, data.get('domain'))
         return {'domain': domain, 'description': clean_description(data.get('description'), text.strip())}
 
@@ -268,11 +320,8 @@ class GlassAI(models.AbstractModel):
         company, provider = self._glass_ai_guard('glass_ai_chatter')
         record = self._glass_thread_record(res_model, res_id)
         self._glass_record_company_allows(record, 'glass_ai_chatter')
-        thread = self._glass_thread_text(record)
-        if not thread:
-            raise UserError(_('There is nothing to summarise yet.'))
-        content = f'<untrusted_messages>\n{thread}\n</untrusted_messages>'
-        return {'text': self._glass_ai_call('summary', company, provider, SUMMARY_SYSTEM, content), 'generated': True}
+        build_content = self._glass_thread_prompt(record, _('There is nothing to summarise yet.'))
+        return {'text': self._glass_ai_call('summary', company, provider, SUMMARY_SYSTEM, build_content), 'generated': True}
 
     @api.model
     def draft_reply(self, channel_id):
@@ -280,8 +329,5 @@ class GlassAI(models.AbstractModel):
         company, provider = self._glass_ai_guard('glass_ai_discuss')
         record = self._glass_thread_record('discuss.channel', channel_id, only='discuss.channel')
         self._glass_record_company_allows(record, 'glass_ai_discuss')
-        thread = self._glass_thread_text(record)
-        if not thread:
-            raise UserError(_('There is nothing to reply to yet.'))
-        content = f'<untrusted_messages>\n{thread}\n</untrusted_messages>'
-        return {'text': self._glass_ai_call('draft', company, provider, DRAFT_SYSTEM, content), 'generated': True}
+        build_content = self._glass_thread_prompt(record, _('There is nothing to reply to yet.'))
+        return {'text': self._glass_ai_call('draft', company, provider, DRAFT_SYSTEM, build_content), 'generated': True}

@@ -17,6 +17,7 @@
                     t-on-keydown="(ev) => this.onCellKeydown(ev, group, record)"
                     tabindex="-1">
                     <button type="button" class="o_glass_preview_pill" tabindex="-1"
+                        title="Preview (Shift+Enter on the row)" aria-keyshortcuts="Shift+Enter"
                         t-if="record.resId"
                         t-att-data-res-id="record.resId"
                         t-att-class="{ active: glassPreviewIsOpen(record) }"
@@ -71,7 +72,7 @@
                         <DropdownItem class="'o_glass_bm_open'" onSelected="() => this.open(item)">
                             <span class="o_glass_bm_name" t-esc="item.name"/>
                         </DropdownItem>
-                        <button type="button" class="o_glass_bm_remove" aria-label="Remove bookmark" title="Remove bookmark"
+                        <button type="button" class="o_glass_bm_remove o-navigable" aria-label="Remove bookmark" title="Remove bookmark"
                             t-on-click.stop="() => this.remove(item)">
                             <i class="fa fa-times" aria-hidden="true"/>
                         </button>
