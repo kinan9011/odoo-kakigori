@@ -53,8 +53,43 @@
         }
     }
     .o-mail-Chatter-topbar {
-        gap: 6px;
+        column-gap: 6px;
+        row-gap: 0;
+        flex-wrap: wrap; // BL-038: nothing hides behind a horizontal scroll
+        overflow: visible !important; // core: .overflow-x-auto (!important)
+        min-width: 0;
         background: transparent;
+
+        // the tools (Summarise, search, notifications, attach, followers, position) sit together on the right
+        .o-mail-Chatter-topbarGrow {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 0 !important;
+        }
+        .o-mail-Chatter-topbarGrow + * {
+            margin-inline-start: auto;
+        }
+        > .btn,
+        > .o-mail-Followers,
+        .o-mail-Followers-button {
+            margin-block: 2px !important; // core: my-2
+        }
+        .o-mail-Chatter-sendMessage,
+        .o-mail-Chatter-sendInternal,
+        .o-mail-Chatter-logNote,
+        .o-mail-Chatter-activity {
+            margin-inline-end: 0 !important; // core: me-1 (the gap does the spacing)
+        }
+    }
+    // Beside (a 360px aside): send / internal / note / activity take the first row, the tools the second
+    .o-mail-Form-chatter.o-aside:not(.o-isInFormSheetBg) .o-mail-Chatter-topbar .o-mail-Chatter-topbarGrow {
+        flex: 0 0 100%;
+        height: 0;
+    }
+    .o_glass_chatter_pos {
+        color: var(--muted);
+        &:hover { color: var(--acc); }
+        &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
     }
     .o-mail-Followers .btn,
     .o-mail-Chatter-attachFiles,

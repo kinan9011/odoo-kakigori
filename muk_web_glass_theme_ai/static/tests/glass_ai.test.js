@@ -1,8 +1,10 @@
 import { describe, expect, test } from '@odoo/hoot';
 import { click, edit, queryAll, queryAllTexts, queryFirst, waitFor } from '@odoo/hoot-dom';
 import { animationFrame } from '@odoo/hoot-mock';
-import { reactive } from '@odoo/owl';
+import { Component, reactive, xml } from '@odoo/owl';
+import { Chatter } from '@mail/chatter/web_portal/chatter';
 
+import { browser } from '@web/core/browser/browser';
 import { RPCError } from '@web/core/network/rpc';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
@@ -24,13 +26,14 @@ import {
 
 import { defineMailModels, openFormView, start, startServer } from '@mail/../tests/mail_test_helpers';
 
-import { AI_FLAGS, aiErrorMessage, glassAiOn } from '@muk_web_glass_theme_ai/ai';
+import { AI_FLAGS, aiErrorMessage, appendText, glassAiEnabled, glassAiOn, glassAiReady } from '@muk_web_glass_theme_ai/ai';
 import { GlassAiTab, aiRows, keyInvalid } from '@muk_web_glass_theme_ai/ai_tab';
 import '@muk_web_glass_theme_ai/chatter_summary';
 import { insertDraft } from '@muk_web_glass_theme_ai/discuss_draft';
+import { noticeSeen, rememberNotice } from '@muk_web_glass_theme_ai/privacy';
 import { GlassAiResult } from '@muk_web_glass_theme_ai/result_dialog';
 import '@muk_web_glass_theme_ai/search_ai';
-import { GlassAiButton } from '@muk_web_glass_theme_ai/systray';
+import { GlassAiButton, MUK_AI_SYSTRAY } from '@muk_web_glass_theme_ai/systray';
 
 describe.current.tags('desktop');
 defineMailModels();
@@ -51,6 +54,16 @@ class GAiPartner extends models.Model {
     };
 }
 defineModels([GAiPartner]);
+
+// MuK AI registers its own systray entry: the glass button hides while it is there (BL-040)
+function mukSystray(present) {
+    const systray = registry.category('systray');
+    if (present && !systray.contains(MUK_AI_SYSTRAY)) {
+        systray.add(MUK_AI_SYSTRAY, { Component: class extends Component { static template = xml`<span/>`; static props = {}; } });
+    } else if (!present && systray.contains(MUK_AI_SYSTRAY)) {
+        systray.remove(MUK_AI_SYSTRAY);
+    }
+}
 
 function setGlass(extra = {}) {
     const company = {
@@ -82,6 +95,42 @@ test('a touch point is on only with its switch and a configured provider', () =>
     expect(AI_FLAGS.map((flag) => glassAiOn(flag))).toEqual([false, false, false, false]);
     expect(glassAiOn('glass_ai_top')).toBe(false);
     expect(glassAiOn('constructor')).toBe(false);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('enabled and ready are separate: a switched-on feature without a provider is enabled, not on', () => {
+    setGlass({ ai_ready: false });
+    expect(glassAiEnabled('ai_chatter')).toBe(true);
+    expect(glassAiReady()).toBe(false);
+    expect(glassAiOn('ai_chatter')).toBe(false);
+    setGlass({ ai_chatter: false });
+    expect(glassAiEnabled('ai_chatter')).toBe(false);
+    expect(glassAiReady()).toBe(true);
+    expect(glassAiEnabled('constructor')).toBe(false);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('appendText adds after what is written and never trims the new text', () => {
+    expect(appendText('', 'Hello')).toBe('Hello');
+    expect(appendText('  ', 'Hello')).toBe('Hello');
+    expect(appendText('Draft\n', 'Hello')).toBe('Draft\n\nHello');
+    expect(appendText(undefined, 'Hello')).toBe('Hello');
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('the summarise notice is remembered per person, and a failing storage shows it every time', () => {
+    expect(noticeSeen(7)).toBe(false);
+    rememberNotice(7);
+    expect(noticeSeen(7)).toBe(true);
+    expect(noticeSeen(8)).toBe(false);
+    patchWithCleanup(browser, {
+        localStorage: {
+            getItem() { throw new Error('blocked'); },
+            setItem() { throw new Error('blocked'); },
+        },
+    });
+    expect(noticeSeen(7)).toBe(false);
+    rememberNotice(7); // must not throw
 });
 
 test.tags('muk_web_glass_theme_ai');
@@ -138,6 +187,7 @@ test('the top-bar button opens the MuK AI chat and follows the switches', async 
     const actions = [];
     mockService('action', { doAction: (action) => actions.push(action) });
     setGlass();
+    mukSystray(false);
     await mountWithCleanup(GlassAiButton);
     expect('.o_glass_ai_button').toHaveCount(1);
     await click('.o_glass_ai_button');
@@ -145,7 +195,16 @@ test('the top-bar button opens the MuK AI chat and follows the switches', async 
 });
 
 test.tags('muk_web_glass_theme_ai');
+test('the top-bar button hides while MuK AI shows its own systray button (one AI icon)', async () => {
+    setGlass();
+    mukSystray(true);
+    await mountWithCleanup(GlassAiButton);
+    expect('.o_glass_ai_button').toHaveCount(0);
+});
+
+test.tags('muk_web_glass_theme_ai');
 test('the top-bar button is absent when the switch is off or no provider is ready', async () => {
+    mukSystray(false);
     setGlass({ ai_top: false });
     await mountWithCleanup(GlassAiButton);
     expect('.o_glass_ai_button').toHaveCount(0);
@@ -153,6 +212,7 @@ test('the top-bar button is absent when the switch is off or no provider is read
 
 test.tags('muk_web_glass_theme_ai');
 test('the top-bar button is absent without a provider', async () => {
+    mukSystray(false);
     setGlass({ ai_ready: false });
     await mountWithCleanup(GlassAiButton);
     expect('.o_glass_ai_button').toHaveCount(0);
@@ -163,15 +223,77 @@ test('the top-bar button is absent without a provider', async () => {
 // ----------------------------------------------------------------------
 
 test.tags('muk_web_glass_theme_ai');
-test('the result is escaped text with an AI-generated label', async () => {
+test('the result is escaped text with an AI-generated label and its scope', async () => {
     await mountWithCleanup(MainComponentsContainer);
-    getService('dialog').add(GlassAiResult, { title: 'Summary', text: EVIL });
+    getService('dialog').add(GlassAiResult, { title: 'Summary', scope: 'Summary of up to the last 40 messages you can read.', run: async () => EVIL });
+    await animationFrame();
     await animationFrame();
     expect('.o_glass_ai_badge').toHaveText(/AI-generated/);
+    expect('.o_glass_ai_scope').toHaveText(/last 40 messages/);
     expect('.o_glass_ai_text').toHaveText(EVIL);
     expect(queryAll('.o_glass_ai_result img').length).toBe(0);
     expect(window.__glassAiPwn).toBe(undefined);
     expect(queryFirst('.o_glass_ai_result').innerHTML).not.toInclude('<img');
+});
+
+function deferred() {
+    const result = {};
+    result.promise = new Promise((resolve, reject) => Object.assign(result, { resolve, reject }));
+    return result;
+}
+
+test.tags('muk_web_glass_theme_ai');
+test('the result dialog waits, copies, regenerates, and a late answer after Stop is ignored', async () => {
+    const copied = [];
+    patchWithCleanup(browser.navigator.clipboard, { writeText: async (text) => copied.push(text) });
+    await mountWithCleanup(MainComponentsContainer);
+    const answers = [deferred(), deferred(), deferred()];
+    let call = 0;
+    getService('dialog').add(GlassAiResult, { title: 'Summary', run: () => answers[call++].promise });
+    await animationFrame();
+    expect('.o_glass_ai_loading').toHaveCount(1);
+    expect('.o_glass_ai_text').toHaveCount(0);
+    expect('.o_glass_ai_copy').toHaveCount(0);
+    answers[0].resolve('First');
+    await animationFrame();
+    expect('.o_glass_ai_text').toHaveText('First');
+    await click('.o_glass_ai_copy');
+    await animationFrame();
+    expect(copied).toEqual(['First']);
+    await click('.o_glass_ai_regenerate');
+    await animationFrame();
+    expect('.o_glass_ai_loading').toHaveCount(1);
+    await click('.o_glass_ai_stop');
+    await animationFrame();
+    expect('.o_glass_ai_error').toHaveText(/Stopped/);
+    answers[1].resolve('Late');
+    await animationFrame();
+    expect('.o_glass_ai_text').toHaveCount(0);
+    await click('.o_glass_ai_regenerate');
+    answers[2].resolve('Second');
+    await animationFrame();
+    expect('.o_glass_ai_text').toHaveText('Second');
+    expect('.o_glass_ai_note_btn').toHaveCount(0); // no composer to hand the text to
+    await click('.o_glass_ai_close');
+    await animationFrame();
+    expect('.o_glass_ai_result').toHaveCount(0);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('a failed request is shown in the dialog as the server message', async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    getService('dialog').add(GlassAiResult, {
+        title: 'Summary',
+        run: async () => {
+            const error = new RPCError('x');
+            error.data = { message: 'The assistant is not set up yet. Ask an administrator.' };
+            throw error;
+        },
+    });
+    await animationFrame();
+    await animationFrame();
+    expect('.o_glass_ai_error').toHaveText('The assistant is not set up yet. Ask an administrator.');
+    expect('.o_glass_ai_copy').toHaveCount(0);
 });
 
 // ----------------------------------------------------------------------
@@ -186,10 +308,10 @@ const SETTINGS = {
     ],
 };
 
-async function openTab(values = {}) {
+async function openTab(values = {}, glass = { ai_ready: true }) {
     const merged = reactive({ ai_top: true, ai_search: true, ai_chatter: true, ai_discuss: false, ai_provider_id: null, ai_api_key: null, ...values });
     onRpc('res.company', 'glass_ai_settings', () => SETTINGS);
-    const component = await mountWithCleanup(GlassAiTab, { props: { values: merged, company: { id: 1, name: 'Acme' } } });
+    const component = await mountWithCleanup(GlassAiTab, { props: { values: merged, company: { id: 1, name: 'Acme', glass } } });
     await animationFrame();
     return { values: component.props.values };
 }
@@ -212,6 +334,26 @@ test('the AI tab shows the four switches, the providers and an empty password fi
     expect('#o_glass_ai_api_key').toHaveValue('');
     expect('.o_glass_ai_status').toHaveText('A key is stored.');
     expect(document.body.innerHTML).not.toInclude(KEY);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('without a ready provider the tab says that the switched-on features are not active yet', async () => {
+    await openTab({}, { ai_ready: false });
+    expect('.o_glass_ai_banner').toHaveCount(1);
+    expect('.o_glass_ai_banner').toHaveText(/not active yet/);
+    expect(queryAll('.o_glass_toggle input:not([disabled])').length).toBe(4); // switches stay editable: one save sets all
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('the banner is absent with a ready provider or with every switch off', async () => {
+    await openTab({}, { ai_ready: true });
+    expect('.o_glass_ai_banner').toHaveCount(0);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('the banner is absent when every switch is off', async () => {
+    await openTab({ ai_top: false, ai_search: false, ai_chatter: false, ai_discuss: false }, { ai_ready: false });
+    expect('.o_glass_ai_banner').toHaveCount(0);
 });
 
 test.tags('muk_web_glass_theme_ai');
@@ -354,6 +496,44 @@ test('a refused request is a warning and adds no facet', async () => {
 });
 
 test.tags('muk_web_glass_theme_ai');
+test('without a provider the AI chip is muted, explains itself and calls nothing (user)', async () => {
+    setGlass({ ai_ready: false });
+    patchWithCleanup(user, { isSystem: false });
+    const notes = [];
+    mockService('notification', { add: (message, options) => notes.push([String(message), options]) });
+    let called = 0;
+    onRpc('glass.ai', 'search_domain', () => called++);
+    await mountView({ type: 'list', resModel: 'gai.partner' });
+    expect('.o_glass_ai_chip.o_glass_ai_unavailable').toHaveCount(1);
+    expect('.o_glass_ai_chip').toHaveAttribute('aria-disabled', 'true');
+    expect('.o_glass_ai_chip').toHaveAttribute('title', 'AI is not set up yet. Ask an administrator.');
+    expect('.o_glass_ai_chip').toHaveProperty('disabled', false);
+    await click('.o_glass_ai_chip');
+    await animationFrame();
+    expect(called).toBe(0);
+    expect(notes).toHaveLength(1);
+    expect(notes[0][0]).toBe('AI is not set up yet. Ask an administrator.');
+    expect(notes[0][1].buttons).toBe(undefined);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('without a provider an administrator gets a button to the provider setup', async () => {
+    setGlass({ ai_ready: false });
+    patchWithCleanup(user, { isSystem: true });
+    const notes = [];
+    const actions = [];
+    mockService('notification', { add: (message, options) => notes.push([String(message), options]) });
+    mockService('action', { doAction: (action) => actions.push(action) });
+    await mountView({ type: 'list', resModel: 'gai.partner' });
+    await click('.o_glass_ai_chip');
+    await animationFrame();
+    expect(notes[0][0]).toMatch(/no provider is set up yet/);
+    expect(notes[0][1].buttons).toHaveLength(1);
+    notes[0][1].buttons[0].onClick();
+    expect(actions).toEqual(['muk_ai.action_muk_ai_provider']);
+});
+
+test.tags('muk_web_glass_theme_ai');
 test('the AI chip is absent when the search switch is off', async () => {
     setGlass({ ai_search: false });
     await mountView({ type: 'list', resModel: 'gai.partner' });
@@ -375,14 +555,100 @@ test('Summarise opens the answer as escaped, AI-labelled text', async () => {
     const partnerId = pyEnv['res.partner'].create({ name: 'Thread' });
     await start();
     setGlass(); // after start(): the mock environment resets the user
+    rememberNotice(user.userId);
     await openFormView('res.partner', partnerId);
     await contains('.o_glass_ai_summarise').click();
+    await animationFrame();
     await animationFrame();
     expect(calls).toEqual([['res.partner', partnerId]]);
     expect('.o_glass_ai_badge').toHaveCount(1);
     expect('.o_glass_ai_text').toHaveText(EVIL);
+    expect('.o_glass_ai_scope').toHaveText(/last 40 messages/);
     expect(queryAll('.modal img').length).toBe(0);
     expect(window.__glassAiPwn).toBe(undefined);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('the first Summarise shows what leaves the instance once; Cancel sends nothing', async () => {
+    const calls = [];
+    onRpc('glass.ai', 'summarise', ({ args }) => {
+        calls.push(args);
+        return { text: 'Short summary', generated: true };
+    });
+    const pyEnv = await startServer();
+    const partnerId = pyEnv['res.partner'].create({ name: 'Thread' });
+    await start();
+    setGlass();
+    await openFormView('res.partner', partnerId);
+    await waitFor('.o_glass_ai_summarise');
+    expect('.o_glass_ai_summarise').toHaveAttribute('title', /sends the recent messages of this record to the AI provider/);
+    await contains('.o_glass_ai_summarise').click();
+    await animationFrame();
+    expect('.modal').toHaveCount(1);
+    expect('.modal-body').toHaveText(/last 40 messages \(12,000 characters\)/);
+    expect(calls).toHaveLength(0);
+    await click('.modal-footer .btn-secondary'); // Cancel
+    await animationFrame();
+    expect(calls).toHaveLength(0);
+    expect(noticeSeen(user.userId)).toBe(false);
+    await contains('.o_glass_ai_summarise').click();
+    await animationFrame();
+    await click('.modal-footer .btn-primary'); // Summarise
+    await animationFrame();
+    await animationFrame();
+    expect(calls).toEqual([['res.partner', partnerId]]);
+    expect(noticeSeen(user.userId)).toBe(true);
+    expect('.o_glass_ai_text').toHaveText('Short summary');
+    await click('.o_glass_ai_close');
+    await animationFrame();
+    await contains('.o_glass_ai_summarise').click(); // seen: straight to the answer
+    await animationFrame();
+    await animationFrame();
+    expect(calls).toHaveLength(2);
+    expect('.modal-body .o_glass_ai_result').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('Add as internal note fills the note composer and posts nothing', async () => {
+    onRpc('glass.ai', 'summarise', () => ({ text: 'Summary text', generated: true }));
+    let posted = 0;
+    onRpc('/mail/message/post', () => posted++);
+    const pyEnv = await startServer();
+    const partnerId = pyEnv['res.partner'].create({ name: 'Thread' });
+    await start();
+    setGlass();
+    rememberNotice(user.userId);
+    await openFormView('res.partner', partnerId);
+    await contains('.o_glass_ai_summarise').click();
+    await animationFrame();
+    await animationFrame();
+    await click('.o_glass_ai_note_btn');
+    await animationFrame();
+    await animationFrame();
+    expect('.o_glass_ai_result').toHaveCount(0);
+    expect('.o-mail-Composer-input').toHaveValue('Summary text');
+    expect(posted).toBe(0);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('without a provider Summarise is muted, explains itself and calls nothing', async () => {
+    let called = 0;
+    onRpc('glass.ai', 'summarise', () => called++);
+    const notes = [];
+    mockService('notification', { add: (message) => notes.push(String(message)) });
+    const pyEnv = await startServer();
+    const partnerId = pyEnv['res.partner'].create({ name: 'Thread' });
+    await start();
+    setGlass({ ai_ready: false });
+    await openFormView('res.partner', partnerId);
+    await waitFor('.o_glass_ai_summarise');
+    expect('.o_glass_ai_summarise.o_glass_ai_unavailable').toHaveCount(1);
+    expect('.o_glass_ai_summarise').toHaveAttribute('aria-disabled', 'true');
+    await contains('.o_glass_ai_summarise').click();
+    await animationFrame();
+    expect(called).toBe(0);
+    expect('.modal').toHaveCount(0);
+    expect(notes).toHaveLength(1);
 });
 
 test.tags('muk_web_glass_theme_ai');
@@ -394,4 +660,49 @@ test('Summarise is absent when its switch is off', async () => {
     await openFormView('res.partner', partnerId);
     await waitFor('.o-mail-Chatter-sendMessage');
     expect('.o_glass_ai_summarise').toHaveCount(0);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('Add as internal note refuses when the chatter moved to another record', async () => {
+    patchTranslations();
+    const notes = [];
+    const calls = [];
+    const thread = { composer: { composerText: '' } };
+    const fake = {
+        state: { thread: { composer: { composerText: 'other record' } } },
+        glassAiNotification: { add: (message) => notes.push(String(message)) },
+        toggleComposer: (...args) => calls.push(args),
+    };
+    Chatter.prototype.glassAiInsertNote.call(fake, thread, 'Summary text');
+    expect(calls).toHaveLength(0);
+    expect(fake.state.thread.composer.composerText).toBe('other record');
+    expect(thread.composer.composerText).toBe('');
+    expect(notes).toHaveLength(1);
+    // the same record: the text is added after what is written and no composer key of another addon is invented
+    fake.state.thread = thread;
+    Chatter.prototype.glassAiInsertNote.call(fake, thread, 'Summary text');
+    expect(calls).toEqual([['note', { force: true }]]);
+    expect(thread.composer.composerText).toBe('Summary text');
+    expect('notifyInternalFollowers' in fake.state).toBe(false);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('a second click on Summarise does not stack a second notice', async () => {
+    onRpc('glass.ai', 'summarise', () => ({ text: 'x', generated: true }));
+    const pyEnv = await startServer();
+    const partnerId = pyEnv['res.partner'].create({ name: 'Thread' });
+    await start();
+    setGlass();
+    await openFormView('res.partner', partnerId);
+    await waitFor('.o_glass_ai_summarise');
+    await click('.o_glass_ai_summarise');
+    await click('.o_glass_ai_summarise');
+    await animationFrame();
+    expect('.modal').toHaveCount(1);
+    await click('.modal-footer .btn-secondary'); // Cancel
+    await animationFrame();
+    expect('.modal').toHaveCount(0);
+    await click('.o_glass_ai_summarise'); // the guard is released with the dialog
+    await animationFrame();
+    expect('.modal').toHaveCount(1);
 });

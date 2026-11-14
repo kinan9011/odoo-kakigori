@@ -1,6 +1,10 @@
 ``Unreleased``
 --------------
 
+- Added: a chatter position toggle in the chatter header (needs ``muk_web_chatter``;
+  it writes the user's own preference only) and a dashboard colour option in the
+  Colours tab (validated and made readable per mode). The chatter header no longer
+  scrolls: Followers, Attachments and Search stay reachable beside the form.
 - Fixed: the header fits at tablet width (the search is an icon below 1100 px),
   the record form keeps two columns, the dashboard groups its tiles as "Selected
   period" and "Right now" with a labelled chart window and a Retry button, the

@@ -3,13 +3,24 @@
 
     <t t-name="muk_web_glass_theme_ai.Result">
         <Dialog size="'md'" title="props.title">
-            <div class="o_glass_ai_result">
+            <div class="o_glass_ai_result" t-att-aria-busy="state.loading ? 'true' : 'false'">
                 <span class="o_glass_ai_badge"><i class="fa fa-magic" aria-hidden="true"/> AI-generated</span>
-                <p class="o_glass_ai_text" t-esc="props.text"/>
+                <p t-if="props.scope" class="o_glass_ai_scope" t-esc="props.scope"/>
+                <p t-if="state.loading" class="o_glass_ai_loading" role="status">
+                    <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Writing…
+                </p>
+                <p t-elif="state.error" class="o_glass_ai_error" role="alert" t-esc="state.error"/>
+                <p t-else="" class="o_glass_ai_text" t-esc="state.text"/>
                 <p class="o_glass_ai_note">Written by an AI assistant from the messages you can read. Check it before you rely on it.</p>
             </div>
             <t t-set-slot="footer">
-                <button type="button" class="btn btn-secondary" t-on-click="props.close">Close</button>
+                <button t-if="state.loading" type="button" class="btn btn-secondary o_glass_ai_stop" t-on-click="stop">Stop</button>
+                <t t-else="">
+                    <button t-if="state.text" type="button" class="btn btn-secondary o_glass_ai_copy" t-on-click="copy">Copy</button>
+                    <button t-if="state.text and props.onInsertNote" type="button" class="btn btn-secondary o_glass_ai_note_btn" t-on-click="addNote">Add as internal note</button>
+                    <button type="button" class="btn btn-secondary o_glass_ai_regenerate" t-on-click="generate">Regenerate</button>
+                </t>
+                <button type="button" class="btn btn-primary o_glass_ai_close" t-on-click="props.close">Close</button>
             </t>
         </Dialog>
     </t>

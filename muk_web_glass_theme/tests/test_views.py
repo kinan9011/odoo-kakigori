@@ -12,6 +12,7 @@ LOGIN = MODULE / 'static/src/login/login.scss'
 VIEW_FILES = {
     'bridge.scss', 'calendar.scss', 'chatter.scss', 'control_panel.scss', 'discuss.scss',
     'form.scss', 'kanban.scss', 'list.scss', 'misc.scss', 'settings.scss',
+    'chatter_position.js', 'chatter_position.xml',  # W12 (BL-041): the one component of this folder
 }
 # Blurred chrome surfaces per file (the performance budget: never on repeated rows / cards / messages).
 BLUR_LAYERS = {
@@ -32,6 +33,7 @@ class TestGlassViewSources(TransactionCase):
 
     def test_view_file_set_is_pinned(self):
         self.assertEqual({p.name for p in VIEWS.iterdir()}, VIEW_FILES)
+        self.assertNotRegex((VIEWS / 'chatter_position.js').read_text(), r'localStorage|innerHTML|fetch\(|https?://')
 
     def test_no_data_leaks_or_external_references(self):
         for path in [*VIEWS.glob('*.scss'), LOGIN]:
@@ -68,7 +70,8 @@ class TestGlassViewSources(TransactionCase):
             strip_comments(p.read_text()).count('!important') for p in [*VIEWS.glob('*.scss'), LOGIN]
         )
         # Bootstrap / mail / core utilities carry !important (and one inline style): every use is commented in the SCSS.
-        self.assertLessEqual(count, 24, count)
+        # W12 (BL-038): +4 in chatter.scss, each against a core utility (.overflow-x-auto, .my-2, .me-1, .pe-2).
+        self.assertLessEqual(count, 28, count)
 
     def test_focus_is_never_removed(self):
         for path in VIEWS.glob('*.scss'):

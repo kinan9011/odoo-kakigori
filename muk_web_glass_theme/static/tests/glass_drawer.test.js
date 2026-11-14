@@ -82,6 +82,8 @@ beforeEach(() => {
     applyPreview(ROOT, STORED);
     ROOT.style.removeProperty('--glass-acc-light');
     ROOT.style.removeProperty('--glass-acc-dark');
+    ROOT.style.removeProperty('--glass-dash-light');
+    ROOT.style.removeProperty('--glass-dash-dark');
     delete window.__glassPwn;
 });
 
@@ -97,6 +99,8 @@ afterEach(() => {
     ROOT.style.removeProperty('--glass-acc-dark');
     ROOT.style.removeProperty('--glass-acc-fg-light');
     ROOT.style.removeProperty('--glass-acc-fg-dark');
+    ROOT.style.removeProperty('--glass-dash-light');
+    ROOT.style.removeProperty('--glass-dash-dark');
     shellState.menuLayout = attrBackup.shell;
 });
 
@@ -364,6 +368,61 @@ test('Colours tab: a pale or very dark custom accent shows an error and blocks S
     await animationFrame();
     expect('.o_glass_hex_error').toHaveCount(0);
     expect('.o_glass_drawer_save').toHaveProperty('disabled', false);
+});
+
+test.tags('muk_web_glass_theme');
+test('Colours tab: the dashboard colour previews clamped per mode, validates the format and survives templates', async () => {
+    await openDrawer();
+    await tap('#o_glass_tab_colours');
+    expect('#o_glass_hex_dash').toHaveCount(1);
+    await tap('#o_glass_hex_dash');
+    await edit('#12');
+    await animationFrame();
+    expect('#o_glass_hex_dash').toHaveAttribute('aria-invalid', 'true');
+    expect('.o_glass_hex_error').toHaveText(/hex colour/);
+    expect('.o_glass_drawer_save').toHaveProperty('disabled', true);
+    expect(ROOT.style.getPropertyValue('--glass-dash-light')).toBe('');
+    await edit('#fff;}body{display:none}');
+    await animationFrame();
+    expect(ROOT.style.getPropertyValue('--glass-dash-light')).toBe('');
+    // a pale colour is not an error (one value serves both modes): it is shown per mode in a readable shade
+    await edit('#ffee00');
+    await animationFrame();
+    expect('.o_glass_hex_error').toHaveCount(0);
+    expect('.o_glass_drawer_save').toHaveProperty('disabled', false);
+    expect(ROOT.style.getPropertyValue('--glass-dash-light')).toBe('#5e5700');
+    expect(ROOT.style.getPropertyValue('--glass-dash-dark')).toBe('#ffee00');
+    expect('.o_glass_dash_colour .o_glass_chip').toHaveText('In use');
+    // it is its own option: a template does not drop it, "Follow the accent" does
+    await tap(tile('accent_template:forest'));
+    expect(ROOT.style.getPropertyValue('--glass-dash-dark')).toBe('#ffee00');
+    await tap('.o_glass_dash_clear');
+    expect(ROOT.style.getPropertyValue('--glass-dash-light')).toBe('');
+    expect('#o_glass_hex_dash').toHaveValue('');
+});
+
+test.tags('muk_web_glass_theme');
+test('Save sends the dashboard colour and adopts the answer', async () => {
+    onSave((args) => Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])));
+    await openDrawer({ accent_custom_dash: '#123456' });
+    await tap('#o_glass_tab_colours');
+    expect('#o_glass_hex_dash').toHaveValue('#123456');
+    await tap('#o_glass_hex_dash');
+    await edit('#7c2d12');
+    await animationFrame();
+    await tap('.o_glass_drawer_save');
+    await animationFrame();
+    expect(saved).toHaveLength(1);
+    expect(saved[0][1].glass_accent_custom_dash).toBe('#7c2d12');
+    expect(company.glass.accent_custom_dash).toBe('#7c2d12');
+    expect(ROOT.style.getPropertyValue('--glass-dash-light')).toBe('#7c2d12');
+});
+
+test.tags('muk_web_glass_theme');
+test('toServerVals sends an empty dashboard colour as false', () => {
+    expect(SAVE_KEYS).toInclude('accent_custom_dash');
+    expect(toServerVals(pickOptions({})).glass_accent_custom_dash).toBe(false);
+    expect(toServerVals(pickOptions({ accent_custom_dash: '#abc' })).glass_accent_custom_dash).toBe('#abc');
 });
 
 test.tags('muk_web_glass_theme');

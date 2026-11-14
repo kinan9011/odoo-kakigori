@@ -2,8 +2,6 @@
 // Surfaces use the same tokens as the rest of the theme, so every variant, accent and the dark mode apply.
 
 :root[data-glass-variant] {
-    --dash: var(--acc);
-
     .o_glass_dashboard {
         display: flex;
         flex-direction: column;

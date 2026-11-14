@@ -3,6 +3,10 @@
 
     <t t-name="muk_web_glass_theme_ai.Tab">
         <div class="o_glass_ai_tab">
+            <div t-if="inactive" class="o_glass_ai_banner" role="status">
+                <i class="fa fa-info-circle" aria-hidden="true"/>
+                <span>AI is switched on but not active yet: no provider is ready. Choose a provider and add its key below, then save. People see "AI is not set up yet" until then.</span>
+            </div>
             <p class="o_glass_drawer_hint">The assistant uses the provider and models of MuK AI. Every call runs with the rights of the person who asks, is limited per user and is logged without its content.</p>
             <div t-foreach="rows" t-as="row" t-key="row[0]" class="o_glass_toggle">
                 <div class="form-check form-switch">

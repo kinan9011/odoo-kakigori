@@ -9,7 +9,7 @@ import { AI_FLAGS, API_KEY } from './ai';
 /** The four switches of the tab (design: aiTop, aiSearch, aiChatter, aiDiscuss). */
 export function aiRows() {
     return [
-        ['ai_top', _t('AI button in the top bar'), _t('Opens the AI assistant from anywhere.')],
+        ['ai_top', _t('AI button in the top bar'), _t('Opens the AI assistant from anywhere. Hidden while MuK AI shows its own button.')],
         ['ai_search', _t('AI in the search bar'), _t('Describe a filter in plain words; AI builds the domain.')],
         ['ai_chatter', _t('Summarise in the chatter'), _t('Summarise sends the record messages to the AI provider. Off by default.')],
         ['ai_discuss', _t('Draft replies in Discuss'), _t('Suggests a reply you can edit before sending.')],
@@ -45,6 +45,12 @@ export class GlassAiTab extends Component {
             }
             this.state.loaded = true;
         });
+    }
+
+    /** Switched on but nothing works yet: no provider is ready (BL-039). `ai_ready` is the saved state of the company. */
+    get inactive() {
+        const glass = this.props.company?.glass;
+        return glass?.ai_ready !== true && AI_FLAGS.some((flag) => this.props.values[flag] === true);
     }
 
     get selectedProvider() {

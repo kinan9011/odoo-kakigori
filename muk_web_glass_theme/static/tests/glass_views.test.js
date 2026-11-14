@@ -1,14 +1,18 @@
 import { after, describe, expect, test } from '@odoo/hoot';
 import { animationFrame } from '@odoo/hoot-mock';
-import { queryAll, queryFirst } from '@odoo/hoot-dom';
+import { click, queryAll, queryFirst, waitFor } from '@odoo/hoot-dom';
 
+import { user } from '@web/core/user';
 import { session } from '@web/session';
 
 import {
     defineModels,
     fields,
+    makeServerError,
     models,
     mountView,
+    onRpc,
+    patchTranslations,
     patchWithCleanup,
 } from '@web/../tests/web_test_helpers';
 
@@ -23,6 +27,8 @@ import {
 
 import '@muk_web_chatter/views/form/form_compiler';
 import '@muk_web_chatter/views/form/form_renderer';
+import '@muk_web_glass_theme/webclient/views/chatter_position';
+import { Chatter } from '@mail/chatter/web_portal/chatter';
 
 describe.current.tags('desktop');
 
@@ -240,4 +246,113 @@ test('chatter below: flat card under the sheet, no aside', async () => {
     const card = queryFirst('.o-isInFormSheetBg');
     expect(blurOf(card)).toBe('none');
     expect(css(card, 'borderTopWidth')).toBe('1px');
+});
+
+// ---------------------------------------------------------------------------
+// Chatter position toggle and header (BL-041, BL-038)
+// ---------------------------------------------------------------------------
+
+test.tags('muk_web_glass_theme');
+test('the chatter header never scrolls beside the form: every tool is reachable inside the aside', async () => {
+    setVariant();
+    await openChatter('side');
+    await waitFor('.o-mail-Chatter-topbar');
+    const aside = queryFirst('.o-mail-Form-chatter.o-aside');
+    const topbar = queryFirst('.o-mail-Chatter-topbar');
+    expect(topbar.scrollWidth).not.toBeGreaterThan(topbar.clientWidth);
+    expect(css(topbar, 'overflowX')).toBe('visible');
+    const right = aside.getBoundingClientRect().right;
+    for (const selector of ['.o-mail-Followers-button', '.o-mail-Chatter-attachFiles', '[aria-label="Search Messages"]', '.o_glass_chatter_pos']) {
+        const button = queryFirst(selector);
+        expect(Boolean(button)).toBe(true);
+        expect(Math.round(button.getBoundingClientRect().right)).not.toBeGreaterThan(Math.round(right));
+    }
+});
+
+test.tags('muk_web_glass_theme');
+test('the chatter header fits below the form too', async () => {
+    setVariant();
+    await openChatter('bottom');
+    await waitFor('.o-isInFormSheetBg .o-mail-Chatter-topbar');
+    const topbar = queryFirst('.o-isInFormSheetBg .o-mail-Chatter-topbar');
+    expect(topbar.scrollWidth).not.toBeGreaterThan(topbar.clientWidth);
+    expect('.o-isInFormSheetBg .o_glass_chatter_pos').toHaveCount(1);
+    expect('.o-isInFormSheetBg .o_glass_chatter_pos').toHaveAttribute('aria-label', 'Show the chatter beside the form');
+});
+
+test.tags('muk_web_glass_theme');
+test('the toggle needs muk_web_chatter: without its session value there is no button', async () => {
+    setVariant();
+    await openChatter(undefined);
+    await waitFor('.o-mail-Chatter-topbar');
+    expect('.o-mail-Chatter-topbar').toHaveCount(1);
+    expect('.o_glass_chatter_pos').toHaveCount(0);
+});
+
+test.tags('muk_web_glass_theme');
+test('the toggle writes only the own preference, then the chatter moves below the form', async () => {
+    setVariant();
+    const writes = [];
+    onRpc('res.users', 'write', ({ args }) => {
+        writes.push(args);
+        return true;
+    });
+    await openChatter('side');
+    await waitFor('.o_glass_chatter_pos');
+    expect('.o-mail-Form-chatter.o-aside').toHaveCount(1);
+    expect('.o_glass_chatter_pos').toHaveAttribute('aria-label', 'Show the chatter below the form');
+    await click('.o_glass_chatter_pos');
+    await animationFrame();
+    await animationFrame();
+    expect(writes).toEqual([[[user.userId], { chatter_position: 'bottom' }]]);
+    expect(session.chatter_position).toBe('bottom');
+    expect(queryAll('.o-mail-Form-chatter.o-aside:not(.o-isInFormSheetBg)')).toHaveLength(0);
+    expect('.o-isInFormSheetBg').toHaveCount(1);
+    // and back: still one write per click, always the same single field of the same single record
+    await click('.o-isInFormSheetBg .o_glass_chatter_pos');
+    await animationFrame();
+    await animationFrame();
+    expect(writes).toHaveLength(2);
+    expect(writes[1]).toEqual([[user.userId], { chatter_position: 'side' }]);
+    expect('.o-mail-Form-chatter.o-aside').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme');
+test('a failed write leaves the layout and the session value alone', async () => {
+    setVariant();
+    onRpc('res.users', 'write', () => {
+        throw makeServerError({ message: 'denied' });
+    });
+    await openChatter('side');
+    await waitFor('.o_glass_chatter_pos');
+    await click('.o_glass_chatter_pos');
+    await animationFrame();
+    await animationFrame();
+    expect(session.chatter_position).toBe('side');
+    expect('.o-mail-Form-chatter.o-aside').toHaveCount(1);
+    expect('.o_glass_chatter_pos').toHaveProperty('disabled', false);
+});
+
+test.tags('muk_web_glass_theme');
+test('once the preference is saved, a failing reload is not reported as a failed save', async () => {
+    patchTranslations();
+    patchWithCleanup(session, { chatter_position: 'side' });
+    const notes = [];
+    const fake = {
+        glassPosState: { busy: false },
+        glassChatterPositionVisible: true,
+        glassChatterPositionNext: 'bottom',
+        glassPosOrm: { write: async () => true },
+        glassPosAction: {
+            doAction: async () => {
+                throw new Error('reload refused');
+            },
+        },
+        glassPosNotification: { add: (message) => notes.push(String(message)) },
+    };
+    await Chatter.prototype.glassToggleChatterPosition.call(fake);
+    expect(session.chatter_position).toBe('bottom');
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatch(/^Saved\./);
+    expect(fake.glassPosState.busy).toBe(false);
 });

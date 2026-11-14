@@ -204,6 +204,9 @@ PWA_COLOR_REGEX = re.compile(r'#[0-9a-fA-F]{6}')
 GLASS_HEX_FIELDS = (
     'glass_accent_custom_light',
     'glass_accent_custom_dark',
+    # W12 (design ``cDash``): one colour of the dashboard (eyebrow, last bar). Not clamped here (one value serves both
+    # modes); the client clamps it per mode with the accent maths (``glass_accent.js``).
+    'glass_accent_custom_dash',
 )
 
 GLASS_FONT_SIZE_RANGE = (12, 16)
@@ -222,6 +225,7 @@ GLASS_DEFAULTS = {
     'glass_accent_template': 'ocean',
     'glass_accent_custom_light': False,
     'glass_accent_custom_dark': False,
+    'glass_accent_custom_dash': False,
     'glass_font_size': 13,
     'glass_rec_preview': True,
     'glass_print_preview': True,
@@ -394,6 +398,12 @@ class ResCompany(models.Model):
     glass_accent_custom_dark = fields.Char(
         string='Glass Custom Accent (Dark)',
         help='Hex color (#rgb or #rrggbb). Empty uses the accent template.',
+        groups='base.group_system',
+    )
+
+    glass_accent_custom_dash = fields.Char(
+        string='Glass Dashboard Colour',
+        help='Hex color (#rgb or #rrggbb) of the dashboard. Empty follows the accent.',
         groups='base.group_system',
     )
 
@@ -658,9 +668,11 @@ class ResCompany(models.Model):
         """Return the custom accent ``value`` of option ``name`` (``..._light`` / ``..._dark``), made readable.
 
         A colour below AA on the worst surface of its mode is darkened (light) or lightened (dark) with the same hue;
-        a readable one is returned unchanged (``contrast_math.clamp_accent``).
+        a readable one is returned unchanged (``contrast_math.clamp_accent``). The dashboard colour is one value for both
+        modes: it is returned as is and clamped per mode at the client.
         """
-        return clamp_accent(value, name.rsplit('_', 1)[1])
+        mode = name.rsplit('_', 1)[1]
+        return clamp_accent(value, mode) if mode in ('light', 'dark') else value
 
     @api.model
     def _glass_text_error(self, name: str, value):

@@ -130,6 +130,7 @@ export class ThemeDrawer extends Component {
             hex: {
                 light: this.snapshot.accent_custom_light,
                 dark: this.snapshot.accent_custom_dark,
+                dash: this.snapshot.accent_custom_dash,
             },
             ext: Object.fromEntries(
                 this.extensions.flatMap((ext) => ext.keys || []).map((key) => [key, this.company?.glass?.[key] ?? null])
@@ -174,6 +175,11 @@ export class ThemeDrawer extends Component {
         ];
     }
 
+    /** Dashboard colour (BL-044): its own option, independent of the template and of the two custom accents. */
+    get dashRow() {
+        return { mode: 'dash', label: _t('Dashboard colour'), fallback: '#2f5bd3' };
+    }
+
     /** "n / 12" counter under the short name. */
     get shortLen() {
         return `${[...(this.state.draft.pwa_short_name || '')].length} / ${TEXT_LIMITS.pwa_short_name}`;
@@ -210,7 +216,7 @@ export class ThemeDrawer extends Component {
         if (this.hexInvalid(mode)) {
             return _t('Use a hex colour such as #2f5bd3.');
         }
-        if (this.hexLowContrast(mode)) {
+        if (mode !== 'dash' && this.hexLowContrast(mode)) {
             return mode === 'light'
                 ? _t('This colour is too light to read on the light theme. Pick a darker one.')
                 : _t('This colour is too dark to read on the dark theme. Pick a lighter one.');
@@ -277,6 +283,7 @@ export class ThemeDrawer extends Component {
             this.extensionsValid &&
             !this.hexError('light') &&
             !this.hexError('dark') &&
+            !this.hexError('dash') &&
             !this.urlInvalid &&
             !this.pwa.colours.some(([key]) => !isHex6(this.state.draft[key])) &&
             !Object.keys(TEXT_LIMITS).some((key) => this.textInvalid(key))
@@ -331,6 +338,13 @@ export class ThemeDrawer extends Component {
     clearCustom() {
         Object.assign(this.state.draft, { accent_custom_light: '', accent_custom_dark: '' });
         Object.assign(this.state.hex, { light: '', dark: '' });
+    }
+
+    clearDash() {
+        this.state.draft.accent_custom_dash = '';
+        this.state.hex.dash = '';
+        this.state.error = '';
+        this.preview();
     }
 
     onToggle(key, ev) {
@@ -406,6 +420,8 @@ export class ThemeDrawer extends Component {
     reset() {
         Object.assign(this.state.draft, presetValues(this.state.draft.variant), keepNonPreset(this.state.draft));
         this.clearCustom();
+        this.state.draft.accent_custom_dash = '';
+        this.state.hex.dash = '';
         this.state.error = '';
         this.preview();
     }

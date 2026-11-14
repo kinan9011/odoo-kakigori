@@ -325,6 +325,21 @@ in the answer marks a total that needed a conversion, and the cards then read "c
 answer depends on the user's rights, record rules, companies, language and time zone. `get_data` is `@api.readonly`, the client
 keeps an answer for 30 seconds per period and company set, and a failed call shows a Retry button.
 
+### Dashboard colour
+
+**Colours** tab, section *Dashboard colour* (`glass_accent_custom_dash`, one hex value, empty = follow the accent). It sets the
+token `--dash`, used for the date line, the last bar and its label. It is independent of the template and of the two
+custom accents, validated like them (`#rgb` / `#rrggbb`, system administrators only) and made readable per mode at the
+client with the same maths as the accent clamp (`clampAccent`, tests keep it equal to `contrast_math.clamp_accent`), so a
+pale colour shows darker in light mode. `tests/contrast.py` checks the token for every variant, mode and surface.
+
+## Chatter position
+
+When `muk_web_chatter` is installed, the chatter header has a button that moves the chatter beside the form or below it. It
+only writes the user's own `chatter_position` preference (nothing else, nothing stored by the theme) and reloads the current
+view; the button is hidden on small screens and without `muk_web_chatter`. The header never scrolls: beside the form the
+tools (search, notifications, attachments, followers, this button) sit on a second row.
+
 ## Extension point for other addons: `glass_drawer_tabs`
 
 An addon can add a tab to the theme drawer by registering `{ label, span, component, keys, valid? }` in the

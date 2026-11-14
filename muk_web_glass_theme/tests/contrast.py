@@ -17,10 +17,10 @@ import sys
 from pathlib import Path
 
 try:
-    from ..contrast_math import ACC_SOFT_ALPHA, AA_TEXT, contrast, luminance, over, to_gamma, to_linear
+    from ..contrast_math import ACC_SOFT_ALPHA, AA_TEXT, clamp_accent, contrast, hex_to_rgb, luminance, over, to_gamma, to_linear
 except ImportError:  # run as a script: python3 muk_web_glass_theme/tests/contrast.py
     sys.path.insert(0, str(Path(__file__).parents[1]))
-    from contrast_math import ACC_SOFT_ALPHA, AA_TEXT, contrast, luminance, over, to_gamma, to_linear
+    from contrast_math import ACC_SOFT_ALPHA, AA_TEXT, clamp_accent, contrast, hex_to_rgb, luminance, over, to_gamma, to_linear
 
 SCSS = (Path(__file__).parents[1] / 'static/src/scss/primary_variables.scss').read_text()
 OKLCH = re.compile(r'oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:/\s*([\d.]+))?\s*\)')
@@ -29,6 +29,8 @@ VARIANTS = ('clear', 'aurora', 'graphite')
 MODES = ('light', 'dark')
 SURFACES = ('glass', 'glass-2', 'card', 'pop')
 AA_UI = 3.0
+# W12: colours an admin may pick as the dashboard colour (``glass_accent_custom_dash``); the client clamps each per mode.
+CUSTOM_DASH_EDGES = ('#ffff00', '#ffffff', '#000000', '#808080', '#00ff00', '#101010', '#ffee00', '#2f5bd3', '#8fb0ff', '#ff00ff')
 
 
 def _pairs(block: str) -> dict:
@@ -145,6 +147,13 @@ def matrix():
                         yield variant, mode, key, f'fg on acc-soft/{surface}', where, contrast(fg, soft), AA_TEXT
                         # focus ring / checkbox / tab underline / switch: --acc against the surface it sits on (1.4.11)
                         yield variant, mode, key, f'acc indicator on {surface}', where, contrast(acc, under), AA_UI
+                        # W12 ``--dash`` (= --acc until a dashboard colour is set): the eyebrow and the last-bar label are
+                        # text, the last bar is a graphic (1.4.11)
+                        yield variant, mode, key, f'dash text on {surface}', where, contrast(acc, under), AA_TEXT
+                        yield variant, mode, key, f'dash fill on {surface}', where, contrast(acc, under), AA_UI
+                    for edge in CUSTOM_DASH_EDGES:
+                        dash = hex_to_rgb(clamp_accent(edge, mode))
+                        yield variant, mode, None, f'custom dash text on {surface}', f'{where}/{edge}', contrast(dash, under), AA_TEXT
             for key, hue, chroma in accent_templates():
                 acc = accent_rgb(tokens, hue, chroma)
                 yield variant, mode, key, 'acc-fg on acc', 'any', contrast(accent_fg_rgb(mode), acc), AA_TEXT

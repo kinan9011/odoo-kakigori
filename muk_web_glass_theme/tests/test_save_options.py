@@ -92,6 +92,7 @@ class TestSaveOptions(TransactionCase):
             'glass_accent_template': 'forest',
             'glass_accent_custom_light': '#112233',
             'glass_accent_custom_dark': '#ABC',
+            'glass_accent_custom_dash': '#c2410c',
             'glass_font_size': 15,
             'glass_rec_preview': False,
             'glass_print_preview': False,

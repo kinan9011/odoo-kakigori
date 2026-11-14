@@ -8,7 +8,7 @@ from odoo.tests.common import HttpCase, new_test_user
 
 GLASS_KEYS = {
     'variant', 'menu', 'topbar', 'tabs', 'buttons', 'checkbox', 'radio', 'field', 'popup_anim',
-    'accent_template', 'accent_custom_light', 'accent_custom_dark', 'font_size',
+    'accent_template', 'accent_custom_light', 'accent_custom_dark', 'accent_custom_dash', 'font_size',
     'rec_preview', 'print_preview', 'line_search', 'bookmarks', 'lang_switch',
     # W6
     'brand_name', 'help_url', 'debrand', 'debrand_title', 'debrand_powered', 'debrand_email', 'debrand_menu',

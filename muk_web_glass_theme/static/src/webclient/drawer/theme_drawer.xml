@@ -118,6 +118,31 @@
                         </div>
                         <p class="o_glass_drawer_hint">Picking a custom colour overrides the template. Click a template to go back.</p>
                     </section>
+                    <section class="o_glass_drawer_section o_glass_custom o_glass_dash_colour">
+                        <div class="o_glass_custom_head">
+                            <h3 class="o_glass_drawer_label" id="o_glass_sec_dash">Dashboard colour</h3>
+                            <span t-if="state.draft.accent_custom_dash" class="o_glass_chip">In use</span>
+                        </div>
+                        <div class="o_glass_custom_row">
+                            <label class="o_glass_custom_label" for="o_glass_hex_dash" t-esc="dashRow.label"/>
+                            <input type="text" class="o_glass_hex" id="o_glass_hex_dash"
+                                inputmode="text" maxlength="7" spellcheck="false" autocomplete="off"
+                                placeholder="#rrggbb"
+                                t-att-value="state.hex.dash"
+                                t-att-class="{ 'is-invalid': hexError('dash') }"
+                                t-att-aria-invalid="hexError('dash') ? 'true' : 'false'"
+                                t-att-aria-describedby="hexError('dash') ? 'o_glass_hex_err_dash' : null"
+                                t-on-input="(ev) => this.onHex('dash', ev)"/>
+                            <input type="color" class="o_glass_color" t-att-value="pickerValue(dashRow)"
+                                t-att-aria-label="dashRow.label"
+                                t-on-input="(ev) => this.onHex('dash', ev)"/>
+                            <button t-if="state.draft.accent_custom_dash" type="button" class="btn btn-link o_glass_dash_clear"
+                                t-on-click="clearDash">Follow the accent</button>
+                            <span t-if="hexError('dash')" class="o_glass_hex_error" role="alert"
+                                id="o_glass_hex_err_dash" t-esc="hexError('dash')"/>
+                        </div>
+                        <p class="o_glass_drawer_hint">Colours the date and the last bar on the dashboard. Empty follows the accent. It is adjusted per light and dark mode so it stays readable.</p>
+                    </section>
                 </t>
 
                 <!-- Fonts (W7): bundled families + size scale -->

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="mail.Chatter" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o-mail-Followers')]" position="after">
+            <button t-if="glassChatterPositionVisible" type="button"
+                class="o_glass_chatter_pos btn btn-link text-action px-1"
+                t-att-title="glassChatterPositionLabel" t-att-aria-label="glassChatterPositionLabel"
+                t-att-disabled="glassPosState.busy" t-on-click="glassToggleChatterPosition">
+                <i class="fa fa-fw" t-att-class="glassChatterPositionIcon" aria-hidden="true"/>
+            </button>
+        </xpath>
+    </t>
+
+</templates>

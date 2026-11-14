@@ -6,7 +6,7 @@ import { patch } from '@web/core/utils/patch';
 import { useService } from '@web/core/utils/hooks';
 import { SearchBar } from '@web/search/search_bar/search_bar';
 
-import { MAX_SEARCH_TEXT, aiErrorMessage, useGlassAi } from './ai';
+import { MAX_SEARCH_TEXT, aiErrorMessage, notifyUnavailable, useGlassAi } from './ai';
 
 /**
  * Plain-language search: the text of the search box goes to the server, which asks the model for a domain
@@ -21,18 +21,32 @@ patch(SearchBar.prototype, {
         this.glassAiState = useState({ busy: false });
         this.glassAiOrm = useService('orm');
         this.glassAiNotification = useService('notification');
+        this.glassAiAction = useService('action');
     },
 
+    /** Shown while the company switch is on; without a provider it is muted and explains itself (BL-039). */
     get glassAiVisible() {
-        return this.glassAiOn('ai_search');
+        return this.glassAiOn.enabled('ai_search');
+    },
+
+    get glassAiReady() {
+        return this.glassAiOn.ready();
+    },
+
+    get glassAiTitle() {
+        return this.glassAiReady ? _t('Describe a filter in plain words') : _t('AI is not set up yet. Ask an administrator.');
     },
 
     get glassAiDisabled() {
         const text = (this.state.query || '').trim();
-        return this.glassAiState.busy || !text || text.length > MAX_SEARCH_TEXT;
+        return this.glassAiState.busy || (this.glassAiReady && (!text || text.length > MAX_SEARCH_TEXT));
     },
 
     async glassAiSearch() {
+        if (!this.glassAiReady) {
+            notifyUnavailable(this.glassAiNotification, this.glassAiAction, _t('AI search'));
+            return;
+        }
         const text = (this.state.query || '').trim();
         const resModel = this.env.searchModel?.resModel;
         if (this.glassAiDisabled || typeof resModel !== 'string') {

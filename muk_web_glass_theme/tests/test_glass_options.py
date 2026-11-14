@@ -61,7 +61,7 @@ class TestGlassOptions(TransactionCase):
 
     def test_defaults_equal_design(self):
         values = self.company._glass_clean()
-        self.assertEqual(values, GLASS_DEFAULTS | {n: '' for n in ('glass_accent_custom_light', 'glass_accent_custom_dark')})
+        self.assertEqual(values, GLASS_DEFAULTS | {n: '' for n in ('glass_accent_custom_light', 'glass_accent_custom_dark', 'glass_accent_custom_dash')})
         self.assertEqual(set(values), set(GLASS_FIELDS))
         self.assertEqual(values['glass_font_size'], 13)
         self.assertTrue(all(values[b] is GLASS_DEFAULTS[b] for b in GLASS_BOOLEANS))

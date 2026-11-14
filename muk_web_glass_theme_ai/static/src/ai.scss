@@ -72,6 +72,30 @@
         overflow-wrap: anywhere;
     }
 
+    .o_glass_ai_scope { margin: 0; color: var(--muted); font-size: calc(12px * var(--fz)); }
+    .o_glass_ai_loading { margin: 0; color: var(--muted); }
+    .o_glass_ai_error { margin: 0; color: var(--bad); }
+
+    // Switched on but no provider: quiet, not accent-coloured, still clickable (it explains itself)
+    .o_glass_ai_chip.o_glass_ai_unavailable,
+    .o_glass_ai_summarise.o_glass_ai_unavailable {
+        color: var(--muted);
+        &:hover:not(:disabled) { color: var(--fg); background: var(--hover); }
+    }
+
+    .o_glass_ai_banner {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm);
+        background: var(--warn-s);
+        color: var(--fg);
+        font-size: calc(12.5px * var(--fz));
+        .fa { margin-top: 2px; color: var(--warn); }
+    }
+
     .o_glass_ai_note { margin: 0; color: var(--muted); font-size: calc(12px * var(--fz)); }
 
     .o_glass_ai_tab { display: flex; flex-direction: column; gap: 12px; }

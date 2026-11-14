@@ -80,6 +80,12 @@ class ResConfigSettings(models.TransientModel):
         groups='base.group_system',
     )
 
+    glass_accent_custom_dash = fields.Char(
+        related='company_id.glass_accent_custom_dash',
+        readonly=False,
+        groups='base.group_system',
+    )
+
     glass_font_size = fields.Integer(
         related='company_id.glass_font_size',
         readonly=False,

@@ -4,6 +4,7 @@ import {
     accentContrastOk,
     accentForeground,
     applyGlassAccent,
+    clampAccent,
     hexLuminance,
 } from '@muk_web_glass_theme/core/glass_accent';
 
@@ -107,5 +108,60 @@ test.tags('muk_web_glass_theme');
 test('accentContrastOk follows the server rule for pale and dark accents', () => {
     for (const [value, mode, ok] of ACCENT_CASES) {
         expect(accentContrastOk(value, mode)).toBe(ok);
+    }
+});
+
+// Same table as the one `test_js_clamp_fixtures_equal_the_python_clamp` reads: [colour, mode, clamped colour].
+// Server (`contrast_math.clamp_accent`) and browser (`clampAccent`) must agree.
+const CLAMP_CASES = [
+    ['#ffee00', 'light', '#5e5700'],
+    ['#ffff00', 'light', '#595900'],
+    ['#ffffff', 'light', '#565656'],
+    ['#2f5bd3', 'light', '#274eb6'],
+    ['#00ff00', 'light', '#006400'],
+    ['#ff00ff', 'light', '#960096'],
+    ['#101010', 'dark', '#b7b7b7'],
+    ['#000000', 'dark', '#b7b7b7'],
+    ['#2f5bd3', 'dark', '#acb4e6'],
+    ['#808080', 'dark', '#b7b7b7'],
+    ['#ffee00', 'dark', '#ffee00'],
+    ['#101010', 'light', '#101010'],
+    ['#82c9b0', 'light', '#3a5d51'],
+    ['#b791f7', 'dark', '#c4a8f8'],
+    ['#0ed9c5', 'light', '#026057'],
+    ['#ee6617', 'dark', '#f29f89'],
+    ['#7f83d4', 'light', '#4f5187'],
+    ['#1a8c82', 'dark', '#9fbdb9'],
+];
+
+test.tags('muk_web_glass_theme');
+test('clampAccent equals the server clamp and keeps readable colours', () => {
+    for (const [value, mode, expected] of CLAMP_CASES) {
+        expect(clampAccent(value, mode)).toBe(expected);
+        expect(accentContrastOk(clampAccent(value, mode), mode)).toBe(true);
+    }
+    expect(clampAccent('#abc', 'dark')).toBe('#abc');
+});
+
+test.tags('muk_web_glass_theme');
+test('dashboard colour is set per mode, clamped, and removed when empty', () => {
+    const el = apply({ accent_custom_dash: '#ffee00' });
+    expect(el.style.getPropertyValue('--glass-dash-light')).toBe('#5e5700');
+    expect(el.style.getPropertyValue('--glass-dash-dark')).toBe('#ffee00');
+    applyGlassAccent(el, { accent_custom_dash: '' });
+    expect(el.style.getPropertyValue('--glass-dash-light')).toBe('');
+    expect(el.style.getPropertyValue('--glass-dash-dark')).toBe('');
+    applyGlassAccent(el, { accent_custom_dash: '#123456' });
+    applyGlassAccent(el, undefined);
+    expect(el.getAttribute('style') || '').toBe('');
+});
+
+test.tags('muk_web_glass_theme');
+test('a malicious dashboard colour never reaches the style', () => {
+    for (const value of ['red', '#12345', '#fff;}body{display:none}', 'url(https://evil.example/x)', 'var(--acc)', ' #fff', '#fff\n', 5, ['#fff'], null]) {
+        const el = apply({ accent_custom_dash: value });
+        expect(el.style.getPropertyValue('--glass-dash-light')).toBe('');
+        expect(el.style.getPropertyValue('--glass-dash-dark')).toBe('');
+        expect(el.getAttribute('style') || '').toBe('');
     }
 });

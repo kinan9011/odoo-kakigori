@@ -2,15 +2,14 @@ import { _t } from '@web/core/l10n/translation';
 import { useService } from '@web/core/utils/hooks';
 import { registerComposerAction } from '@mail/core/common/composer_actions';
 
-import { aiErrorMessage, glassAiOn } from './ai';
+import { aiErrorMessage, appendText, glassAiOn } from './ai';
 
 /**
  * Put `text` into the composer. A draft is only inserted (after what is already written): it is never
  * sent, the person reads it, edits it and sends it themselves.
  */
 export function insertDraft(composer, textarea, text) {
-    const current = composer.composerText || '';
-    const next = current.trim() ? `${current.replace(/\s+$/, '')}\n\n${text}` : text;
+    const next = appendText(composer.composerText, text);
     composer.composerText = next;
     if (textarea) {
         textarea.value = next;

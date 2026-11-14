@@ -27,6 +27,7 @@ export const GLASS_JSON = {
         "accent_template": "ocean",
         "accent_custom_light": false,
         "accent_custom_dark": false,
+        "accent_custom_dash": false,
         "font_size": 13,
         "rec_preview": true,
         "print_preview": true,
@@ -381,6 +382,7 @@ export const DEFAULTS = Object.freeze({
     ...GLASS_JSON.defaults,
     accent_custom_light: '',
     accent_custom_dark: '',
+    accent_custom_dash: '',
 });
 export const PRESETS = GLASS_JSON.presets;
 export const SELECTIONS = GLASS_JSON.selections;
@@ -439,7 +441,7 @@ export const PWA_KEYS = Object.freeze([
 ]);
 export const PWA_COLOR_KEYS = Object.freeze(['pwa_theme_color', 'pwa_bg_color']);
 /** Kept by layout presets / reset: everything that is not part of a layout. */
-export const NON_PRESET_KEYS = Object.freeze(['font_family', ...BRANDING_KEYS, ...LOGIN_KEYS, ...PWA_KEYS]);
+export const NON_PRESET_KEYS = Object.freeze(['font_family', 'accent_custom_dash', ...BRANDING_KEYS, ...LOGIN_KEYS, ...PWA_KEYS]);
 /** Upload key (draft) -> server key. Sent only when the admin picked or removed a file. */
 export const UPLOAD_KEYS = Object.freeze({
     favicon: 'glass_favicon',
@@ -478,6 +480,7 @@ export const SAVE_KEYS = Object.freeze([
         ...Object.keys(SELECTIONS),
         'accent_custom_light',
         'accent_custom_dark',
+        'accent_custom_dash',
         'font_size',
         'rec_preview',
         'print_preview',
@@ -560,6 +563,7 @@ export function pickOptions(glass) {
     }
     values.accent_custom_light = values.accent_custom_light || '';
     values.accent_custom_dark = values.accent_custom_dark || '';
+    values.accent_custom_dash = values.accent_custom_dash || '';
     values.help_url = values.help_url || '';
     return values;
 }

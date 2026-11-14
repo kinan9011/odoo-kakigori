@@ -1,6 +1,10 @@
 ``Unreleased``
 --------------
 
+- Added: the top-bar button hides while MuK AI shows its own button; a switched-on
+  feature without a provider is shown as unavailable (and the AI tab explains it)
+  instead of being invisible; Summarise asks once before sending the messages and
+  its answer dialog has Copy, Add as internal note, Regenerate and Stop.
 - Privacy: the chatter summary switch is off for new companies (databases that
   already store a value keep it). The search stays on.
 - Limits: at most two calls per user and four per company run at the same time,
