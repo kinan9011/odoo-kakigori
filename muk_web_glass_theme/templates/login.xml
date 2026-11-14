@@ -58,4 +58,11 @@
         </xpath>
     </template>
 
+    <!-- a11y: the password visibility toggle of core is an icon-only button without an accessible name -->
+    <template id="login_password_toggle" inherit_id="web.login">
+        <xpath expr="//button[hasclass('o_show_password')]" position="attributes">
+            <attribute name="aria-label">Toggle password visibility</attribute>
+        </xpath>
+    </template>
+
 </odoo>

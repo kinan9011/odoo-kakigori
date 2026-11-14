@@ -90,12 +90,12 @@ $glass-tokens-common: (
 );
 
 $glass-tokens-light: (
-    "acc-l": ".52",
+    "acc-l": ".46",
     "acc": "var(--glass-acc-light, oklch(var(--acc-l) var(--acc-c) var(--acc-h)))",
     "acc-fg": "var(--glass-acc-fg-light, #fff)",
     "bg": "oklch(.972 .004 265)",
     "fg": "oklch(.22 .012 265)",
-    "muted": "oklch(.52 .014 265)",
+    "muted": "oklch(.5 .014 265)",
     "border": "oklch(.25 .02 265 / .09)",
     "border-strong": "oklch(.25 .02 265 / .16)",
     "glass": "oklch(1 0 0 / .6)",
@@ -156,6 +156,8 @@ $glass-tokens-dark: (
 // tone text on the soft tint over the strongest aurora blob must reach 4.5:1, tests/test_contrast.py).
 // Note: aurora "muted" and light "acc-l" deviate from the design (WCAG AA on the most
 // transparent glass over the strongest blob, see tests/test_contrast.py).
+// W10: the full accent matrix (variants x modes x 16 templates, accent text on glass / card / pop and on the 12 %
+// accent tint, over every blob) moved "acc-l" to .46 (light), aurora .42 (light) / .84 (dark) and light "muted" to .5.
 $glass-variants: (
     "clear": (
         "all": (),
@@ -164,8 +166,8 @@ $glass-variants: (
     ),
     "aurora": (
         "all": ("r": "18px", "blur": "34px", "b1h": "292", "b2h": "185", "b3h": "340", "blob-o": ".95"),
-        "light": ("glass": "oklch(1 0 0 / .42)", "card": "oklch(1 0 0 / .64)", "glass-2": "oklch(1 0 0 / .7)", "muted": "oklch(.46 .014 265)", "acc-l": ".47"),
-        "dark": ("glass": "oklch(.24 .03 290 / .4)", "card": "oklch(.21 .025 290 / .58)", "bg": "oklch(.15 .02 290)", "muted": "oklch(.76 .012 265)"),
+        "light": ("glass": "oklch(1 0 0 / .42)", "card": "oklch(1 0 0 / .64)", "glass-2": "oklch(1 0 0 / .7)", "muted": "oklch(.46 .014 265)", "acc-l": ".42"),
+        "dark": ("glass": "oklch(.24 .03 290 / .4)", "card": "oklch(.21 .025 290 / .58)", "bg": "oklch(.15 .02 290)", "muted": "oklch(.76 .012 265)", "acc-l": ".84"),
     ),
     "graphite": (
         "all": ("r": "8px", "blur": "12px", "b1h": "220", "b2h": "162", "b3h": "100", "blob-o": ".22"),

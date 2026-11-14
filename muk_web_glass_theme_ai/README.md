@@ -11,6 +11,20 @@ installing this addon adds the AI touch points of the design on top of **MuK AI 
 | Reply draft in Discuss | Drafts a reply into the composer. It is never sent automatically. |
 | **AI** tab of the theme drawer | The four switches (company level), the provider and a write-only API key field. |
 
+## Installation, upgrade and uninstall
+
+Install `muk_web_glass_theme_ai` from the Apps menu (it needs `muk_web_glass_theme` and `muk_ai`). Upgrade it with
+`-u muk_web_glass_theme_ai`. Uninstalling removes the audit model, its menu and the four company switches; the provider,
+its key and the budget belong to MuK AI and stay. Checked in a fresh database (install, configure, upgrade, uninstall,
+reinstall): nothing is left behind.
+
+## Settings
+
+System administrators: **AI** tab of the theme drawer. Four switches per company (`glass_ai_top`, `glass_ai_search`,
+`glass_ai_chatter`, `glass_ai_discuss`; defaults on, on, on, off), the provider (any chat provider of MuK AI) and a
+write-only API key field. A feature works when its switch is on **and** a provider is ready. Usage and cost are limited by
+the MuK AI budget and by the rate limit below.
+
 ## Where things live
 
 * Provider, models, **API key**, budget: MuK AI (`muk_ai.provider`). The key is stored there only
@@ -30,11 +44,22 @@ installing this addon adds the AI touch points of the design on top of **MuK AI 
   is plain text, capped, shown escaped and labelled "AI-generated".
 * Input caps (search text 500 characters, 40 messages, 12 000 characters of thread), per-user rate limit
   (10 provider calls per minute, counted across workers), MuK AI budget, timeouts of the provider record.
+* The switch of the company that **owns the record** applies to a summary or a draft, not only the switch of the active
+  company: the text of a company whose administrator turned the feature off never reaches the provider, whichever company
+  the user has selected first.
 * Errors are generic (no provider text, key fragment or URL). No URL is ever accepted from a client:
   the provider endpoint is the region of the MuK AI provider record.
 * Audit model `glass.ai.call` (Settings: MuK AI > Reports > Frost AI Calls, system administrators, read
   only): user, company, feature, status, provider, model and token counts. **No prompt, message or answer.**
   Rows are kept 90 days.
+
+## Data protection
+
+A summary or a draft sends the visible messages of the record (up to 40 messages, 12 000 characters, no attachments, no
+other fields) to the provider configured in MuK AI, and a search sends the request text and the names and labels of the
+fields of the model. Check the terms of the provider (data location, retention, training) before you turn a feature on, and
+use the per-company switches to keep a company out. The audit log (`glass.ai.call`) stores who called which feature, the
+model and the token counts, never the content, and is cleaned after 90 days.
 
 ## Tests
 

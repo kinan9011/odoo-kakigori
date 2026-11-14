@@ -2,12 +2,25 @@
 
 Frost glass design layer for the Odoo 19 Community backend. It sits on top of
 `muk_web_theme` and restyles the backend with translucent "frost" surfaces,
-runtime CSS custom properties and a configurable accent.
+runtime CSS custom properties and a configurable accent. Administrators configure it
+live in a theme drawer (variant, menu layout, accent, fonts, branding, login page, PWA);
+nothing is loaded from outside the server (fonts and icons are bundled).
 
-> Status: **W1 tokens + options backend**. The token layer, company options and
-> bundled fonts are in place; component/screen styling starts in W2.
+| | |
+|---|---|
+| Odoo | 19.0 Community (not compatible with `web_enterprise`: use `muk_web_enterprise_theme` there) |
+| Depends | `muk_web_theme`, `muk_web_appsbar`, `mail` |
+| Optional addon | `muk_web_glass_theme_ai` (AI touch points on top of MuK AI) |
+| License | LGPL-3; bundled fonts SIL OFL 1.1 (`static/fonts/THIRD-PARTY.md`) |
+| Changelog | `doc/changelog.rst` |
 
-## Design tokens and options (W1)
+## Contents
+
+Installation, upgrade and uninstall (below) | Settings | Design tokens and options | Theme settings drawer |
+Branding and login designer | Fonts | Progressive web app | UX extras | Dashboard | Accessibility |
+Performance | Security notes | Components, Shell | Tests | Extension point.
+
+## Design tokens and options
 
 - **Tokens** are runtime CSS custom properties on `<html>` (`--bg --fg --muted --glass
   --card --pop --solid --acc --r --blur ...`), defined as Sass data in
@@ -20,7 +33,7 @@ runtime CSS custom properties and a configurable accent.
   `glass_field`, `glass_popup_anim`, `glass_accent_template`, `glass_accent_custom_light/dark`,
   `glass_font_size`, `glass_rec_preview`, `glass_print_preview`, `glass_line_search`,
   `glass_bookmarks`, `glass_lang_switch`), mirrored on `res.config.settings`
-  (settings UI comes in W5). Only `base.group_system` can read/write them; every value is
+  (the drawer below is the settings UI). Only `base.group_system` can read/write them; every value is
   validated (`@api.constrains`) and re-validated before it is delivered.
 - **Delivery**: `data-glass-*` attributes on `<html>` (static CSS selectors do the rest) and
   `session_info()['user_companies']['allowed_companies'][id]['glass']`. A custom hex accent
@@ -29,13 +42,13 @@ runtime CSS custom properties and a configurable accent.
   (backdrop-filter)` and the `.glass-no-blur` class (on `<html>` or `<body>`) switch glass
   surfaces to solid colors / disable animations.
 
-## Theme settings drawer (W5)
+## Theme settings drawer
 
 Administrators (`base.group_system`) open a live-preview drawer from the top bar palette
 button, the user menu ("Theme settings") or the "Theme" block of Settings. Tabs: Style
 (layout presets, menu, top bar, tabs, buttons, checkboxes, radios, fields, popup
-animation, feature toggles), Colours (16 templates + custom light/dark hex) and Fonts (size
-scale), Branding and Login (W6, below); PWA is a placeholder for a later wave).
+animation, feature toggles), Colours (16 templates + custom light/dark hex), Fonts (size scale and 16 families), Branding and Login
+(below) and PWA (below).
 
 - **Preview** sets the `data-glass-*` attributes / custom accent on `<html>`; **Cancel**
   (button, close, Escape) restores the snapshot taken when the drawer opened.
@@ -46,7 +59,7 @@ scale), Branding and Login (W6, below); PWA is a placeholder for a later wave).
   user of the active company. Nothing is stored in the browser.
 - The classic fields on `res.config.settings` keep working.
 
-## Branding and login designer (W6)
+## Branding and login designer
 
 Both tabs of the drawer save through `glass_save_options` (same rules as above, new keys added to
 the whitelist). All fields are company-scoped and `base.group_system` only.
@@ -91,7 +104,7 @@ without a stored picture falls back to aurora.
 - **Preview**: "Preview login page" opens `/web/login?glass_preview=1` in a new tab. Only a signed-in
   system user gets the preview, and it renders the *saved* settings: the parameter is only checked
   for presence, no value from the URL is ever used. Everyone else gets the normal login page.
-- **Uploads** (favicon, login background; shared helper `tools.glass_check_image` for W7):
+- **Uploads** (favicon, login background; shared helper `tools.glass_check_image`, also used by the PWA pictures):
   base64 -> 2 MB cap -> magic-byte allowlist (PNG / JPEG / WEBP; SVG, GIF, ICO, HTML are refused whatever
   the name or declared type) -> dimension cap (4096 px) checked on the header -> full decode
   (truncated files fail) -> **re-encode** (PNG or JPEG, metadata and appended bytes are dropped).
@@ -99,7 +112,7 @@ without a stored picture falls back to aurora.
   A constraint on `favicon` / `glass_login_bg_image` refuses non-raster content from any other
   write path.
 
-## Fonts (16 bundled families, W7)
+## Fonts (16 bundled families)
 
 `static/fonts/<family>/` holds the woff2 files and the license of each of the 16 families of the picker
 (Geist, Inter, Plus Jakarta Sans, Manrope, DM Sans, IBM Plex Sans, Outfit, Figtree, Work Sans, Rubik,
@@ -121,11 +134,11 @@ family). There is **no runtime fetch** and **no free-text font field**: the comp
   (`res_company.py`), to `$glass-font-families` (`primary_variables.scss`), regenerate the `glass-json`
   block of `drawer/options.js`, copy the woff2 + license, add the `@font-face` rules and the manifest entry.
 
-## Progressive web app (W7)
+## Progressive web app
 
 Core already serves the manifest (`/web/manifest.webmanifest`), the service worker (scope `/odoo`), the
 `pwa` service and the "Install App" user menu item / notification prompt (`beforeinstallprompt`, hidden when
-unsupported or installed, state only in `localStorage`, no tracking). W7 brands that manifest per company
+unsupported or installed, state only in `localStorage`, no tracking). The module brands that manifest per company
 (`GlassWebManifest._get_webmanifest`, serialized by core with `json.dumps`) instead of adding a route:
 
 | Option | Rule |
@@ -134,7 +147,7 @@ unsupported or installed, state only in `localStorage`, no tracking). W7 brands 
 | `glass_pwa_theme_color` / `glass_pwa_bg_color` | strict `#rrggbb` |
 | `glass_pwa_start` | Selection home / discuss / calendar / contacts -> constant `/odoo`, `/odoo/discuss`, ... (`PWA_START_URLS`); an app whose module is not loaded opens `/odoo`; always inside the scope |
 | `glass_pwa_display` | standalone / fullscreen / `minimal-ui` ("With browser buttons"; `browser` would not be installable) |
-| `glass_pwa_icon` (512 x 512), `glass_pwa_icon_maskable` (512 x 512, PNG only), `glass_pwa_icon_ios` (square >= 180), `glass_pwa_splash` (1170 x 2532) | W6 upload pipeline (`tools.glass_check_image`: magic bytes, no SVG, caps, re-encode) + slot rules (`tools.check_pwa_image`); the manifest icons are stored as PNG because Chrome needs `type: image/png`; core's 1920 px attachment downsizing is skipped for these fields (`write` context `image_no_postprocess`) |
+| `glass_pwa_icon` (512 x 512), `glass_pwa_icon_maskable` (512 x 512, PNG only), `glass_pwa_icon_ios` (square >= 180), `glass_pwa_splash` (1170 x 2532) | upload pipeline (`tools.glass_check_image`: magic bytes, no SVG, caps, re-encode) + slot rules (`tools.check_pwa_image`); the manifest icons are stored as PNG because Chrome needs `type: image/png`; core's 1920 px attachment downsizing is skipped for these fields (`write` context `image_no_postprocess`) |
 
 Pictures are served by `GET /web/glass/pwa/<slot>` (four fixed slot names, no record id, current company, magic-byte
 mimetype, `nosniff`, `CSP default-src 'none'`, ETag): the fields are system-only, so `/web/image` could not serve
@@ -142,7 +155,7 @@ them to the browser. The HTML head gets the `theme-color` meta, the iOS touch ic
 same validated values. Installability was checked in Chrome (`Page.getInstallabilityErrors` empty,
 `beforeinstallprompt` fired); Lighthouse 12 no longer has a PWA category.
 
-## UX extras (W8)
+## UX extras
 
 Five switches of the **Style** tab (company options, admin only) control the extras; each one appears
 or disappears at once after *Save*, without a reload. Everything uses core routes and the user's own rights.
@@ -155,7 +168,7 @@ or disappears at once after *Save*, without a reload. Everything uses core route
 | Bookmarks | Model `glass.bookmark`: per user, name <= 80, the validated tuple `(res_model, res_id, action_id, view_type)` (no URL). Owner-only (global record rule), internal users only, 50 per user. The server validates the tuple against the *current* user's access when it is saved and again before each navigation (`glass_target`). |
 | Language switcher | "EN" badge in the top bar, shown with more than one active language. Writes the user's own `lang` (self-writeable in core; `res.users` rejects inactive languages) and reloads. |
 
-Also in W8: the **presence picker** is the W3 control over core's manual status (`/mail/set_manual_im_status`,
+Also: the **presence picker** is the shell control over core's manual status (`/mail/set_manual_im_status`,
 which core 19 provides; there is no limitation), and the home launcher shows up to four **recently used apps**.
 Core keeps no usage data for apps, so they are remembered per user in the browser (`localStorage`, positive integers
 only, intersected with the apps the menu service offers).
@@ -171,40 +184,86 @@ only, intersected with the apps the menu service offers).
 - Design tokens are runtime CSS custom properties (OKLCH + `color-mix`), not
   Sass color math (libsass cannot do OKLCH).
 - Uninstalling the module restores the plain `muk_web_theme` look
-  (`uninstall_hook` removes data created by later waves).
+  (`uninstall_hook` removes the attachments of the login background and the PWA pictures, see *Uninstall*).
 
-## Installation
+## Installation, upgrade and uninstall
 
-Install `muk_web_glass_theme` from the Apps menu (it pulls in `muk_web_theme`
-and its dependencies). Not compatible with `web_enterprise` (use
-`muk_web_enterprise_theme` there).
+**Install**: Apps menu, install `muk_web_glass_theme` (it pulls in `muk_web_theme`, `muk_web_appsbar` and `mail`).
+After the install every internal user sees the Frost theme; administrators get a palette button in the top bar
+(and *Theme settings* in the user menu). Defaults match the design (variant Clear, sidebar layout, Geist, ocean accent).
+Optional: install `muk_web_glass_theme_ai` for the AI touch points.
+
+**Upgrade**: replace the folder, restart and upgrade the module (`-u muk_web_glass_theme`, and `muk_web_glass_theme_ai`
+if installed). Stored options and pictures survive an upgrade (checked in a fresh database: install, configure, upgrade,
+compare).
+
+**Uninstall**: the module restores the plain `muk_web_theme` look. The uninstall hook deletes the attachments of the
+login background and the four PWA pictures; the fields, views, menus, models, rules and access rights of the module are
+removed by Odoo. Checked in a fresh database: nothing of the module is left in `ir.attachment`, `ir.asset`,
+`ir.config_parameter`, views, menus, actions, access rights or the database schema, and a reinstall works. The only value
+that stays is the company **favicon**, because it is a field of `muk_web_theme` (core `res.company.favicon`) and not owned
+by this module.
+
+## Settings
+
+| Where | What | Who |
+|---|---|---|
+| Theme drawer (palette button) | all options below, live preview, saved with *Save* | system administrators |
+| Settings > General Settings > Theme block | variant and appearance options mirrored on `res.config.settings` | system administrators |
+| User menu | presence, dark mode toggle, sidebar width | every user (own preference) |
+
+Options are **per company** (`res.company.glass_*`, readable and writable only by `base.group_system`); they apply to every
+user of the company. They reach the browser only as validated values (`session_info` for internal users, `data-glass-*`
+attributes on `<html>`).
+
+## Accessibility
+
+- **Contrast**: `tests/contrast.py` computes OKLCH -> sRGB -> WCAG contrast for every token pair of the matrix
+  (light/dark x Clear/Aurora/Graphite x the 16 accent templates x the page background and each blob x glass / card / popup
+  surfaces): text and accent text 4.5:1 (also on the 12 % accent tint and on hover tints), accent indicators 3:1;
+  `python3 muk_web_glass_theme/tests/contrast.py` prints the report and `tests/test_contrast.py` fails on a regression.
+  A **custom** accent colour (hex) is the administrator's choice and is not checked.
+- **Keyboard**: every control of the shell, the drawer (tabs with arrow keys, `Esc` closes and returns the focus) and the
+  login page is reachable and shows a focus ring; the drawer is a labelled modal dialog, switches and tiles expose
+  `role` / `aria-pressed`, icon-only buttons have an accessible name.
+- **Preferences**: `prefers-reduced-motion` removes the popup animation and transitions, `prefers-reduced-transparency`
+  (and browsers without `backdrop-filter`) switch every glass surface to a solid colour and turn the blobs off.
+
+## Performance
+
+Blur is the expensive part, so it is only used on chrome: header, sidebar, control panel and one panel at a time (three to
+six `backdrop-filter` layers in view, none on rows, cards or kanban columns, overlays never blur). The `graphite` variant uses
+a smaller blur; `prefers-reduced-transparency` removes it. Measured against plain `muk_web_theme` (same data, GPU raster, Odoo 19 in Docker):
+the 500-row list and the kanban scroll at 60 fps with **no frame above 33 ms** (also with the CPU throttled 4x), the theme's JavaScript
+causes no forced reflow, and the cost is size: **+161 KiB CSS (+20 KiB gzip) and +136 KiB JavaScript (+31 KiB gzip)** in the
+backend bundles, which shows as a cold first paint about 100-260 ms later on a local server (cached loads are not affected).
 
 ## Security notes
 
-Current state (W1: company options model + delivery; no controllers, uploads or settings
-UI yet; `security/ir.model.access.csv` is header-only because no new model exists):
+- **Debranding is cosmetic only.** It changes what users see (title, footer, "Powered by", help links, error dialog titles,
+  upgrade prompts, the "Manage Databases" link). It does **not** hide anything security relevant: the Odoo version, the
+  module list and the database selector stay reachable. To protect the database manager set `list_db = False`, a `dbfilter`
+  and a strong `admin_passwd` in `odoo.conf`.
+- **No external requests**: fonts, icons, images and the dashboard chart are bundled or drawn locally (no CDN, Google Fonts,
+  analytics). The network panel of the click-through (3 variants x light/dark x 3 layouts) shows only the Odoo origin.
+- **Authorization**: every option is a `groups="base.group_system"` field of `res.company`; one RPC
+  (`res.company.glass_save_options`) writes them, for system administrators of their own companies only, with a key
+  whitelist and strict types, all or nothing. Per-user preferences are only core's `sidebar_type` and `lang`. Bookmarks are
+  owner-only (record rule and access rights); the dashboard and the AI addon run with the rights of the calling user (no
+  `sudo` for data).
+- **Validation before anything reaches CSS, HTML or URLs**: selections are enums, colours `#rrggbb`/`#rgb`, the font size an
+  integer 12-16, text options have length caps and no control characters, the help URL is `https://` only. Option values are
+  never written into stylesheets: the accent, font and shape options select precompiled rules, the custom accent is set
+  through `style.setProperty` after a regex check. Templates only use escaped output (`t-esc`).
+- **Uploads** (favicon, login background, PWA pictures): PNG, JPEG or WEBP only (never SVG, GIF, ICO or HTML, whatever the
+  file name), 2 MB, 4096 px, full decode and re-encode. Stored pictures are served by routes without a record id
+  (`/web/glass/login_background`, `/web/glass/pwa/<slot>`), mimetype from the magic bytes, `nosniff` and
+  `Content-Security-Policy: default-src 'none'`; they are public by design (login page and app icons).
+- The colour settings come from `muk_web_colors`, which validates every value server-side (`#rgb` / `#rrggbb`, else
+  `ValidationError`) and restricts reading, changing and resetting colour assets to `base.group_system`.
+- The audit of the whole branch is in the project notes; the optional AI addon has its own section in its README.
 
-- **Cosmetic only.** Debranding / white-label options only change what users
-  see. They do **not** hide anything security-relevant: the Odoo version,
-  module list and database selector remain reachable. To hide the database
-  manager set `list_db = False` (and a strong `admin_passwd`) in `odoo.conf`.
-- No runtime external requests: fonts, icons and images are bundled with the
-  addon (no CDN, no Google Fonts, no analytics).
-- The color settings come from `muk_web_colors`, which now validates every
-  value server-side (`#rgb` / `#rrggbb` only, else `ValidationError`) and
-  restricts reading/changing/resetting color assets to `base.group_system`.
-
-- W1 options are `groups="base.group_system"` fields; `session_info` exposes only the validated,
-  non-secret option values of the user's own allowed companies (internal users only).
-
-Rules for the upcoming waves:
-
-- Per-user preferences via
-  `SELF_WRITEABLE_FIELDS`, Selection/Boolean only.
-- Every value that reaches CSS/SCSS/HTML/URLs is validated server-side.
-- Uploads allow-listed to png/jpeg/webp, never SVG.
-
-## Components (W2)
+## Components
 
 Pure SCSS in `static/src/webclient/components/` (`controls`, `indicators`, `navigation`, `overlays`, `type`). Odoo 19
 hooks are the **un-prefixed** Bootstrap CSS variables (`--btn-*`, `--dropdown-*`, `--nav-tabs-*`, `--modal-*`, ...), not `--bs-*`.
@@ -212,7 +271,7 @@ The button style tokens are `--glass-btn-bg` / `--glass-btn-fg` / `--btn-r` (Odo
 scales the root (`.875rem` == company font size), so rem-based components follow it. Overlays use `--pop` and never blur.
 Check/dash/knob glyphs are static percent-encoded `data:` URIs (one set per mode); no user data reaches any selector or `url()`.
 
-## Shell (W3)
+## Shell
 
 App chrome in `static/src/webclient/shell/` (OWL + SCSS, no new models, routes or RPCs). It reuses what Odoo and the
 MuK modules already provide:
@@ -237,12 +296,14 @@ From the repository root (Docker, fresh database, installs the modules and runs
 Python + HOOT tests):
 
 ```sh
-.planning/glass/run-tests.sh muk_web_colors muk_web_theme muk_web_appsbar muk_web_glass_theme
+.planning/glass/run-tests.sh muk_web_colors muk_web_theme muk_web_appsbar muk_web_dialog muk_web_group muk_web_chatter \
+    muk_web_glass_theme muk_web_glass_theme_ai
 ```
 
-Expect `RESULT: PASS` on the last line.
+Expect `RESULT: PASS` on the last line. The dashboard cards of sales, accounting and CRM are tested when those apps are
+installed (`SkipTest` otherwise). The contrast report runs without Odoo: `python3 muk_web_glass_theme/tests/contrast.py`.
 
-## Dashboard (W9)
+## Dashboard
 
 Menu **Dashboard** (client action `glass_dashboard`) shows the hero with quick create, "my day" counters,
 KPI cards with the change against the previous period, an 8-week bar chart (plain SVG, no chart library)
@@ -260,4 +321,4 @@ drawer sends the ones that are not `null` with `glass_save_options`, which the a
 
 ## License
 
-LGPL-3, see `LICENSE`.
+LGPL-3, see `LICENSE`. Bundled fonts: SIL Open Font License 1.1, see `static/fonts/THIRD-PARTY.md` and the license file in each font folder.

@@ -112,6 +112,15 @@ class TestGlassBookmark(HttpCase):
         with self.assertRaises(AccessError):
             self._create(self.user_a, user_id=self.user_b.id)
 
+    def test_context_default_cannot_choose_the_owner(self):
+        """``default_user_id`` of the RPC context must not make the INSERT run for another user: it answered with the
+        unique index error when the victim owned the tuple and with an access error otherwise (an existence oracle)."""
+        self._create(self.user_b)  # B owns (res.partner, list)
+        as_a = self.env['glass.bookmark'].with_user(self.user_a).with_context(default_user_id=self.user_b.id)
+        owners = [as_a.create(self._vals(view_type=view_type)).user_id for view_type in ('list', 'kanban')]
+        self.assertEqual(owners, [self.user_a, self.user_a])  # same outcome for a tuple B has and one B lacks
+        self.assertEqual(self.env['glass.bookmark'].sudo().search_count([('user_id', '=', self.user_b.id)]), 1)
+
     def test_admin_does_not_see_foreign_bookmarks(self):
         bookmark = self._create(self.user_b)
         admin = self.env.ref('base.user_admin')

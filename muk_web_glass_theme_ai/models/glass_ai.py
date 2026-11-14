@@ -65,6 +65,14 @@ def _plain(value, limit: int | None = None) -> str:
     return text[:limit] if limit else text
 
 
+def _token_count(value) -> int:
+    """A token count from the provider payload: a malformed value counts as 0 (it must not leave the audit row pending)."""
+    try:
+        return max(0, int(value or 0))
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
 def _clean_answer(text, limit: int) -> str:
     """The model's answer as inert plain text (control characters dropped, length capped)."""
     text = text if isinstance(text, str) else ''
@@ -102,6 +110,17 @@ class GlassAI(models.AbstractModel):
         return company, provider
 
     @api.model
+    def _glass_record_company_allows(self, record, flag: str) -> None:
+        """The switch of the company that owns the record must be on too.
+
+        The active company is only the first of the allowed companies, while the record (and its messages) may belong to
+        another one whose administrator turned the feature off: that company's text must not reach the provider.
+        """
+        owner = record.company_id if 'company_id' in record._fields else self.env['res.company']
+        if owner and not owner.sudo()[flag]:  # sudo: a boolean switch of the company (system-only field)
+            raise UserError(_('This assistant feature is turned off.'))
+
+    @api.model
     def _glass_ai_call(self, feature: str, company, provider, system: str, content: str) -> str:
         """Ask the model once (no tools) and return its answer as plain text.
 
@@ -131,13 +150,13 @@ class GlassAI(models.AbstractModel):
             _logger.warning('Frost AI call failed (%s)', type(error).__name__)
             calls._glass_finish(call_id, 'error', **names)
             raise UserError(_('The assistant request failed. Try again later.')) from None
-        usage = result.get('usage') or {}
-        calls._glass_finish(
-            call_id, 'ok', input_tokens=int(usage.get('input_tokens') or 0),
-            output_tokens=int(usage.get('output_tokens') or 0), **names,
-        )
+        usage = result.get('usage')
+        usage = usage if isinstance(usage, dict) else {}
+        tokens = {'input_tokens': _token_count(usage.get('input_tokens')), 'output_tokens': _token_count(usage.get('output_tokens'))}
+        calls._glass_finish(call_id, 'ok', **tokens, **names)
         if model:
-            self.env['muk_ai.usage']._charge(model, usage, 'chat')
+            self.env['muk_ai.usage']._charge(model, {**usage, **tokens}, 'chat')
+
         answer = _clean_answer(result.get('text'), MAX_ANSWER[feature])
         if not answer:
             raise UserError(_('The assistant did not answer. Try again later.'))
@@ -248,6 +267,7 @@ class GlassAI(models.AbstractModel):
         """Summarise the messages of a record the calling user can read (plain text, AI generated)."""
         company, provider = self._glass_ai_guard('glass_ai_chatter')
         record = self._glass_thread_record(res_model, res_id)
+        self._glass_record_company_allows(record, 'glass_ai_chatter')
         thread = self._glass_thread_text(record)
         if not thread:
             raise UserError(_('There is nothing to summarise yet.'))
@@ -259,6 +279,7 @@ class GlassAI(models.AbstractModel):
         """Draft a reply for a Discuss channel the calling user can read (never sent by the server)."""
         company, provider = self._glass_ai_guard('glass_ai_discuss')
         record = self._glass_thread_record('discuss.channel', channel_id, only='discuss.channel')
+        self._glass_record_company_allows(record, 'glass_ai_discuss')
         thread = self._glass_thread_text(record)
         if not thread:
             raise UserError(_('There is nothing to reply to yet.'))

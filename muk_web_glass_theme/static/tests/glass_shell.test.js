@@ -615,6 +615,9 @@ test('search trigger opens the existing command palette', async () => {
     await mountWithCleanup(GlassSearchTrigger);
     expect('.o_glass_search_btn').toHaveAttribute('aria-label');
     expect('.o_glass_search_kbd').toHaveText(/K$/);
+    // WCAG 2.5.3 (label in name): the accessible name contains the visible text, shortcut hint included
+    const squash = (text) => text.replace(/\s+/g, '');
+    expect(squash(queryFirst('.o_glass_search_btn').getAttribute('aria-label'))).toInclude(squash(queryFirst('.o_glass_search_btn').textContent));
     await click('.o_glass_search_btn');
     expect(calls).toHaveLength(1);
 });

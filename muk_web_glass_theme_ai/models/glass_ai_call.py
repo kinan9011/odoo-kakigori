@@ -61,22 +61,27 @@ class GlassAICall(models.Model):
         """Count the user's calls of the last minute and, below the limit, book a pending call.
 
         Returns the id of the audit row, or ``None`` when the user is over the limit (a ``limited`` row is
-        then written at most once a minute). The check and the insert run in a cursor of their own, under an
-        advisory lock of the user, so parallel requests cannot all pass the same count.
+        then written at most once a minute). The check and the insert run in a cursor of their own, inside an
+        advisory lock of the user (held by a second cursor), so parallel requests cannot all pass the same count.
         """
         uid = self.env.uid
-        # sudo scope: append-only audit rows of the calling user in a private cursor; nothing is read back out
-        with self._glass_audit_cursor() as cr:
-            env = api.Environment(cr, SUPERUSER_ID, {})
-            cr.execute('SELECT pg_advisory_xact_lock(%s, %s)', (7351, uid))
-            calls = env[self._name]
-            since = fields.Datetime.now() - timedelta(seconds=RATE_WINDOW)
-            recent = calls.search_count([('user_id', '=', uid), ('create_date', '>=', since), ('status', 'in', COUNTED)])
-            if recent >= RATE_LIMIT:
-                if not calls.search_count([('user_id', '=', uid), ('create_date', '>=', since), ('status', '=', 'limited')]):
-                    calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature, 'status': 'limited'})
-                return None
-            return calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature}).id
+        # sudo scope: append-only audit rows of the calling user in private cursors; nothing is read back out
+        # Two cursors on purpose: a transaction fixes its snapshot at its first statement (REPEATABLE READ), so the
+        # count must run in a transaction that starts only *after* the per-user lock is held. The previous holder
+        # commits its row (inner cursor) before it releases the lock (outer cursor), and the next holder's count
+        # then sees it.
+        with self._glass_audit_cursor() as lock_cr:
+            lock_cr.execute('SELECT pg_advisory_xact_lock(%s, %s)', (7351, uid))
+            with self._glass_audit_cursor() as cr:
+                env = api.Environment(cr, SUPERUSER_ID, {})
+                calls = env[self._name]
+                since = fields.Datetime.now() - timedelta(seconds=RATE_WINDOW)
+                recent = calls.search_count([('user_id', '=', uid), ('create_date', '>=', since), ('status', 'in', COUNTED)])
+                if recent >= RATE_LIMIT:
+                    if not calls.search_count([('user_id', '=', uid), ('create_date', '>=', since), ('status', '=', 'limited')]):
+                        calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature, 'status': 'limited'})
+                    return None
+                return calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature}).id
 
     @api.model
     def _glass_finish(self, call_id: int, status: str, **values) -> None:

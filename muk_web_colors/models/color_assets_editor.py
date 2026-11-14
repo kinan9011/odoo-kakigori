@@ -23,7 +23,7 @@ class ColorAssetsEditor(models.AbstractModel):
     # Anything else (named colors, functions, ``;``, braces, ``@``, comments,
     # ``url(``) is rejected.
     COLOR_REGEX = re.compile(r'#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})')
-    BUNDLE_REGEX = re.compile(r'[\w.]+')
+    BUNDLE_REGEX = re.compile(r'\w+(?:\.\w+)*')  # dotted identifier: no '..' segment in the custom URL
 
     # ----------------------------------------------------------
     # Helper

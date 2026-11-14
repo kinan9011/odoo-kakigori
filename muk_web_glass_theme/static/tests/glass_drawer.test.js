@@ -1,6 +1,6 @@
 import { Component, xml } from '@odoo/owl';
 import { afterEach, beforeEach, describe, expect, test } from '@odoo/hoot';
-import { click, edit, press, queryAll, queryAllTexts, queryFirst, setInputFiles } from '@odoo/hoot-dom';
+import { click, edit, press, queryAll, queryAllTexts, queryFirst, setInputFiles, waitFor } from '@odoo/hoot-dom';
 import { animationFrame } from '@odoo/hoot-mock';
 
 import { browser } from '@web/core/browser/browser';
@@ -475,6 +475,8 @@ test('PWA tab: a picked file is sent once, saved with Save, and can be removed',
     await openDrawer();
     await tap('#o_glass_tab_pwa');
     await chooseFile('#o_glass_file_pwa_icon', pngFile('icon.png'));
+    // FileReader resolves on a real task: two animation frames are not enough on a loaded machine (flaky before W10)
+    await waitFor('.o_glass_pwa_upload .o_glass_upload_body:contains("icon.png")', { timeout: 5000 });
     expect(queryAllTexts('.o_glass_pwa_upload .o_glass_upload_body')[0]).toMatch(/icon\.png/);
     await chooseFile('#o_glass_file_pwa_splash', pngFile('start.svg', 'image/svg+xml'));
     expect('.o_glass_pwa_upload .o_glass_hex_error').toHaveCount(1);
@@ -714,6 +716,7 @@ function pngFile(name = 'icon.png', type = 'image/png') {
 async function chooseFile(selector, file) {
     await click(selector);
     await setInputFiles([file]);
+    await file.arrayBuffer(); // a real task: the FileReader of the drawer needs one too (two frames alone are racy)
     await animationFrame();
     await animationFrame();
 }

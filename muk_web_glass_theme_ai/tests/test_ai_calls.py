@@ -102,6 +102,51 @@ class TestGlassAICalls(TransactionCase):
     def set_company(self, **values):
         self.company.write(values)
 
+    def test_the_count_runs_in_a_transaction_that_starts_after_the_lock(self):
+        """Regression: with the lock and the count in one REPEATABLE READ transaction the snapshot was fixed before the lock
+        wait, so a burst of parallel requests of one user all passed the limit (30 of 30 booked, limit 10, measured on a
+        real instance, ``waves/W10/audit_checks.py``). The count must run in a cursor that is opened only after the
+        per-user advisory lock is held. (Threads cannot be used here: in test mode the loading thread owns the registry lock.)"""
+        cr = self.env.cr
+        held = []
+
+        @contextmanager
+        def audited(_model):
+            cr.execute(
+                "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND classid = 7351 AND objid::bigint = %s AND granted",
+                (self.employee.id,),
+            )
+            held.append(cr.fetchone()[0])
+            yield cr
+
+        self.patch(type(self.env['glass.ai.call']), '_glass_audit_cursor', audited)
+        call_id = self.env['glass.ai.call'].with_user(self.employee)._glass_reserve('search', self.company)
+        self.assertTrue(call_id)
+        self.assertEqual(held, [0, 1], 'cursor 1 takes the lock, cursor 2 (count + insert) opens only once it is held')
+
+    def test_malformed_usage_payload_still_closes_the_audit_row(self):
+        with self.provider_replies(reply('Summary text.', tokens=('many', None))):
+            self.assertEqual(self.ai().summarise('res.partner', self.partner.id)['text'], 'Summary text.')
+        row = self.rows(feature='summary')[:1]
+        self.assertEqual((row.status, row.input_tokens, row.output_tokens), ('ok', 0, 0))
+
+    def test_switch_of_the_record_company_applies(self):
+        """The active company is only the first allowed company: the switch of the company that owns the record decides
+        whether its messages may reach the provider."""
+        other = self.env['res.company'].create({'name': 'Glass AI Other Co'})
+        other.write({'glass_ai_chatter': False})
+        self.employee.write({'company_ids': [(4, other.id)]})
+        partner = self.env['res.partner'].create({'name': 'Other Co Partner', 'company_id': other.id})
+        partner.message_post(body='OTHER-COMPANY-SECRET', message_type='comment', subtype_xmlid='mail.mt_comment')
+        ai = self.ai().with_context(allowed_company_ids=[self.company.id, other.id])  # active company: switch on
+        with self.provider_replies(reply('never sent')) as calls:
+            error = self.refused(lambda: ai.summarise('res.partner', partner.id))
+        self.assertIn('turned off', str(error))
+        self.assertFalse(calls, 'nothing may reach the provider')
+        other.write({'glass_ai_chatter': True})
+        with self.provider_replies(reply('fine')):
+            self.assertEqual(ai.summarise('res.partner', partner.id)['text'], 'fine')
+
     # ------------------------------------------------------------------ search
 
     def test_search_returns_a_validated_domain(self):
@@ -440,7 +485,7 @@ class TestGlassAICalls(TransactionCase):
 
     def test_sudo_is_limited_to_documented_scopes(self):
         text = (MODULE / 'models/glass_ai.py').read_text()
-        self.assertEqual(len(re.findall(r'\.sudo\(\)', text)), 1)  # the boolean switch of the company
+        self.assertEqual(len(re.findall(r'\.sudo\(\)', text)), 2)  # the boolean switch of the active company and of the record's company
         self.assertNotRegex(text, r'with_user\(|SUPERUSER|\.su\b|\.execute\(|safe_eval|\beval\(')
         calls = (MODULE / 'models/glass_ai_call.py').read_text()
         self.assertEqual(len(re.findall(r'SUPERUSER_ID', calls)), 3)  # import + the two private audit cursors

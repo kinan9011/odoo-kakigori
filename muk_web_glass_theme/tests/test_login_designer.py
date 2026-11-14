@@ -102,6 +102,10 @@ class TestLoginDesigner(HttpCase):
         for url in ('/web/login',):
             self.assertEqual(root_attrs(self._page(url))['data-glass-login-design'], 'side')
 
+    def test_password_toggle_has_an_accessible_name(self):
+        """Core renders the show-password toggle as an icon-only button: it gets a name (a11y audit W10)."""
+        self.assertRegex(self._page(), r'<button[^>]*o_show_password[^>]*aria-label="Toggle password visibility"|<button[^>]*aria-label="Toggle password visibility"[^>]*o_show_password')
+
     def test_picture_background_without_picture_falls_back(self):
         self._save({'glass_login_bg': 'picture'})
         attrs = root_attrs(self._page())

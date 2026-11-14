@@ -420,6 +420,15 @@ class TestColorSecurity(TransactionCase):
                 self.bundle,
             )
 
+    def test_bundle_must_be_a_dotted_identifier(self):
+        """A bundle of dots only (``..``) would put a traversal segment into the custom URL and the asset path."""
+        for bundle in ('..', '.', 'web..assets', '.web', 'web.', '../web', 'web/assets', ''):
+            with self.subTest(bundle=bundle):
+                with self.assertRaises(ValidationError):
+                    self.editor.replace_color_variables_values(self.url, bundle, [{'name': 'color_brand', 'value': '#fff'}])
+                with self.assertRaises(ValidationError):
+                    self.editor.reset_color_asset(self.url, bundle)
+
     # ----------------------------------------------------------
     # Exact asset lookup (T6)
     # ----------------------------------------------------------

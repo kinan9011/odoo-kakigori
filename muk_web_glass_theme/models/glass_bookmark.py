@@ -128,8 +128,12 @@ class GlassBookmark(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         # Refuse before the INSERT: otherwise the unique index would reveal the bookmarks of another user.
-        if not self.env.su and any(vals.get('user_id', self.env.uid) != self.env.uid for vals in vals_list):
-            raise AccessError(_('A bookmark can only be created for yourself.'))
+        if not self.env.su:
+            if any(vals.get('user_id', self.env.uid) != self.env.uid for vals in vals_list):
+                raise AccessError(_('A bookmark can only be created for yourself.'))
+            # The owner is always explicit: a missing user_id would be filled from the context (``default_user_id``,
+            # chosen by the caller of the RPC) and the INSERT would then run for another user.
+            vals_list = [{**vals, 'user_id': self.env.uid} for vals in vals_list]
         return super().create(vals_list)
 
     def write(self, vals):
