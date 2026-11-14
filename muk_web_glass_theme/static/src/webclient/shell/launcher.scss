@@ -70,7 +70,7 @@
 
         .oi { color: var(--muted); font-size: calc(17px * var(--fz)); }
 
-        &:focus-within { box-shadow: var(--focus-ring); }
+        &:focus-within { @include glass-focus-ring(0); }
     }
 
     .o_glass_launcher_input {
@@ -148,7 +148,7 @@
         &.focus > a,
         &:focus-visible > a { background: var(--hover); }
 
-        &:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+        &:focus-visible { @include glass-focus-ring; }
 
         &:hover .mk_app_icon { transform: translateY(-2px); }
     }

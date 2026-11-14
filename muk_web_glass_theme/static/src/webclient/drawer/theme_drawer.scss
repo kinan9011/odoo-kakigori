@@ -73,7 +73,7 @@
         background: var(--hover);
         color: var(--fg);
         cursor: pointer;
-        &:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+        &:focus-visible { @include glass-focus-ring; }
     }
 
     .o_glass_drawer_tabs {
@@ -101,7 +101,7 @@
             box-shadow: var(--seg-shadow);
             color: var(--fg);
         }
-        &:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+        &:focus-visible { @include glass-focus-ring; }
     }
 
     // ------------------------------------------------------------------
@@ -159,7 +159,7 @@
         text-align: center;
         cursor: pointer;
         &:hover { color: var(--fg); }
-        &:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+        &:focus-visible { @include glass-focus-ring; }
         &.selected,
         &[aria-pressed="true"] {
             border: 1.5px solid var(--acc);
@@ -257,8 +257,9 @@
         font-family: var(--glass-font-mono);
         font-size: calc(11.5px * var(--fz));
         text-transform: uppercase;
-        &:focus { outline: 0; border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+        &:focus { outline: 2px solid transparent; border-color: var(--acc); }
         &.is-invalid { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-s); }
+        &:focus-visible { @include glass-focus-ring(1px); }
     }
     .o_glass_color {
         width: 36px;
@@ -300,8 +301,9 @@
         color: var(--fg);
         font-family: inherit;
         font-size: calc(13px * var(--fz));
-        &:focus { outline: 0; border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+        &:focus { outline: 2px solid transparent; border-color: var(--acc); }
         &.is-invalid { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-s); }
+        &:focus-visible { @include glass-focus-ring(1px); }
     }
     .o_glass_chips {
         display: grid;
@@ -361,9 +363,9 @@
         opacity: 0;
         overflow: hidden;
         &:focus-visible + .o_glass_link_btn,
-        &:focus-visible ~ .o_glass_upload_btn { outline: 0; }
+        &:focus-visible ~ .o_glass_upload_btn { @include glass-focus-ring; }
     }
-    .o_glass_upload_actions:focus-within .o_glass_upload_btn { box-shadow: var(--focus-ring); }
+    .o_glass_upload_actions:focus-within .o_glass_upload_btn { @include glass-focus-ring; }
     .o_glass_link_btn {
         padding: 0;
         border: 0;
@@ -433,7 +435,7 @@
         font-size: calc(12.5px * var(--fz));
         cursor: pointer;
         &:hover { color: var(--fg); }
-        &:focus-visible { outline: 0; box-shadow: var(--focus-ring); border-radius: 3px; }
+        &:focus-visible { @include glass-focus-ring; border-radius: 3px; }
     }
     .o_glass_drawer_save,
     .o_glass_drawer_cancel {
@@ -442,7 +444,7 @@
         border-radius: 999px;
         font-size: calc(13px * var(--fz));
         cursor: pointer;
-        &:focus-visible { outline: 0; box-shadow: var(--focus-ring); }
+        &:focus-visible { @include glass-focus-ring; }
     }
     .o_glass_drawer_save {
         border: 0;

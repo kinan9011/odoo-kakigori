@@ -103,8 +103,13 @@ class TestLoginDesigner(HttpCase):
             self.assertEqual(root_attrs(self._page(url))['data-glass-login-design'], 'side')
 
     def test_password_toggle_has_an_accessible_name(self):
-        """Core renders the show-password toggle as an icon-only button: it gets a name (a11y audit W10)."""
-        self.assertRegex(self._page(), r'<button[^>]*o_show_password[^>]*aria-label="Toggle password visibility"|<button[^>]*aria-label="Toggle password visibility"[^>]*o_show_password')
+        """Core renders the show-password toggle as an icon-only button: it gets a name (a11y audit W10).
+
+        W13 (BL-049): the name follows the state ("Show password" / "Hide password", login_a11y.js) and the button has aria-pressed.
+        """
+        button = re.search(r'<button[^>]*o_show_password[^>]*>', self._page()).group(0)
+        self.assertIn('aria-label="Show password"', button)
+        self.assertIn('aria-pressed="false"', button)
 
     def test_picture_background_without_picture_falls_back(self):
         self._save({'glass_login_bg': 'picture'})

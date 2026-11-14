@@ -462,6 +462,9 @@ test('the AI chip turns the typed text into a filter facet through the server-va
     });
     await mountView({ type: 'list', resModel: 'gai.partner' });
     expect('.o_glass_ai_chip').toHaveCount(1);
+    // W13 (BL-061, label in name): the accessible name starts with the visible text "AI"
+    expect('.o_glass_ai_chip').toHaveText('AI');
+    expect(queryFirst('.o_glass_ai_chip').getAttribute('aria-label')).toMatch(/^AI\b/);
     expect('.o_glass_ai_chip').toHaveProperty('disabled', true);
     await click('.o_searchview_input');
     await edit('people called bob');

@@ -27,6 +27,14 @@
         </xpath>
     </template>
 
+    <!-- a11y (BL-059, decision D6): pinch zoom stays available on glass-rendered pages, so WCAG 1.4.4 holds. Inputs are 16px
+         on touch (layout.scss) so iOS does not zoom on focus. Static string, no data. -->
+    <template id="webclient_bootstrap_viewport" inherit_id="web.webclient_bootstrap" priority="21">
+        <xpath expr="//meta[@name='viewport']" position="attributes">
+            <attribute name="content">width=device-width, initial-scale=1</attribute>
+        </xpath>
+    </template>
+
     <!-- debranding "Powered by Odoo" on portal and website footers (web.brand_promotion) -->
     <template id="brand_promotion" inherit_id="web.brand_promotion">
         <xpath expr="//div[hasclass('o_brand_promotion')]" position="attributes">

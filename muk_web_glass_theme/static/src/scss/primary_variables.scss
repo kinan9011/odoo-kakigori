@@ -81,8 +81,8 @@ $glass-tokens-common: (
     "glass-btn-bg": "var(--primary)",
     "glass-btn-fg": "var(--primary-fg)",
     "fld-bg": "var(--hover)",
-    "fld-bd": "1px solid var(--border)",
-    "fld-bb": "1px solid var(--border)",
+    "fld-bd": "1px solid var(--control-edge)",
+    "fld-bb": "1px solid var(--control-edge)",
     "fld-r": "var(--r-sm)",
     "glass-font": "'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
     "glass-font-mono": "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
@@ -101,6 +101,7 @@ $glass-tokens-light: (
     "muted": "oklch(.5 .014 265)",
     "border": "oklch(.25 .02 265 / .09)",
     "border-strong": "oklch(.25 .02 265 / .16)",
+    "control-edge": "oklch(.55 .012 265)",
     "glass": "oklch(1 0 0 / .6)",
     "glass-2": "oklch(1 0 0 / .8)",
     "card": "oklch(1 0 0 / .84)",
@@ -133,6 +134,7 @@ $glass-tokens-dark: (
     "muted": "oklch(.7 .012 265)",
     "border": "oklch(1 0 0 / .08)",
     "border-strong": "oklch(1 0 0 / .15)",
+    "control-edge": "oklch(.68 .012 265)",
     "glass": "oklch(.23 .01 265 / .55)",
     "glass-2": "oklch(.26 .01 265 / .8)",
     "card": "oklch(.2 .01 265 / .8)",
@@ -184,6 +186,11 @@ $glass-variants: (
 // Hues computed from the 12 colors of web/static/src/scss/secondary_variables.scss.
 $glass-tag-hues: (1: 27, 2: 59, 3: 90, 4: 254, 5: 337, 6: 43, 7: 189, 8: 268, 9: 358, 10: 147, 11: 296);
 
+// W13 (BL-046): ``--control-edge`` is the boundary of every control that has no other cue (unchecked checkbox / radio /
+// switch-off track, filled and outlined fields, the unrated star): >= 3:1 against glass, glass-2, card, pop and the solid
+// fallback in every variant and mode (tests/contrast.py "control edge"). ``--border`` / ``--border-strong`` stay the
+// decorative hairlines of cards and dividers.
+
 // Static check / dash glyphs (data: URIs cannot read CSS variables, so one set per mode).
 // Percent-encoded on purpose: no raw quotes, no literal scheme prefix, no external reference.
 @function glass-glyph($path, $color) {
@@ -223,6 +230,14 @@ $glass-glyph-dark: "%23111";
             @include glass-emit(map-get($sets, $mode));
         }
     }
+}
+
+// W13 (BL-045): one focus recipe. ``--focus-ring`` is a box-shadow, which forced-colors mode removes, so each ring
+// carries a transparent outline: invisible normally, drawn in the system highlight colour in Windows High Contrast.
+@mixin glass-focus-ring($offset: 2px) {
+    outline: 2px solid transparent;
+    outline-offset: $offset;
+    box-shadow: var(--focus-ring);
 }
 
 // Glass chrome surface recipe (design: ``background:var(--glass); backdrop-filter:blur(var(--blur)) saturate(1.5);

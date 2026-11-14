@@ -80,7 +80,8 @@ test('field option drives border / radius of .o_input', () => {
     expect(css(input, 'borderRadius')).toBe('8px');
     expect(css(input, 'borderTopColor')).not.toBe('rgba(0, 0, 0, 0)');
     setGlass({ field: 'outlined' });
-    expect(rootVar('--fld-bd')).toMatch(/^1px solid oklch\(\.25 \.02 265 \/ \.16\)$/);
+    // W13 (BL-046): the outlined field edge is --control-edge (3:1), no longer the --border-strong hairline
+    expect(rootVar('--fld-bd')).toMatch(/^1px solid oklch\(\.55 \.012 265\)$/);
     setGlass({ field: 'underline' });
     expect(css(input, 'borderRadius')).toBe('0px');
     expect(css(input, 'borderTopColor')).toBe('rgba(0, 0, 0, 0)');

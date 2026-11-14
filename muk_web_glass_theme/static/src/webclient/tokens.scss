@@ -38,13 +38,13 @@
 // Fields
 :root[data-glass-field="outlined"] {
     --fld-bg: var(--solid);
-    --fld-bd: 1px solid var(--border-strong);
-    --fld-bb: 1px solid var(--border-strong);
+    --fld-bd: 1px solid var(--control-edge);
+    --fld-bb: 1px solid var(--control-edge);
 }
 :root[data-glass-field="underline"] {
     --fld-bg: transparent;
     --fld-bd: 1px solid transparent;
-    --fld-bb: 1px solid var(--border-strong);
+    --fld-bb: 1px solid var(--control-edge);
     --fld-r: 0;
 }
 

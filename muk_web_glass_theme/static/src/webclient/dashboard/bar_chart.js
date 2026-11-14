@@ -45,7 +45,7 @@ export function chartLayout(bars, width = CHART_WIDTH, height = CHART_HEIGHT) {
 
 /**
  * Tiny SVG bar chart (no chart library). Everything shown is plain text through `t-esc`; the colors are the
- * `--dash` token (last bar) and the same token at 24 % (the others).
+ * `--dash` token (last bar) and the same token at 24 % with a `--dash` outline (the others, 3:1 against the card).
  */
 export class GlassBarChart extends Component {
     static template = 'muk_web_glass_theme.BarChart';
@@ -79,9 +79,19 @@ export class GlassBarChart extends Component {
         return _t('%s by week, last %s weeks', this.props.label || _t('Revenue'), this.props.bars.length);
     }
 
-    barTitle(bar) {
+    /** Full value of a bar for the data table ("W12" -> formatted amount, not the compact "6.2k"). */
+    rowValue(bar) {
         const raw = this.props.bars[bar.key]?.value ?? 0;
-        const text = this.props.formatValue ? this.props.formatValue(raw) : bar.value;
-        return `${bar.label}: ${text}`;
+        return this.props.formatValue ? this.props.formatValue(raw) : bar.value;
+    }
+
+    /** Row header of the data table: the week number, with the week start date when the server sent one. */
+    rowLabel(bar) {
+        const start = this.props.bars[bar.key]?.start;
+        return /^\d{4}-\d{2}-\d{2}$/.test(start) ? `${bar.label} (${start})` : bar.label;
+    }
+
+    barTitle(bar) {
+        return `${bar.label}: ${this.rowValue(bar)}`;
     }
 }

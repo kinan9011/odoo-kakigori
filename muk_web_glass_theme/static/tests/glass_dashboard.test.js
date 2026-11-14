@@ -148,6 +148,38 @@ test('renders hero, my day, KPI cards, the 8-bar chart and the overdue list', as
 });
 
 test.tags('muk_web_glass_theme');
+test('chart: the picture is hidden from assistive tech, a data table carries the 8 values (BL-054)', async () => {
+    await open();
+    expect('svg.o_glass_chart').toHaveAttribute('aria-hidden', 'true');
+    expect('svg.o_glass_chart [tabindex]').toHaveCount(0); // nothing focusable inside an aria-hidden subtree
+    expect('svg.o_glass_chart [role=img]').toHaveCount(0);
+    expect('table.o_glass_chart_table').toHaveCount(1);
+    expect('table.o_glass_chart_table caption').toHaveText(/by week, last 8 weeks/);
+    expect('table.o_glass_chart_table tbody tr').toHaveCount(8);
+    expect(queryAllTexts('table.o_glass_chart_table thead th')).toEqual(['Week', 'Amount']);
+    expect(queryAllTexts('table.o_glass_chart_table tbody tr:first-child th, table.o_glass_chart_table tbody tr:first-child td')[0]).toBe('W38');
+    // the table carries the full formatted value, not the compact "6.2k" of the picture
+    expect(queryAllTexts('table.o_glass_chart_table tbody tr:first-child td')[0]).toMatch(/6,200|6200/);
+});
+
+test.tags('muk_web_glass_theme');
+test('chart table rows show the week start date when the server sends one and escape everything', async () => {
+    const data = payload();
+    data.chart.bars = data.chart.bars.map((bar, i) => ({ ...bar, start: i === 0 ? '2026-09-14' : EVIL }));
+    await open(data);
+    expect(queryAllTexts('table.o_glass_chart_table tbody tr th')[0]).toBe('W38 (2026-09-14)');
+    expect(queryAllTexts('table.o_glass_chart_table tbody tr th')[1]).toBe('W39'); // not a date: ignored, never rendered
+    expect(queryAll('table.o_glass_chart_table img')).toHaveLength(0);
+    expect(window.__glassPwn).toBe(undefined);
+});
+
+test.tags('muk_web_glass_theme');
+test('the dashboard root is the main landmark (BL-060)', async () => {
+    await open();
+    expect('main.o_glass_dashboard').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme');
 test('cards of apps the user cannot use are not rendered', async () => {
     await open(payload({ kpis: {}, my_day: { today: 1 }, chart: null, overdue: [], quick: ['contact'] }));
     expect('.o_glass_dash_kpi').toHaveCount(0);

@@ -56,6 +56,17 @@
             box-shadow: inset 2px 0 0 var(--acc);
         }
 
+        // W13 (BL-047): keyboard focus of a cell (arrow-key navigation, Tab into an editable cell) is an accent outline,
+        // 3:1 against the card in every variant, instead of core's grey wash (about the same as the row hover). It is
+        // drawn for :focus-visible only, so a mouse click into a row shows no ring.
+        .o_keyboard_navigation td:focus-visible,
+        .o_keyboard_navigation th:focus-visible,
+        .o_keyboard_navigation td:has(:focus-visible),
+        .o_keyboard_navigation th:has(:focus-visible) {
+            outline: 2px solid var(--acc);
+            outline-offset: -2px;
+        }
+
         // group rows
         .o_group_header > th,
         .o_group_header > td {

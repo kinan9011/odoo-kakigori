@@ -35,6 +35,21 @@ import {
 
 const { DateTime } = luxon;
 
+/** Focus the first element found by the selectors, tried in order (a non-focusable region gets tabindex -1 first). */
+function focusRegion(...selectors) {
+    for (const selector of selectors) {
+        const el = document.querySelector(selector);
+        if (el) {
+            if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) {
+                el.tabIndex = -1;
+            }
+            el.focus();
+            return true;
+        }
+    }
+    return false;
+}
+
 // ----------------------------------------------------------------------
 // Web client: mount the panel / strip that belongs to the layout
 // ----------------------------------------------------------------------
@@ -53,6 +68,20 @@ patch(WebClient.prototype, {
         shellState.sidebarType = readSidebarType();
         shellState.menuLayout = glassMenuLayout();
         this.glassShell = useState(shellState);
+    },
+
+    /** Skip links (BL-070): move focus past the navbar to the action, or to the application menu. */
+    glassSkipToContent() {
+        focusRegion('.o_action_manager .o_content', '.o_action_manager');
+    },
+
+    glassSkipToMenu() {
+        focusRegion(
+            '.o_glass_menu_panel .o_glass_panel_item',
+            '.mk_apps_sidebar .nav-link',
+            '.o_glass_strip_item',
+            'nav.o_main_navbar button',
+        );
     },
 
     /** Reactive: the theme drawer previews the menu layout without a reload. */
@@ -143,6 +172,45 @@ patch(NavBar.prototype, {
     setup() {
         super.setup(...arguments);
         this.launcher = useState({ query: '' });
+        // W13 (BL-064): the phone menu panel behaves like a dialog: focus moves in, Escape closes, focus returns to the hamburger
+        let wasOpen = false;
+        useEffect(
+            (open) => {
+                if (!open) {
+                    if (wasOpen) {
+                        wasOpen = false;
+                        document.querySelector('nav.o_main_navbar a.o_menu_toggle')?.focus();
+                    }
+                    return;
+                }
+                wasOpen = true;
+                // the panel is mounted by a Transition after the state change: try a few frames, never after the panel closed
+                let tries = 0;
+                let timer = 0;
+                const focusPanel = () => {
+                    const first = document.querySelector('.o_app_menu_sidebar a, .o_app_menu_sidebar button');
+                    if (first) {
+                        first.focus();
+                    } else if (tries++ < 10) {
+                        timer = browser.setTimeout(focusPanel, 30);
+                    }
+                };
+                focusPanel();
+                const onKeydown = (ev) => {
+                    if (ev.key === 'Escape') {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        this._closeAppMenuSidebar();
+                    }
+                };
+                document.addEventListener('keydown', onKeydown, true);
+                return () => {
+                    browser.clearTimeout(timer);
+                    document.removeEventListener('keydown', onKeydown, true);
+                };
+            },
+            () => [this.state.isAppMenuSidebarOpened],
+        );
     },
 
     /** The search starts empty each time the launcher opens. */
@@ -234,6 +302,11 @@ export class GlassSearchTrigger extends Component {
         return isMacOS() ? '⌘K' : 'Ctrl K';
     }
 
+    /** The same shortcut for `aria-keyshortcuts` (names of keys, not glyphs). */
+    get shortcut() {
+        return isMacOS() ? 'Meta+K' : 'Control+K';
+    }
+
     onClick() {
         this.command.openMainPalette({});
     }
@@ -247,7 +320,13 @@ export class GlassDarkToggle extends Component {
         return cookie.get('color_scheme') === 'dark';
     }
 
+    /** Stable name: the state is carried by `aria-pressed` (W13, BL-067). */
     get label() {
+        return _t('Dark mode');
+    }
+
+    /** Tooltip: what a click does. */
+    get title() {
         return this.isDark ? _t('Switch to light mode') : _t('Switch to dark mode');
     }
 

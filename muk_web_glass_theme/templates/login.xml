@@ -58,10 +58,28 @@
         </xpath>
     </template>
 
-    <!-- a11y: the password visibility toggle of core is an icon-only button without an accessible name -->
+    <!-- a11y (W13). Static strings only (translated by the view translations), no value from the database. -->
+    <template id="login_a11y_layout" inherit_id="web.login_layout" priority="30">
+        <!-- BL-050: the skip link of the portal layout targets #wrap, which the login layout never had -->
+        <xpath expr="//div[hasclass('container')]" position="attributes">
+            <attribute name="id">wrap</attribute>
+        </xpath>
+    </template>
+
     <template id="login_password_toggle" inherit_id="web.login">
+        <!-- BL-049: the label and aria-pressed follow the state (static/src/login/login_a11y.js); the first label is server rendered -->
         <xpath expr="//button[hasclass('o_show_password')]" position="attributes">
-            <attribute name="aria-label">Toggle password visibility</attribute>
+            <attribute name="aria-label">Show password</attribute>
+            <attribute name="aria-pressed">false</attribute>
+            <attribute name="data-glass-show">Show password</attribute>
+            <attribute name="data-glass-hide">Hide password</attribute>
+        </xpath>
+    </template>
+
+    <!-- BL-050: "Reset Password" had tabindex="1" (auth_signup): it took focus before the skip link and the email field. DOM order is the tab order. -->
+    <template id="login_reset_tabindex" inherit_id="auth_signup.login" priority="30">
+        <xpath expr="//a[@tabindex='1']" position="attributes">
+            <attribute name="tabindex" separator=" " remove="1"/>
         </xpath>
     </template>
 

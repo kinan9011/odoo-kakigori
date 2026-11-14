@@ -1,0 +1,196 @@
+import { useEffect } from '@odoo/owl';
+
+import { browser } from '@web/core/browser/browser';
+import { _t } from '@web/core/l10n/translation';
+import { registry } from '@web/core/registry';
+import { patch } from '@web/core/utils/patch';
+import { ListRenderer } from '@web/views/list/list_renderer';
+
+/**
+ * Names for the controls core renders without one (W13, BL-062 / BL-065). The labels are constants (or the control's own
+ * title); nothing read from the page is used as markup, and an existing name is never overwritten.
+ */
+
+/** Selection checkboxes of the list (the header one selects all, group headers select their rows). */
+patch(ListRenderer.prototype, {
+    setup() {
+        super.setup(...arguments);
+        useEffect(() => {
+            const root = this.rootRef?.el;
+            if (!root) {
+                return;
+            }
+            for (const input of root.querySelectorAll('.o_list_record_selector input.form-check-input:not([aria-label])')) {
+                input.setAttribute('aria-label', input.closest('thead') ? _t('Select all records') : _t('Select record'));
+            }
+            // BL-071: the sorted column says so (core renders only an arrow icon); the CSS gives it the accent
+            const sorted = this.props.list?.orderBy?.[0];
+            for (const th of root.querySelectorAll('thead th.o_column_sortable')) {
+                if (sorted && th.dataset.name === sorted.name) {
+                    th.setAttribute('aria-sort', sorted.asc ? 'ascending' : 'descending');
+                } else {
+                    th.setAttribute('aria-sort', 'none');
+                }
+            }
+            for (const button of root.querySelectorAll('.o_optional_columns_dropdown button:not([aria-label]), .o_optional_columns_dropdown_toggle:not([aria-label])')) {
+                if (!button.textContent.trim()) {
+                    button.setAttribute('aria-label', _t('Optional columns'));
+                }
+            }
+        });
+    },
+});
+
+// ----------------------------------------------------------------------
+// Attributes that core JS renders (W13, BL-062 / BL-065 / BL-066). They are set by OWL templates of core, mail and the
+// search bar on every render, so a template inherit cannot reach them all without forking markup: one observer repairs them.
+// It only removes ARIA that is invalid for the element's role, or adds an empty alt / a constant label. No value of the page
+// ever becomes markup, nothing is fetched. Work is batched into one animation frame.
+// ----------------------------------------------------------------------
+
+// roles and native elements that may carry aria-selected
+const SELECTABLE = ['option', 'tab', 'row', 'gridcell', 'columnheader', 'rowheader', 'treeitem', 'cell'];
+const SELECTABLE_TAGS = ['OPTION', 'TR', 'TD', 'TH'];
+
+/** Repair one subtree: the root itself and its descendants (the whole document by default). Exported for the tests. */
+export function repairAria(root = document) {
+    const all = (selector) => {
+        const found = root.querySelectorAll ? [...root.querySelectorAll(selector)] : [];
+        if (root.matches?.(selector)) {
+            found.unshift(root);
+        }
+        return found;
+    };
+    // aria-selected on comboboxes, search inputs and facets (invalid for their role); native option / row / cell keep it
+    for (const el of all('[aria-selected]')) {
+        if (!SELECTABLE.includes(el.getAttribute('role')) && !SELECTABLE_TAGS.includes(el.tagName)) {
+            el.removeAttribute('aria-selected');
+        }
+    }
+    // aria-label on a plain div (the mail avatar container; its image gets an alt instead)
+    for (const el of all('.o-mail-Message-avatarContainer[aria-label]:not([role])')) {
+        el.removeAttribute('aria-label');
+    }
+    // the navbar is a plain toolbar of links and buttons, not an ARIA menu without the menu children
+    for (const el of all('.o_menu_sections[role="menu"], .o_menu_systray[role="menu"]')) {
+        el.removeAttribute('role');
+    }
+    for (const el of all('a.o_menu_brand[role="menuitem"], .o_menu_sections > [role="menuitem"], .o_menu_systray > [role="menuitem"]')) {
+        el.removeAttribute('role');
+    }
+    // aria-expanded on the mail composer actions div, aria-autocomplete on the search box container
+    for (const el of all('.o-mail-Composer-actions[aria-expanded]:not([role])')) {
+        el.removeAttribute('aria-expanded');
+    }
+    for (const el of all('.o_searchview[aria-autocomplete]:not([role="combobox"])')) {
+        el.removeAttribute('aria-autocomplete');
+    }
+    // a search facet is not an item of a list (its container is a plain div): drop the role and the label the role needed
+    for (const el of all('.o_searchview_facet[role="listitem"]')) {
+        el.removeAttribute('role');
+        el.removeAttribute('aria-label');
+    }
+    // an icon with the invalid role "image"
+    for (const el of all('[role="image"]')) {
+        el.setAttribute('role', 'img');
+    }
+    // icon-only controls of core that have no name on phones (BL-062): the back button of the breadcrumbs, the hidden message
+    // action placeholders, the call / SMS links of phone fields
+    for (const el of all('.o_back_button:not([aria-label]):not([aria-labelledby])')) {
+        if (!el.textContent.trim()) {
+            el.setAttribute('aria-label', _t('Back'));
+        }
+    }
+    for (const el of all('.o-mail-Message-actions button:not([aria-label]):not([aria-labelledby]):not([title])')) {
+        if (!el.textContent.trim()) {
+            el.setAttribute('aria-label', _t('Message actions'));
+        }
+    }
+    // an icon-only button of the control panel with a title: the title is its name
+    for (const el of all('.o_control_panel button[title]:not([aria-label]):not([aria-labelledby])')) {
+        const name = el.getAttribute('title');
+        if (name && !el.textContent.trim()) {
+            el.setAttribute('aria-label', name);
+        }
+    }
+    for (const el of all('.o_cp_switch_buttons > button:not([aria-label]):not([aria-labelledby])')) {
+        if (!el.textContent.trim()) {
+            el.setAttribute('aria-label', _t('Switch view'));
+        }
+    }
+    for (const el of all('.o_control_panel button[name="embedded_actions"]:not([aria-label]):not([aria-labelledby]), .o_control_panel button[name="openEmbeddedActions"]:not([aria-label]):not([aria-labelledby])')) {
+        el.setAttribute('aria-label', _t('Embedded actions'));
+    }
+    for (const el of all('.o_control_panel_navigation > button:not([aria-label]):not([aria-labelledby]):has(> .fa-search)')) {
+        el.setAttribute('aria-label', _t('Search'));
+    }
+    for (const el of all('a.o_phone_form_link:not([aria-label]):not([aria-labelledby])')) {
+        el.setAttribute('aria-label', _t('Call'));
+    }
+    for (const el of all('a.o_field_phone_sms:not([aria-label]):not([aria-labelledby])')) {
+        el.setAttribute('aria-label', _t('Send SMS'));
+    }
+    // a command without a name
+    for (const el of all('.o_searchview_facet_label[role="button"]:not([aria-label]):not([aria-labelledby])')) {
+        if (!el.textContent.trim()) {
+            el.setAttribute('aria-label', _t('Filter'));
+        }
+    }
+    // images without alt text are decorative here (the name is the text next to them)
+    for (const el of all('.o_web_client img:not([alt])')) {
+        el.setAttribute('alt', '');
+    }
+}
+
+/** The Discuss app renders its root outside <main>: it becomes the main landmark when the page has none (BL-060, BL-065). */
+export function repairLandmarks() {
+    const discuss = document.querySelector('.o-mail-Discuss:not([role])');
+    if (discuss && !document.querySelector('main, [role="main"]')) {
+        discuss.setAttribute('role', 'main');
+    }
+}
+
+registry.category('services').add('glass_a11y', {
+    start() {
+        // only what changed is repaired: the added nodes and the elements whose ARIA attributes changed, once per frame
+        const queue = new Set();
+        let frame = 0;
+        const schedule = () => {
+            if (!frame) {
+                frame = browser.requestAnimationFrame(() => {
+                    frame = 0;
+                    const nodes = [...queue];
+                    queue.clear();
+                    for (const node of nodes) {
+                        if (node.isConnected) {
+                            repairAria(node);
+                        }
+                    }
+                    repairLandmarks();
+                });
+            }
+        };
+        const observer = new MutationObserver((records) => {
+            for (const record of records) {
+                if (record.type === 'attributes') {
+                    queue.add(record.target);
+                } else {
+                    for (const node of record.addedNodes) {
+                        if (node.nodeType === Node.ELEMENT_NODE) {
+                            queue.add(node);
+                        }
+                    }
+                }
+            }
+            schedule();
+        });
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['aria-selected', 'aria-label', 'aria-expanded', 'aria-autocomplete', 'role'],
+        });
+        queue.add(document.body);
+        schedule();
+    },
+});

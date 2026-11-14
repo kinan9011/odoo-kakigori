@@ -19,7 +19,7 @@ class TestInstall(TransactionCase):
             [('name', '=', 'muk_web_glass_theme')]
         )
         self.assertEqual(
-            set(module.dependencies_id.mapped('name')), {'mail', 'muk_web_theme', 'muk_web_appsbar'}
+            set(module.dependencies_id.mapped('name')), {'mail', 'muk_web_theme', 'muk_web_appsbar', 'auth_signup'}  # W13: login tabindex fix
         )
 
     def test_assets_are_registered_after_the_base_theme(self):

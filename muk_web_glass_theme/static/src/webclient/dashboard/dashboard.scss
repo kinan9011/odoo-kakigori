@@ -275,12 +275,13 @@
         height: 200px;
         overflow: visible;
 
-        .o_glass_chart_rect { fill: color-mix(in oklch, var(--dash) 24%, transparent); }
+        // W13 (BL-054): the 24 % fill is decoration; the 1px --dash outline is the 3:1 graphic edge against the card
+        .o_glass_chart_rect { fill: color-mix(in oklch, var(--dash) 24%, transparent); stroke: var(--dash); stroke-width: 1; }
         .o_glass_chart_last .o_glass_chart_rect { fill: var(--dash); }
         .o_glass_chart_value,
         .o_glass_chart_label { font-size: 11px; font-variant-numeric: tabular-nums; fill: var(--muted); }
         .o_glass_chart_label { font-weight: 500; }
-        .o_glass_chart_last .o_glass_chart_label { fill: var(--dash); }
+        .o_glass_chart_last .o_glass_chart_label { fill: var(--fg); font-weight: 600; } // not the data colour: it is not text-contrast safe
     }
 
     .o_glass_dash_row {

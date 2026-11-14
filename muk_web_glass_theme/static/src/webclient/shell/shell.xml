@@ -9,6 +9,14 @@
 
     <!-- Mount the layout specific component next to the muk sidebar -->
     <t t-name="muk_web_glass_theme.WebClient" t-inherit="web.WebClient" t-inherit-mode="extension">
+        <!-- W13 (BL-070): the first Tab stop of every backend page. Visible only while focused (Bootstrap visually-hidden-focusable);
+             the targets are focused programmatically (tabindex -1), the anchors carry no URL. -->
+        <xpath expr="//t[@t-if='!state.fullscreen']" position="before">
+            <div class="o_glass_skip d-print-none" t-if="!state.fullscreen">
+                <a href="#" class="o_glass_skip_link visually-hidden-focusable" t-on-click.prevent="glassSkipToContent">Skip to content</a>
+                <a href="#" class="o_glass_skip_link visually-hidden-focusable" t-on-click.prevent="glassSkipToMenu">Skip to app menu</a>
+            </div>
+        </xpath>
         <xpath expr="//AppsBar" position="after">
             <GlassMenuPanel t-if="glassLayout === 'iconbar' and glassShell.sidebarType === 'large'"/>
             <GlassAppStrip t-if="glassLayout === 'top'"/>
@@ -22,12 +30,12 @@
                 <img class="o_glass_panel_icon" t-att-src="iconSrc" alt=""/>
                 <span class="o_glass_panel_name" t-esc="app.name"/>
             </div>
-            <ul class="o_glass_panel_list" role="menu" aria-orientation="vertical" t-ref="list">
+            <ul class="o_glass_panel_list" t-ref="list">
                 <t t-foreach="entries" t-as="entry" t-key="entry.key">
-                    <li t-if="entry.group" role="presentation" class="o_glass_panel_group"
+                    <li t-if="entry.group" class="o_glass_panel_group"
                         t-attf-data-depth="{{ entry.depth }}" t-esc="entry.label"/>
-                    <li t-else="" role="none">
-                        <button type="button" role="menuitem" class="o_glass_panel_item"
+                    <li t-else="">
+                        <button type="button" class="o_glass_panel_item"
                             t-attf-data-depth="{{ entry.depth }}"
                             t-att-data-menu-id="entry.id"
                             t-att-aria-current="isActive(entry) and 'page'"
@@ -43,11 +51,11 @@
     <!-- Top layout: brand button + app strip -->
     <t t-name="muk_web_glass_theme.GlassAppStrip">
         <nav class="o_glass_app_strip d-print-none" t-att-aria-label="label">
-            <div class="o_glass_strip_list" role="menubar" t-ref="strip" t-on-keydown="onKeydown">
+            <div class="o_glass_strip_list" t-ref="strip" t-on-keydown="onKeydown">
                 <t t-foreach="apps" t-as="app" t-key="app.id">
                     <Dropdown t-if="app.id === currentAppId and sections(app).length"
                         menuClass="'o_glass_strip_menu'" position="'bottom-start'">
-                        <button type="button" role="menuitem" class="o_glass_strip_item o_glass_strip_active"
+                        <button type="button" class="o_glass_strip_item o_glass_strip_active"
                             aria-current="page" t-att-data-menu-xmlid="app.xmlid"
                             t-att-style="'--glass-app-h:' + hue(app)">
                             <img class="o_glass_strip_icon" t-att-src="iconSrc(app)" alt=""/>
@@ -63,7 +71,7 @@
                             </t>
                         </t>
                     </Dropdown>
-                    <a t-else="" role="menuitem" class="o_glass_strip_item"
+                    <a t-else="" class="o_glass_strip_item"
                         t-att-href="app.href" t-att-title="app.label" t-att-aria-label="app.label"
                         t-att-aria-current="app.id === currentAppId and 'page'"
                         t-att-data-menu-xmlid="app.xmlid"
@@ -90,14 +98,10 @@
                 <span class="o_glass_brand_name" t-esc="glassBrandName"/>
             </div>
         </xpath>
-        <xpath expr="//ul[hasclass('mk_apps_sidebar_menu')]" position="attributes">
-            <attribute name="role">menu</attribute>
-            <attribute name="aria-orientation">vertical</attribute>
-        </xpath>
-        <xpath expr="//ul[hasclass('mk_apps_sidebar_menu')]/t/li" position="attributes">
-            <attribute name="role">none</attribute>
-        </xpath>
+        <!-- W13 (BL-066): a list of links inside <nav>, not an ARIA menu (all items stay in the Tab order, so the menu role was wrong);
+             the arrow keys of onGlassKeydown stay as a convenience. -->
         <xpath expr="//a[hasclass('nav-link')]" position="attributes">
+            <attribute name="role" separator=" " remove="menuitem"/>
             <attribute name="t-att-aria-current">app.id === this.appMenuService.getCurrentApp()?.id and 'page'</attribute>
             <attribute name="t-att-title">app.label</attribute>
             <attribute name="t-att-style">'--glass-app-h:' + glassHue(app)</attribute>
@@ -108,8 +112,7 @@
         <xpath expr="//img[@t-else]" position="replace"/>
         <xpath expr="//div[hasclass('mk_apps_sidebar')]" position="inside">
             <button type="button" class="o_glass_sidebar_toggle"
-                t-att-aria-label="glassToggleLabel" t-att-title="glassToggleLabel"
-                t-att-aria-expanded="glassShell.sidebarType === 'large' ? 'true' : 'false'"
+                t-att-title="glassToggleLabel"
                 t-on-click="onGlassToggle">
                 <i class="fa fa-angle-double-left" aria-hidden="true"/>
                 <span class="o_glass_sidebar_toggle_label" t-esc="glassToggleLabel"/>
@@ -127,8 +130,22 @@
         </xpath>
     </t>
 
+    <!-- BL-064: the phone menu panel (core) is a modal dialog; focus handling is in patches.js (NavBar) -->
+    <t t-name="muk_web_glass_theme.NavBar.AppsMenu.Sidebar" t-inherit="web.NavBar.AppsMenu.Sidebar" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_app_menu_sidebar')]" position="attributes">
+            <attribute name="role">dialog</attribute>
+            <attribute name="aria-modal">true</attribute>
+            <attribute name="aria-label">Menu</attribute>
+        </xpath>
+    </t>
+
     <!-- Home launcher: replaces the content of the muk_web_theme apps menu, keeps its DOM contract -->
     <t t-name="muk_web_glass_theme.NavBar.AppsMenu" t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <!-- BL-062: the phone hamburger (core, ui.isSmall) is an icon-only link -->
+        <xpath expr="//a[hasclass('o_menu_toggle')]" position="attributes">
+            <attribute name="aria-label">Menu</attribute>
+            <attribute name="t-att-aria-expanded">state.isAppMenuSidebarOpened ? 'true' : 'false'</attribute>
+        </xpath>
         <xpath expr="//AppsMenu" position="attributes">
             <attribute name="onStateChanged">(isOpen) => !isOpen and this.resetLauncher()</attribute>
             <attribute name="onOpened">() => this.focusLauncher()</attribute>
@@ -207,17 +224,18 @@
     <!-- Systray: search trigger and dark mode toggle -->
     <t t-name="muk_web_glass_theme.SearchTrigger">
         <div class="o_glass_search">
-            <button type="button" class="o_glass_search_btn" t-att-aria-label="label + ' ' + hotkey" t-att-title="label" t-on-click="onClick">
+            <!-- BL-061: no aria-label: the accessible name is the visible text (label and shortcut, same platform-aware string) -->
+            <button type="button" class="o_glass_search_btn" t-att-title="label" t-att-aria-keyshortcuts="shortcut" t-on-click="onClick">
                 <i class="oi oi-search" aria-hidden="true"/>
                 <span class="o_glass_search_label" t-esc="label"/>
-                <kbd class="o_glass_search_kbd" aria-hidden="true" t-esc="hotkey"/>
+                <kbd class="o_glass_search_kbd" t-esc="hotkey"/>
             </button>
         </div>
     </t>
 
     <t t-name="muk_web_glass_theme.DarkToggle">
         <div class="o_glass_dark_toggle">
-            <button type="button" class="o_glass_dark_btn" t-att-aria-label="label" t-att-title="label"
+            <button type="button" class="o_glass_dark_btn" t-att-aria-label="label" t-att-title="title"
                 t-att-aria-pressed="isDark ? 'true' : 'false'" t-on-click="onClick">
                 <i t-attf-class="fa {{ isDark ? 'fa-sun-o' : 'fa-moon-o' }}" aria-hidden="true"/>
             </button>

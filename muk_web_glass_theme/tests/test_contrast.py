@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from odoo.tests import tagged
 from odoo.tests.common import BaseCase
@@ -8,6 +9,8 @@ from odoo.tests.common import BaseCase
 from .contrast import (  # noqa: F401  (pure-Python checker, also runnable as a script)
     SCSS, VARIANTS, MODES, _map, _variant_sets, contrast, failures, informational, matrix, oklch_to_srgb, over, parse,
 )
+
+SRC = Path(__file__).parents[1] / 'static/src'
 
 
 @tagged('post_install', '-at_install')
@@ -159,3 +162,70 @@ class TestGlassContrast(BaseCase):
     def test_informational_border_table(self):
         self.assertEqual(len(informational().splitlines()), 2 + len(VARIANTS) * len(MODES))
 
+
+    # ------------------------------------------------------------------
+    # W13: non-text contrast (WCAG 1.4.11) is enforced, not informational
+    # ------------------------------------------------------------------
+
+    def test_control_edge_is_3_to_1_everywhere(self):
+        """BL-046: unchecked checkbox / radio / switch-off track / filled and outlined fields, every variant x mode x surface."""
+        rows = [row for row in matrix() if row[3].startswith('control edge')]
+        self.assertEqual({(row[0], row[1]) for row in rows}, {(v, m) for v in VARIANTS for m in MODES})
+        for surface in ('glass', 'glass-2', 'card', 'pop', 'solid', 'hover/glass', 'hover/card'):
+            self.assertTrue(any(row[3] == f'control edge on {surface}' for row in rows), surface)
+        bad = [row for row in rows if row[5] < 3.0]
+        self.assertFalse(bad, '\n'.join(f'{v}/{m}: {c} on {w}: {r:.2f}' for v, m, _a, c, w, r, _mn in bad[:10]))
+
+    def test_old_hairline_tokens_fail_the_non_text_bar(self):
+        """The checker is not vacuous: the pre-W13 borders (--border-strong 1.4:1, --border 1.2:1) are below 3:1 on the card."""
+        for variant in VARIANTS:
+            for mode in MODES:
+                tokens = self._tokens(variant, mode)
+                card = self._card_under(tokens, next(self._backdrops(tokens))[1])
+                for name in ('border-strong', 'border'):
+                    color, alpha = parse(tokens[name])
+                    with self.subTest(variant=variant, mode=mode, token=name):
+                        self.assertLess(contrast(over(color, alpha, card), card), 3.0)
+
+    def test_controls_use_the_control_edge_token(self):
+        """Source scan: the control boundaries read --control-edge, not the decorative hairlines."""
+        controls = (SRC / 'webclient/components/controls.scss').read_text()
+        self.assertRegex(controls, r'\.form-check-input \{[^}]*?border: 1px solid var\(--control-edge\)')
+        self.assertIn('background-color: var(--control-edge);', controls)  # switch-off track
+        tokens = (SRC / 'webclient/tokens.scss').read_text()
+        self.assertNotIn('--border-strong', tokens.split('// Fields', 1)[1].split('// Base font size', 1)[0])
+        self.assertIn('"fld-bd": "1px solid var(--control-edge)"', SCSS)
+        self.assertIn('"fld-bb": "1px solid var(--control-edge)"', SCSS)
+        for mode in MODES:
+            self.assertIn('control-edge', _map(f'glass-tokens-{mode}'))
+
+    def test_login_pairs_light_and_dark(self):
+        """BL-048: the login card (--glass-2 / solid fallback) text and alerts, light and dark, all variants."""
+        for variant in VARIANTS:
+            for mode in MODES:
+                tokens = self._tokens(variant, mode)
+                for where, backdrop in self._backdrops(tokens):
+                    card = over(*parse(tokens['glass-2']), backdrop)
+                    solid = parse(tokens['solid'])[0]
+                    for surface_name, surface in (('glass-2', card), ('solid', solid)):
+                        for label in ('fg', 'muted'):
+                            with self.subTest(variant=variant, mode=mode, on=where, surface=surface_name, text=label):
+                                self.assertGreaterEqual(contrast(parse(tokens[label])[0], surface), 4.5)
+                        for name in ('ok', 'warn', 'bad'):
+                            tint = over(*parse(tokens[f'{name}-s']), surface)
+                            with self.subTest(variant=variant, mode=mode, on=where, surface=surface_name, alert=name):
+                                self.assertGreaterEqual(contrast(parse(tokens[name])[0], tint), 4.5)
+
+    def test_every_focus_ring_has_a_forced_colors_outline(self):
+        """BL-045: a box-shadow ring is dropped in forced-colors mode, so each one is drawn through the mixin with its outline."""
+        mixin = (SRC / 'scss/primary_variables.scss').read_text()
+        self.assertRegex(mixin, r'@mixin glass-focus-ring\([^)]*\) \{\s*outline: 2px solid transparent;[^}]*box-shadow: var\(--focus-ring\);')
+        for path in sorted(SRC.rglob('*.scss')):
+            if path.name == 'primary_variables.scss':
+                continue
+            text = path.read_text()
+            self.assertNotRegex(text, r'(?<![-\w])box-shadow:\s*var\(--focus-ring\)', f'{path.name}: use @include glass-focus-ring')
+        forced = (SRC / 'scss/forced_colors.scss').read_text()
+        self.assertIn('@media (forced-colors: active)', forced)
+        for needle in ('Highlight', 'ButtonText', ':focus-visible', '.form-check-input', 'mk_icon_ai'):
+            self.assertIn(needle, forced)

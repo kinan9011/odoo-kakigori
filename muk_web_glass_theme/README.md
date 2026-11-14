@@ -231,6 +231,14 @@ attributes on `<html>`).
 - **Keyboard**: every control of the shell, the drawer (tabs with arrow keys, `Esc` closes and returns the focus) and the
   login page is reachable and shows a focus ring; the drawer is a labelled modal dialog, switches and tiles expose
   `role` / `aria-pressed`, icon-only buttons have an accessible name.
+- **Lighthouse accessibility >= 90** (measured on login, partner form, Contacts list, dashboard, Discuss and CRM kanban, light and dark, Clear and
+  Graphite, desktop and phone; see the release notes): `<html lang>`, pinch zoom allowed (no `user-scalable=no`), one focus ring recipe
+  (`@mixin glass-focus-ring`, a box-shadow plus a transparent outline), **forced colors / Windows High Contrast** rules
+  (`scss/forced_colors.scss`), 3:1 control boundaries (`--control-edge`, asserted by `tests/contrast.py`), a skip link on every backend page,
+  a login with a state-aware password toggle and the DOM tab order, a data table behind the revenue chart, 44px touch targets on glass
+  controls (coarse pointers and phones), `aria-sort` on sorted list headers. Markup that core renders without names or with invalid ARIA
+  is repaired by `webclient/a11y/a11y.js` (attribute removal and constant labels only, one batch per frame). Not changed: core-owned
+  `td-has-header` on list tables and `role=link` kanban cards.
 - **Preferences**: `prefers-reduced-motion` removes the popup animation and transitions, `prefers-reduced-transparency`
   (and browsers without `backdrop-filter`) switch every glass surface to a solid colour and turn the blobs off.
 

@@ -144,8 +144,7 @@
     .o_glass_sidebar_toggle:focus-visible,
     .o_glass_panel_item:focus-visible,
     .o_glass_strip_item:focus-visible {
-        outline: none;
-        box-shadow: var(--focus-ring);
+        @include glass-focus-ring;
     }
 }
 

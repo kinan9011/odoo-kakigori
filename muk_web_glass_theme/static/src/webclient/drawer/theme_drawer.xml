@@ -13,7 +13,7 @@
     </t>
 
     <t t-name="muk_web_glass_theme.ThemeDrawer">
-        <aside class="o_glass_drawer d-print-none" t-ref="root" role="dialog" aria-modal="true"
+        <aside class="o_glass_drawer d-print-none" t-ref="root" role="dialog" t-att-aria-modal="isModal ? 'true' : false"
             aria-labelledby="o_glass_drawer_title" aria-describedby="o_glass_drawer_sub" tabindex="-1">
             <header class="o_glass_drawer_head">
                 <div class="o_glass_drawer_titles">
@@ -31,7 +31,7 @@
                     t-attf-style="grid-column: span {{ tab.span }}"
                     t-att-id="'o_glass_tab_' + tab.id"
                     t-att-aria-selected="state.tab === tab.id ? 'true' : 'false'"
-                    t-att-aria-controls="'o_glass_panel_' + tab.id"
+                    t-att-aria-controls="state.tab === tab.id ? 'o_glass_panel_' + tab.id : false"
                     t-att-tabindex="state.tab === tab.id ? 0 : -1"
                     t-on-click="() => this.setTab(tab.id)">
                     <t t-esc="tab.label"/>

@@ -37,7 +37,10 @@
 
         &:focus-within {
             border-color: var(--acc);
-            box-shadow: 0 0 0 2px var(--acc-soft);
+        }
+        // W13 (BL-047): the shared keyboard ring, only while the inner input shows :focus-visible
+        &:has(:focus-visible) {
+            @include glass-focus-ring(1px);
         }
 
         .o_searchview_icon,

@@ -2,15 +2,27 @@
 <templates xml:space="preserve">
 
     <t t-name="muk_web_glass_theme.BarChart">
+        <!-- BL-054: the SVG is a picture of the table below (aria-hidden, nothing focusable inside it); the visually hidden table carries the data -->
         <svg class="o_glass_chart" t-att-viewBox="'0 0 ' + width + ' ' + height" preserveAspectRatio="xMidYMax meet"
-            role="img" t-att-aria-label="summary">
+            aria-hidden="true" focusable="false">
             <g t-foreach="layout" t-as="bar" t-key="bar.key" t-att-class="'o_glass_chart_bar' + (bar.last ? ' o_glass_chart_last' : '')">
-                <title t-esc="barTitle(bar)"/>
                 <rect class="o_glass_chart_rect" t-att-x="bar.x" t-att-y="bar.y" t-att-width="bar.width" t-att-height="bar.height" rx="4"/>
                 <text class="o_glass_chart_value" t-att-x="bar.cx" t-att-y="valueY(bar)" text-anchor="middle" t-esc="bar.value"/>
                 <text class="o_glass_chart_label" t-att-x="bar.cx" t-att-y="labelY" text-anchor="middle" t-esc="bar.label"/>
             </g>
         </svg>
+        <table class="o_glass_chart_table visually-hidden">
+            <caption t-esc="summary"/>
+            <thead>
+                <tr><th scope="col">Week</th><th scope="col">Amount</th></tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="layout" t-as="bar" t-key="bar.key">
+                    <th scope="row" t-esc="rowLabel(bar)"/>
+                    <td t-esc="rowValue(bar)"/>
+                </tr>
+            </tbody>
+        </table>
     </t>
 
     <t t-name="muk_web_glass_theme.DashboardKpi">
@@ -25,7 +37,7 @@
     </t>
 
     <t t-name="muk_web_glass_theme.Dashboard">
-        <div class="o_glass_dashboard" t-att-aria-busy="state.loading ? 'true' : 'false'"
+        <main class="o_glass_dashboard" t-att-aria-busy="state.loading ? 'true' : 'false'"
             t-att-class="{ o_glass_dash_stale: state.failed and state.data }">
             <section class="o_glass_dash_hero">
                 <div class="o_glass_dash_hero_text">
@@ -122,7 +134,7 @@
                     </section>
                 </div>
             </t>
-        </div>
+        </main>
     </t>
 
 </templates>

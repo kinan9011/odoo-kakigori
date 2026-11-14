@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from '@odoo/hoot';
-import { click, fill, press, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
+import { click, edit, fill, press, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
 import { Deferred, advanceTime, animationFrame } from '@odoo/hoot-mock';
 
 import { browser } from '@web/core/browser/browser';
@@ -27,6 +27,7 @@ import { defineMailModels } from '@mail/../tests/mail_test_helpers';
 import '@muk_web_appsbar/webclient/menus/app_menu_service';
 import '@muk_web_theme/webclient/navbar/navbar';
 import '@muk_web_glass_theme/webclient/shell/patches';
+import '@muk_web_glass_theme/webclient/a11y/a11y';
 
 import { GlassBookmarks, currentTarget, navigation, sameTarget } from '@muk_web_glass_theme/webclient/features/bookmarks';
 import { bumpFeatures, glassFeature } from '@muk_web_glass_theme/webclient/features/features';
@@ -363,6 +364,51 @@ test('record preview: Shift+Enter on a row opens the preview, focus moves in and
     await settle();
     expect('.o_glass_record_preview').toHaveCount(0);
     expect('.o_data_row:eq(0) .o_glass_preview_pill').toBeFocused();
+});
+
+test.tags('muk_web_glass_theme');
+test('list: the sorted column header has aria-sort, the others none (BL-071)', async () => {
+    await mountList();
+    expect('thead th.o_column_sortable[aria-sort="none"]').toHaveCount(2);
+    await click('thead th[data-name="name"]');
+    await settle();
+    expect('thead th[data-name="name"]').toHaveAttribute('aria-sort', 'ascending');
+    expect('thead th[data-name="amount"]').toHaveAttribute('aria-sort', 'none');
+    await click('thead th[data-name="name"]');
+    await settle();
+    expect('thead th[data-name="name"]').toHaveAttribute('aria-sort', 'descending');
+});
+
+test.tags('muk_web_glass_theme');
+test('list: selection checkboxes get names (BL-065)', async () => {
+    await mountList();
+    const boxes = queryAll('.o_list_record_selector input.form-check-input');
+    expect(boxes).toHaveLength(4); // header + 3 rows
+    for (const box of boxes) {
+        expect(box.getAttribute('aria-label')).toMatch(/^Select (all records|record)$/);
+    }
+    expect(boxes[0].getAttribute('aria-label')).toBe('Select all records');
+    expect(boxes[1].getAttribute('aria-label')).toBe('Select record');
+});
+
+test.tags('muk_web_glass_theme');
+test('record preview: when the record leaves the list, focus moves to the list instead of <body> (BL-069)', async () => {
+    let filtered = false;
+    onRpc('gitem', 'web_search_read', ({ parent }) => {
+        const result = parent();
+        // after the first load the server no longer returns "First": the record leaves the list on the next reload
+        return filtered ? { ...result, records: result.records.filter((rec) => rec.id !== 1), length: result.records.length - 1 } : result;
+    });
+    await mountList();
+    await click('.o_data_row:eq(0) .o_glass_preview_pill');
+    await settle();
+    expect('.o_glass_record_preview').toHaveCount(1);
+    filtered = true;
+    await click('.o_list_renderer th[data-name="name"]'); // sorting reloads the list
+    await settle();
+    expect('.o_data_row').toHaveCount(2);
+    expect('.o_glass_record_preview').toHaveCount(0);
+    expect('.o_list_renderer').toBeFocused();
 });
 
 test.tags('muk_web_glass_theme');

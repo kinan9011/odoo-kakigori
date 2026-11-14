@@ -1,12 +1,13 @@
 import { Component, xml } from '@odoo/owl';
-import { afterEach, beforeEach, describe, expect, test } from '@odoo/hoot';
+import { afterEach, beforeEach, describe, expect, getFixture, test } from '@odoo/hoot';
 import { click, edit, press, queryAll, queryAllTexts, queryFirst, setInputFiles, waitFor } from '@odoo/hoot-dom';
-import { animationFrame } from '@odoo/hoot-mock';
+import { advanceTime, animationFrame } from '@odoo/hoot-mock';
 
 import { browser } from '@web/core/browser/browser';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 import { MainComponentsContainer } from '@web/core/main_components_container';
+import { utils as uiUtils } from '@web/core/ui/ui_service';
 
 import {
     getMockEnv,
@@ -255,7 +256,8 @@ test.tags('muk_web_glass_theme');
 test('the drawer is a modal dialog with the focus inside, Escape closes and reverts', async () => {
     await openDrawer();
     expect('.o_glass_drawer').toHaveAttribute('role', 'dialog');
-    expect('.o_glass_drawer').toHaveAttribute('aria-modal', 'true');
+    // W13 (BL-063): at >= 768 the page behind stays usable, so the drawer does not claim to be modal
+    expect('.o_glass_drawer').not.toHaveAttribute('aria-modal');
     expect('.o_glass_drawer').toHaveAttribute('aria-labelledby', 'o_glass_drawer_title');
     expect('#o_glass_drawer_title').toHaveText('Theme Settings');
     expect(queryFirst('.o_glass_drawer').contains(document.activeElement)).toBe(true);
@@ -267,6 +269,54 @@ test('the drawer is a modal dialog with the focus inside, Escape closes and reve
     expect('.o_glass_drawer').toHaveCount(0);
     expect(ROOT.dataset.glassVariant).toBe('clear');
     expect(saved).toHaveLength(0);
+});
+
+test.tags('muk_web_glass_theme');
+test('below 768 the drawer is a modal sheet (aria-modal)', async () => {
+    patchWithCleanup(uiUtils, { isSmall: () => true });
+    await openDrawer();
+    expect('.o_glass_drawer').toHaveAttribute('aria-modal', 'true');
+});
+
+test.tags('muk_web_glass_theme');
+test('only the selected tab points at a panel (no dangling aria-controls)', async () => {
+    await openDrawer();
+    expect('.o_glass_drawer_tab[aria-controls]').toHaveCount(1);
+    expect('#o_glass_tab_style').toHaveAttribute('aria-controls', 'o_glass_panel_style');
+    expect('#o_glass_panel_style').toHaveCount(1);
+    expect('#o_glass_tab_colours').not.toHaveAttribute('aria-controls');
+    queryFirst('#o_glass_tab_style').focus();
+    await press('ArrowRight');
+    await press('Enter');
+    await animationFrame();
+    expect('.o_glass_drawer_tab[aria-controls]').toHaveCount(1);
+    expect('#o_glass_tab_colours').toHaveAttribute('aria-controls', 'o_glass_panel_colours');
+    expect('#o_glass_panel_colours').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme');
+test('focus goes back to the opener after Escape and Cancel, also when the opener never took focus', async () => {
+    setAdmin(true);
+    // a click that did not focus the button (synthetic / touch): focus is on <body> when the drawer opens
+    const opener = document.createElement('button');
+    opener.className = 'o_glass_theme_btn';
+    getFixture().append(opener);
+    document.activeElement?.blur?.();
+    await mountWithCleanup(MainComponentsContainer);
+    expect(getService('glass_theme_drawer').open()).toBe(true);
+    await animationFrame();
+    await press('Escape');
+    await animationFrame();
+    await advanceTime(50);
+    expect('.o_glass_drawer').toHaveCount(0);
+    expect(opener).toBeFocused();
+    opener.blur();
+    expect(getService('glass_theme_drawer').open()).toBe(true);
+    await animationFrame();
+    await click('.o_glass_drawer_cancel');
+    await animationFrame();
+    await advanceTime(50);
+    expect(opener).toBeFocused();
 });
 
 test.tags('muk_web_glass_theme');

@@ -92,6 +92,13 @@ export class ThemeDrawer extends Component {
         this.notification = useService('notification');
         useActiveElement('root');
         useHotkey('escape', () => this.cancel(), { global: true });
+        this.ui = useService('ui');
+        // W13 (BL-063): focus returns to the opener on every way out, also when it never took focus (a synthetic or
+        // touch click), in which case the theme button / user menu is the fallback
+        this.opener = document.activeElement;
+        if (!this.opener || this.opener === document.body) {
+            this.opener = document.querySelector('.o_glass_theme_btn, .o_user_menu button');
+        }
 
         this.rootEl = document.documentElement;
         this.company = user.activeCompany;
@@ -149,7 +156,24 @@ export class ThemeDrawer extends Component {
             if (!this.committed) {
                 applyPreview(this.rootEl, this.snapshot);
             }
+            const opener = this.opener;
+            browser.setTimeout(() => {
+                const active = document.activeElement;
+                if (!active || active === document.body) {
+                    // the opener can be gone (a user menu item unmounts with its dropdown): the theme button / user menu then
+                    const target = opener?.isConnected ? opener : document.querySelector('.o_glass_theme_btn, .o_user_menu button');
+                    target?.focus();
+                }
+            });
         });
+    }
+
+    /**
+     * Below 768px the drawer is a full sheet over the page: modal. From 768px it is a floating panel next to a live page,
+     * so `aria-modal` (which tells assistive technology the page is unavailable) would be false.
+     */
+    get isModal() {
+        return this.ui.isSmall;
     }
 
     // ------------------------------------------------------------------

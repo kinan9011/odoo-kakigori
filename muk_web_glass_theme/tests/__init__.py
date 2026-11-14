@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from . import test_a11y
 from . import test_assets
 from . import test_bookmarks
 from . import test_branding

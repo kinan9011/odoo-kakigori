@@ -32,8 +32,7 @@
             color var(--glass-dur) var(--glass-ease), box-shadow var(--glass-dur) var(--glass-ease);
 
         &:focus-visible {
-            outline: 0;
-            box-shadow: var(--focus-ring);
+            @include glass-focus-ring;
         }
         &:disabled,
         &.disabled {
@@ -217,16 +216,22 @@
             opacity: 1;
         }
         &:hover:not(:disabled):not([readonly]) {
-            border-color: var(--border-strong);
+            border-color: color-mix(in oklch, var(--control-edge) 65%, var(--fg));
         }
+        // W13 (BL-047): the accent border marks every focus; the shared --focus-ring (the keyboard recipe of every
+        // other control) is drawn on :focus-visible only, so a mouse click on a select or a button-like field has no ring.
         &:focus,
-        &:focus-visible,
         &:focus-within {
-            outline: 0;
+            outline: 2px solid transparent;
             color: var(--fg);
             background-color: var(--solid);
             border-color: var(--acc);
-            box-shadow: 0 0 0 3px var(--acc-soft);
+        }
+        &:focus-visible {
+            @include glass-focus-ring(1px);
+            color: var(--fg);
+            background-color: var(--solid);
+            border-color: var(--acc);
         }
         &:disabled,
         &[readonly] {
@@ -317,19 +322,18 @@
         height: calc(16px * var(--fz));
         margin-top: calc((1.45em - 16px * var(--fz)) / 2);
         background-color: var(--solid);
-        border: 1px solid var(--border-strong);
+        border: 1px solid var(--control-edge);
         box-shadow: none;
 
         &[type="checkbox"] {
             border-radius: var(--cb-r);
         }
         &:focus {
-            border-color: var(--border-strong);
+            border-color: var(--control-edge);
             box-shadow: none;
         }
         &:focus-visible {
-            outline: 0;
-            box-shadow: var(--focus-ring);
+            @include glass-focus-ring;
         }
         &:checked[type="checkbox"] {
             --form-check-bg-image: var(--glass-chk);
@@ -373,7 +377,7 @@
         padding: 3px;
         border-radius: 999px;
         background: var(--hover);
-        border: 1px solid var(--border);
+        border: 1px solid var(--control-edge);
 
         .o_radio_item {
             position: relative;
@@ -408,7 +412,7 @@
             box-shadow: var(--seg-shadow);
         }
         .o_radio_input:focus-visible + .form-check-label {
-            box-shadow: var(--focus-ring);
+            @include glass-focus-ring;
         }
         .o_radio_input:disabled + .form-check-label {
             opacity: .45;
@@ -429,7 +433,7 @@
             padding: 0;
             border: 2px solid transparent;
             border-radius: 999px;
-            background-color: var(--border-strong);
+            background-color: var(--control-edge);
             background-image: var(--glass-knob);
             background-position: left center;
             background-repeat: no-repeat;

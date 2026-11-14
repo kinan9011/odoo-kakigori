@@ -130,11 +130,21 @@ def matrix():
         for mode in MODES:
             tokens = tokens_of(variant, mode)
             fg, muted = parse(tokens['fg'])[0], parse(tokens['muted'])[0]
+            ctl_edge = parse(tokens['control-edge'])[0]
+            solid = parse(tokens['solid'])[0]
+            # the solid fallback (reduced transparency, no backdrop-filter): every surface is --solid
+            yield variant, mode, None, 'control edge on solid', 'solid', contrast(ctl_edge, solid), AA_UI
+            yield variant, mode, None, 'fg on solid', 'solid', contrast(fg, solid), AA_TEXT
+            yield variant, mode, None, 'muted on solid', 'solid', contrast(muted, solid), AA_TEXT
             for where, backdrop in backdrops(tokens):
                 for surface in SURFACES:
                     under = surface_under(tokens, surface, backdrop)
                     hover, hover_alpha = parse(tokens['hover'])
                     hovered = over(hover, hover_alpha, under)
+                    # W13 (BL-046, WCAG 1.4.11): ``--control-edge`` bounds unchecked checkboxes / radios, the switch-off track,
+                    # filled and outlined fields and the unrated star: it must read against the surface and against the field fill
+                    yield variant, mode, None, f'control edge on {surface}', where, contrast(ctl_edge, under), AA_UI
+                    yield variant, mode, None, f'control edge on hover/{surface}', where, contrast(ctl_edge, hovered), AA_UI
                     yield variant, mode, None, f'fg on {surface}', where, contrast(fg, under), AA_TEXT
                     yield variant, mode, None, f'muted on {surface}', where, contrast(muted, under), AA_TEXT
                     yield variant, mode, None, f'fg on hover/{surface}', where, contrast(fg, hovered), AA_TEXT
@@ -146,6 +156,9 @@ def matrix():
                         yield variant, mode, key, f'acc text on acc-soft/{surface}', where, contrast(acc, soft), AA_TEXT
                         yield variant, mode, key, f'fg on acc-soft/{surface}', where, contrast(fg, soft), AA_TEXT
                         # focus ring / checkbox / tab underline / switch: --acc against the surface it sits on (1.4.11)
+                        # W13 facet chip: the accent on a 12 % accent tint over the solid surface (control panel, light and dark)
+                        chip = over(acc, ACC_SOFT_ALPHA, parse(tokens['solid'])[0])
+                        yield variant, mode, key, 'acc text on facet chip', 'solid', contrast(acc, chip), AA_TEXT
                         yield variant, mode, key, f'acc indicator on {surface}', where, contrast(acc, under), AA_UI
                         # W12 ``--dash`` (= --acc until a dashboard colour is set): the eyebrow and the last-bar label are
                         # text, the last bar is a graphic (1.4.11)

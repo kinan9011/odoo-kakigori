@@ -1,0 +1,193 @@
+// Frost glass theme W13: accessibility layer. Skip links, contrast of the stock mail / muk colours that ignore the tokens,
+// 44px touch targets. Tokens only (the contrast pairs are asserted by tests/contrast.py), CSS only.
+
+:root[data-glass-variant] {
+
+    // ------------------------------------------------------------------
+    // Skip links (BL-070). Hidden until focused (Bootstrap visually-hidden-focusable), then a pill at the top left.
+    // ------------------------------------------------------------------
+    .o_glass_skip {
+        position: fixed;
+        top: 8px;
+        left: 8px;
+        z-index: 1100;
+        display: flex;
+        gap: 8px;
+    }
+    .o_glass_skip_link {
+        padding: 10px 16px;
+        border-radius: var(--btn-r);
+        background: var(--primary);
+        color: var(--primary-fg);
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: var(--shadow);
+        &:focus-visible {
+            @include glass-focus-ring;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Contrast of colours that Odoo / MuK / mail take from their own palette (BL-052, BL-057, BL-053)
+    // ------------------------------------------------------------------
+    --link-color: var(--acc);
+    --link-hover-color: var(--acc);
+    .text-action,
+    .o-mail-Message a:not(.btn),
+    .o-mail-NavigableList-active,
+    .o-mail-MessagingMenu-tab,
+    .o_stat_value,
+    .o_stat_value *,
+    .o_stat_text {
+        color: var(--acc);
+    }
+    // stock .text-muted.opacity-50 / -75 (dates, "Today", sidebar counters) multiply --muted down below 4.5:1
+    .o-mail-Discuss,
+    .o-mail-MessagingMenu,
+    .o-mail-Chatter,
+    .o-mail-Thread {
+        .text-muted.opacity-50,
+        .text-muted.opacity-75,
+        .opacity-50.text-muted,
+        .opacity-75.text-muted,
+        .o-mail-DiscussSidebar-item .small.opacity-75,
+        .o-mail-DiscussSidebar-item .small.opacity-50,
+        .o-mail-DateSection span,
+        .o-mail-NotificationItem-date,
+        .o-mail-NotificationItem-text {
+            color: var(--muted) !important; // documented: Bootstrap text utilities are !important
+            opacity: 1 !important; // documented: Bootstrap opacity utilities are !important
+        }
+    }
+    // Discuss composer: Send is the ink primary; the box shows the shared focus ring (keyboard) instead of a faint border
+    .o-mail-Composer-send:not(:disabled) {
+        background: var(--primary);
+        color: var(--primary-fg);
+    }
+    .o-mail-Composer-send:disabled {
+        background: var(--hover);
+        color: var(--muted);
+    }
+    .o-mail-Composer-inputContainer:has(:focus-visible),
+    .o-mail-Composer:has(.o-mail-Composer-input:focus-visible) .o-mail-Composer-input {
+        border-color: var(--acc);
+        @include glass-focus-ring(1px);
+    }
+    // facet chips: a tonal chip on the surface in both modes (a light chip stayed under the dark text colour)
+    .o_searchview .o_searchview_facet,
+    .o_searchview .o_searchview_facet .o_facet_values,
+    .o_searchview .o_searchview_facet .o_facet_value,
+    .o_searchview .o_searchview_facet .o_searchview_facet_label {
+        background-color: color-mix(in oklch, var(--acc) 12%, var(--solid)) !important; // documented: the facet carries the bg-200 utility (!important)
+        color: var(--acc);
+    }
+    // BL-071: the sorted column header (aria-sort is set by a11y.js) is accent text and heavier
+    .o_list_table thead th[aria-sort="ascending"],
+    .o_list_table thead th[aria-sort="descending"] {
+        color: var(--acc);
+        font-weight: 600;
+    }
+    // unrated star: the edge token, 3:1 against the card in both modes. Target size: 24px minimum (WCAG 2.5.8).
+    .o_priority .o_priority_star {
+        min-width: 24px;
+        min-height: 24px;
+        line-height: 24px;
+        text-align: center;
+    }
+    .o_dropdown_kanban .btn,
+    .o_phone_form_link,
+    .o_field_phone_sms {
+        min-width: 24px;
+        justify-content: center;
+    }
+    .o_priority .o_priority_star.fa-star-o {
+        color: var(--control-edge);
+    }
+
+    // ------------------------------------------------------------------
+    // Touch targets (BL-056): DESIGN.md promises 44px on touch. Coarse pointers and phones; rows and rails that are already
+    // taller are untouched. The CheckBox root handles clicks of its own box, so a 44px box is a 44px hit area.
+    // ------------------------------------------------------------------
+    @media (pointer: coarse), (max-width: 767.98px) {
+        .o_glass_search_btn,
+        .o_glass_dark_btn,
+        .o_glass_bm_btn,
+        .o_glass_lang_btn,
+        .o_glass_ai_button,
+        .o_glass_ai_chip,
+        .o_glass_ai_summarise,
+        .o_glass_chatter_pos,
+        .o_glass_dash_range,
+        .o_glass_dash_quick_btn,
+        .o_glass_dash_retry,
+        .o_glass_dash_viewall,
+        .o_glass_dash_row,
+        .o_glass_preview_pill,
+        .o_glass_bm_remove,
+        .o_glass_print_btn,
+        .o_glass_print_close,
+        .o_glass_pv_close,
+        .o_glass_drawer_close,
+        .o_glass_drawer_tab,
+        .o_glass_tile,
+        .o_glass_chip_btn,
+        .o_glass_swatch,
+        .o_glass_font,
+        .o_glass_size,
+        .o_glass_link_btn,
+        .o_glass_upload_btn,
+        .o_glass_skip_link,
+        .o_main_navbar .o_menu_systray > .dropdown > .dropdown-toggle,
+        .o_main_navbar .o_menu_systray > button,
+        .o_main_navbar .o_menu_systray .o_nav_entry,
+        .o_main_navbar .o_menu_toggle,
+        .o_main_navbar .o_navbar_apps_menu .dropdown-toggle,
+        .o_cp_switch_buttons > button,
+        .o_control_panel .o_cp_pager button,
+        .o_control_panel .o_back_button,
+        .o_main_navbar .o_back_button,
+        .o-mail-Chatter .btn,
+        .o_form_buttons_view .btn,
+        .o_form_buttons_edit .btn,
+        .o_main_navbar .o_menu_systray button,
+        .o_main_navbar .o_navbar_apps_menu button,
+        .o_main_navbar .o_menu_sections_more button,
+        .o_glass_sidebar_toggle,
+        .o_main_navbar .o_menu_systray .dropdown-toggle,
+        .o_main_navbar .o_menu_systray > a,
+        .o_cp_searchview .o_searchview,
+        .o_control_panel .o_control_panel_actions button,
+        .o_control_panel .btn {
+            // documented !important: these are floors that have to win over the per-control geometry of header.scss,
+            // controls.scss and the core control panel (min-width: 0, fixed 34px heights), whatever their specificity
+            min-height: 44px !important;
+            min-width: 44px !important;
+        }
+        .o_cp_searchview .o_searchview {
+            min-width: 0 !important; // the search box keeps its flexible width: only its height is the floor
+        }
+        .o_glass_ai_chip,
+        .o_glass_ai_summarise,
+        .o_glass_dash_viewall,
+        .o_glass_dash_retry {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .o_list_record_selector .o-checkbox {
+            min-width: 44px;
+            min-height: 44px;
+        }
+        // 16px text in fields: iOS does not zoom a focused field (the viewport allows pinch zoom since BL-059)
+        .o_input,
+        .form-control,
+        .form-select,
+        textarea,
+        .o_searchview_input,
+        .o_glass_launcher_input,
+        .o_glass_input,
+        .o_glass_hex {
+            font-size: unquote("max(16px, 1em)"); // unquote: libsass would evaluate max() and refuse px against em
+        }
+    }
+}

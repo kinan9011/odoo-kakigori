@@ -211,7 +211,10 @@ class GlassDashboard(models.AbstractModel):
                     values[day] += self._glass_convert(amount or 0.0, currency, day, owner or None, foreign)
             candidate = {
                 'source': source,
-                'bars': [{'week': day.isocalendar()[1], 'value': round(value, 2)} for day, value in values.items()],
+                'bars': [
+                    {'week': day.isocalendar()[1], 'start': day.isoformat(), 'value': round(value, 2)}  # start: data table row header (W13)
+                    for day, value in values.items()
+                ],
             }
             if any(bar['value'] for bar in candidate['bars']):
                 return candidate

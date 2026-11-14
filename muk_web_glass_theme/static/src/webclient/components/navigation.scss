@@ -42,8 +42,7 @@
                 border-bottom-color: transparent;
             }
             &:focus-visible {
-                outline: 0;
-                box-shadow: var(--focus-ring);
+                @include glass-focus-ring;
             }
             &.active,
             &.active:hover {
@@ -149,9 +148,8 @@
                     color: var(--fg);
                 }
                 &:focus-visible {
-                    outline: 0;
+                    @include glass-focus-ring;
                     border-radius: 3px;
-                    box-shadow: var(--focus-ring);
                 }
             }
         }
@@ -255,8 +253,7 @@
                 color: var(--fg);
             }
             &:focus-visible {
-                outline: 0;
-                box-shadow: var(--focus-ring);
+                @include glass-focus-ring;
             }
             &:disabled {
                 opacity: 1;

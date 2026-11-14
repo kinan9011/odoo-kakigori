@@ -43,7 +43,8 @@ class TestGlassDashboardCore(TransactionCase):
             'res_id': self.record.id,
             'activity_type_id': self.todo.id,
             'user_id': user.id,
-            'date_deadline': fields.Date.context_today(self.record) + timedelta(days=days),
+            # the day of the user the card is computed for (his timezone), not the day of the test runner: the two differ at night
+            'date_deadline': fields.Date.context_today(self.record.with_user(user)) + timedelta(days=days),
         })
 
     def test_period_and_previous_period_dates(self):

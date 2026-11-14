@@ -3,10 +3,13 @@ from __future__ import annotations
 import re
 
 from odoo import api, models
+from odoo.exceptions import UserError
 from odoo.http import request
 
 CIDS_SPLIT = re.compile(r'[-,]')
 COMPANY_ID = re.compile(r'[0-9]{1,9}')  # ASCII digits only (str.isdigit accepts e.g. '²')
+# W13 (BL-058): BCP 47 subset for <html lang>: language plus an optional region or script (en-US, pt-BR, es-419, sr-Latn)
+HTML_LANG = re.compile(r'[a-z]{2,3}(?:-(?:[A-Z][A-Za-z]{1,3}|[0-9]{3}))?')
 
 
 class IrHttp(models.AbstractModel):
@@ -36,7 +39,30 @@ class IrHttp(models.AbstractModel):
 
         Attributes already set by another template are kept; all glass values are whitelisted.
         """
-        return {**(html_data or {}), **self._glass_active_company()._glass_html_data()}
+        return {**self._glass_lang_data(html_data), **self._glass_active_company()._glass_html_data()}
+
+    @staticmethod
+    def _glass_lang_tag(code) -> str | None:
+        """Turn an Odoo language code (``de_DE``, ``sr@latin``) into a BCP 47 tag, or ``None`` when it is not one (``HTML_LANG``)."""
+        tag = (code if isinstance(code, str) else '').split('@')[0].replace('_', '-')
+        return tag if HTML_LANG.fullmatch(tag) else None
+
+    @api.model
+    def _glass_lang_data(self, html_data: dict | None = None) -> dict:
+        """Return ``html_data`` with ``lang`` of the request language unless another template already set one (BL-058).
+
+        Only a tag that matches ``HTML_LANG`` can reach the attribute (QWeb escapes it as well); a language code the ORM
+        refuses (``env.lang`` raises for a language that is not installed) leaves the attribute out instead of failing the page.
+        """
+        data = dict(html_data or {})
+        if not data.get('lang'):
+            try:
+                tag = self._glass_lang_tag(self.env.lang)
+            except UserError:
+                tag = None
+            if tag:
+                data['lang'] = tag
+        return data
 
     @api.model
     def _glass_login_company(self):
@@ -55,7 +81,7 @@ class IrHttp(models.AbstractModel):
         ``values`` is the result of ``_glass_login_values`` (computed once per render by the template).
         """
         return {
-            **(html_data or {}),
+            **self._glass_lang_data(html_data),
             'data-glass-variant': values['variant'],
             'data-glass-accent': values['accent'],
             'data-glass-font-family': values['font_family'],

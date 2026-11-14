@@ -1,6 +1,15 @@
 ``Unreleased``
 --------------
 
+- Accessibility (Lighthouse >= 90 on login, form, list and dashboard): ``<html lang>``
+  on the web client and the login page; pinch zoom is allowed again (no
+  ``user-scalable=no``) with 16 px fields on touch; one focus ring for every control
+  (also in Windows High Contrast / forced colours, which now has its own rules); the
+  boundaries of checkboxes, radios, switches and fields reach 3:1; dark login and
+  facet chip contrast; Reset Password keeps the DOM tab order, the login has a skip
+  target and a password toggle with a state; the revenue chart has a data table; icon
+  buttons have names; touch targets are 44 px; the phone menu and the theme drawer
+  handle Escape and focus. Adds ``auth_signup`` (core, auto-installed) as a dependency.
 - Added: a chatter position toggle in the chatter header (needs ``muk_web_chatter``;
   it writes the user's own preference only) and a dashboard colour option in the
   Colours tab (validated and made readable per mode). The chatter header no longer

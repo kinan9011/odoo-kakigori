@@ -168,6 +168,23 @@ patch(ListController.prototype, {
         });
         this.glassPreview = useState(preview);
         useSubEnv({ glassPreview: preview });
+        // W13 (BL-069): the panel can also unmount without the pill (the record left the list: reload, filter, group).
+        // Focus would drop to <body>, so it moves to the list container instead.
+        let wasOpen = false;
+        useEffect(
+            (open) => {
+                if (wasOpen && !open && !this.glassPillClosed) {
+                    const list = this.rootRef.el?.querySelector('.o_list_renderer');
+                    if (list) {
+                        list.tabIndex = -1;
+                        list.focus({ preventScroll: true });
+                    }
+                }
+                this.glassPillClosed = false;
+                wasOpen = open;
+            },
+            () => [this.glassPreviewOpen],
+        );
     },
 
     /**
@@ -208,6 +225,7 @@ patch(ListController.prototype, {
     glassClosePreview() {
         const resId = this.glassPreview.resId;
         this.glassPreview.resId = null;
+        this.glassPillClosed = Boolean(resId); // only when a panel was open: the effect that resets the flag runs on that change
         // hand the focus back to the pill that opened the panel
         this.rootRef.el?.querySelector(`.o_glass_preview_pill[data-res-id="${resId}"]`)?.focus();
     },

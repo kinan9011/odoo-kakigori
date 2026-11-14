@@ -71,7 +71,8 @@ class TestGlassViewSources(TransactionCase):
         )
         # Bootstrap / mail / core utilities carry !important (and one inline style): every use is commented in the SCSS.
         # W12 (BL-038): +4 in chatter.scss, each against a core utility (.overflow-x-auto, .my-2, .me-1, .pe-2).
-        self.assertLessEqual(count, 28, count)
+        # W13 (BL-048, BL-051): +3 in login.scss, each against a Bootstrap utility (.text-muted, .border-top, .border-end).
+        self.assertLessEqual(count, 31, count)
 
     def test_focus_is_never_removed(self):
         for path in VIEWS.glob('*.scss'):

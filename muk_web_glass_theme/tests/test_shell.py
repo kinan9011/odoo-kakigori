@@ -107,8 +107,8 @@ class TestGlassShellSources(TransactionCase):
     def test_aria_roles_are_declared(self):
         xml = (SHELL / 'shell.xml').read_text()
         for needle in (
-            '<nav ', '<attribute name="role">navigation</attribute>', 'role="menu"', 'role="menuitem"', 'role="menubar"', 'role="radiogroup"',
-            'role="radio"', 'role="search"', 'aria-current', 'aria-label', 'aria-pressed', 'aria-expanded',
+            '<nav ', '<attribute name="role">navigation</attribute>', 'role="radiogroup"',
+            'role="radio"', 'role="search"', 'aria-current', 'aria-label', 'aria-pressed',
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, xml)

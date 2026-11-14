@@ -59,8 +59,7 @@
         button:focus-visible,
         a:focus-visible,
         .dropdown-toggle:focus-visible {
-            outline: none;
-            box-shadow: var(--focus-ring);
+            @include glass-focus-ring;
         }
     }
 
@@ -351,8 +350,7 @@
         }
 
         &:focus-visible {
-            outline: none;
-            box-shadow: var(--focus-ring);
+            @include glass-focus-ring;
         }
     }
 
@@ -381,7 +379,7 @@
         .list-group-item { background: transparent; border-color: var(--border); }
         .list-group-item:hover { background: var(--hover); }
 
-        .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+        .btn:focus-visible { @include glass-focus-ring; }
     }
 }
 

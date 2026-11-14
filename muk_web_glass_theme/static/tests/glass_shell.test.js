@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from '@odoo/hoot';
 import { click, fill, press, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
-import { animationFrame } from '@odoo/hoot-mock';
+import { advanceTime, animationFrame } from '@odoo/hoot-mock';
 
 import { browser } from '@web/core/browser/browser';
 import { cookie } from '@web/core/browser/cookie';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
+import { utils as uiUtils } from '@web/core/ui/ui_service';
 import { NavBar } from '@web/webclient/navbar/navbar';
 import { UserMenu } from '@web/webclient/user_menu/user_menu';
 
@@ -364,10 +365,11 @@ test('panel lists the sections of the current app with aria attributes', async (
     await mountWithCleanup(GlassMenuPanel);
     expect('nav.o_glass_menu_panel').toHaveAttribute('aria-label');
     expect('.o_glass_panel_name').toHaveText('Alpha');
-    expect('.o_glass_panel_list').toHaveAttribute('role', 'menu');
+    // W13 (BL-066): a plain list of buttons, not an ARIA menu
+    expect('.o_glass_panel_list').not.toHaveAttribute('role');
     expect(queryAllTexts('.o_glass_panel_item')).toEqual(['Orders', 'Settings', 'Tags', EVIL]);
     expect(queryAllTexts('.o_glass_panel_group')).toEqual(['Configuration']);
-    expect('.o_glass_panel_item[role=menuitem]').toHaveCount(4);
+    expect('.o_glass_panel_item[role]').toHaveCount(0);
     // the item of the current action is marked
     expect('.o_glass_panel_item[aria-current=page]').toHaveCount(1);
     expect('.o_glass_panel_item[aria-current=page]').toHaveText('Settings');
@@ -421,7 +423,7 @@ test('strip shows one entry per app in app_menu order and marks the current one'
     mockMenus({ apps: [APP_B, TREE], currentApp: TREE });
     await mountWithCleanup(GlassAppStrip);
     expect('nav.o_glass_app_strip').toHaveAttribute('aria-label');
-    expect('.o_glass_strip_list').toHaveAttribute('role', 'menubar');
+    expect('.o_glass_strip_list').not.toHaveAttribute('role');
     expect('.o_glass_strip_item').toHaveCount(2);
     expect(queryAll('.o_glass_strip_item').map((el) => el.dataset.menuXmlid)).toEqual([
         'app.beta',
@@ -429,7 +431,7 @@ test('strip shows one entry per app in app_menu order and marks the current one'
     ]);
     expect('.o_glass_strip_item[aria-current=page]').toHaveCount(1);
     expect('.o_glass_strip_active .o_glass_strip_label').toHaveText('Alpha');
-    expect('.o_glass_strip_item[role=menuitem]').toHaveCount(2);
+    expect('.o_glass_strip_item[role]').toHaveCount(0);
 });
 
 test.tags('muk_web_glass_theme');
@@ -614,11 +616,12 @@ test('search trigger opens the existing command palette', async () => {
         },
     });
     await mountWithCleanup(GlassSearchTrigger);
-    expect('.o_glass_search_btn').toHaveAttribute('aria-label');
+    // W13 (BL-061): no aria-label; the accessible name is the content, so it is the visible text (label and shortcut hint) by construction
+    expect('.o_glass_search_btn').not.toHaveAttribute('aria-label');
     expect('.o_glass_search_kbd').toHaveText(/K$/);
-    // WCAG 2.5.3 (label in name): the accessible name contains the visible text, shortcut hint included
-    const squash = (text) => text.replace(/\s+/g, '');
-    expect(squash(queryFirst('.o_glass_search_btn').getAttribute('aria-label'))).toInclude(squash(queryFirst('.o_glass_search_btn').textContent));
+    expect('.o_glass_search_kbd').not.toHaveAttribute('aria-hidden');
+    expect('.o_glass_search_btn').toHaveAttribute('aria-keyshortcuts');
+    expect(queryFirst('.o_glass_search_btn').textContent.replace(/\s+/g, ' ')).toInclude(queryFirst('.o_glass_search_label').textContent);
     await click('.o_glass_search_btn');
     expect(calls).toHaveLength(1);
 });
@@ -657,6 +660,21 @@ test('dark toggle switches back to light', async () => {
     expect('.o_glass_dark_btn').toHaveAttribute('aria-pressed', 'true');
     await click('.o_glass_dark_btn');
     expect(written).toEqual([['color_scheme', 'light']]);
+});
+
+test.tags('muk_web_glass_theme');
+test('dark toggle keeps one name in both states, aria-pressed carries the state (BL-067)', async () => {
+    const colorScheme = { value: 'light' };
+    patchWithCleanup(cookie, { get: (key) => (key === 'color_scheme' ? colorScheme.value : ''), set() {} });
+    const light = await mountWithCleanup(GlassDarkToggle);
+    const nameLight = queryFirst('.o_glass_dark_btn').getAttribute('aria-label');
+    expect(nameLight).toBe('Dark mode');
+    expect('.o_glass_dark_btn').toHaveAttribute('aria-pressed', 'false');
+    colorScheme.value = 'dark';
+    light.render();
+    await animationFrame();
+    expect(queryFirst('.o_glass_dark_btn').getAttribute('aria-label')).toBe(nameLight);
+    expect('.o_glass_dark_btn').toHaveAttribute('aria-pressed', 'true');
 });
 
 test.tags('muk_web_glass_theme');
@@ -720,8 +738,9 @@ test('sidebar has navigation roles, aria-current and escaped names', async () =>
     await mountSidebar();
     expect('.mk_apps_sidebar_panel').toHaveAttribute('role', 'navigation');
     expect('.mk_apps_sidebar_panel').toHaveAttribute('aria-label');
-    expect('.mk_apps_sidebar_menu').toHaveAttribute('role', 'menu');
-    expect('.mk_apps_sidebar_menu .nav-link[role=menuitem]').toHaveCount(2);
+    expect('.mk_apps_sidebar_menu').not.toHaveAttribute('role');
+    expect('.mk_apps_sidebar_menu .nav-link').toHaveCount(2);
+    expect('.mk_apps_sidebar_menu .nav-link[role]').toHaveCount(0);
     expect('.nav-link[aria-current=page]').toHaveCount(1);
     expect('.nav-link[aria-current=page]').toHaveAttribute('data-menu-xmlid', 'app.beta');
     expect(queryAll('.mk_apps_sidebar_panel img[src=x]')).toHaveLength(0);
@@ -749,7 +768,13 @@ test('sidebar toggle writes the own sidebar_type and swaps the body class', asyn
         },
     });
     await mountSidebar();
+    // W13 (BL-067): the name is the visible text and changes with the state; no state attribute on top ("Collapse sidebar, expanded")
+    expect('.o_glass_sidebar_toggle').not.toHaveAttribute('aria-expanded');
+    expect('.o_glass_sidebar_toggle').not.toHaveAttribute('aria-label');
+    expect('.o_glass_sidebar_toggle .o_glass_sidebar_toggle_label').toHaveText('Collapse sidebar');
     await click('.o_glass_sidebar_toggle');
+    await animationFrame();
+    expect('.o_glass_sidebar_toggle .o_glass_sidebar_toggle_label').toHaveText('Expand sidebar');
     expect(writes).toEqual([['res.users', [user.userId], { sidebar_type: 'small' }]]);
     expect(document.body.classList.contains('mk_sidebar_type_small')).toBe(true);
     expect(document.body.classList.contains('mk_sidebar_type_large')).toBe(false);
@@ -893,4 +918,43 @@ test('launcher search starts empty every time the menu opens', async () => {
     await animationFrame();
     expect('.o_glass_launcher_input').toHaveValue('');
     expect('.mk_app_menu .o_app').toHaveCount(3);
+});
+
+// ----------------------------------------------------------------------
+// W13: phone menu panel (BL-062, BL-064)
+// ----------------------------------------------------------------------
+
+test.tags('muk_web_glass_theme');
+test('phone hamburger is named; Escape closes the menu panel and focus returns to the toggle (BL-062, BL-064)', async () => {
+    patchWithCleanup(uiUtils, { isSmall: () => true });
+    patchWithCleanup(user, {
+        get activeCompany() {
+            return { id: 1, has_background_image: false };
+        },
+    });
+    defineMenus(LAUNCHER_MENUS, { mode: 'replace' });
+    await mountWithCleanup(NavBar);
+    expect('a.o_menu_toggle').toHaveAttribute('aria-label', 'Menu');
+    expect('a.o_menu_toggle').toHaveAttribute('aria-expanded', 'false');
+    await click('a.o_menu_toggle');
+    await advanceTime(300);
+    await animationFrame();
+    // the panel itself (a portal + Transition of core) and its focus handling are covered by the live matrix; here the state
+    expect('a.o_menu_toggle').toHaveAttribute('aria-expanded', 'true');
+    await press('Escape');
+    await advanceTime(400);
+    await animationFrame();
+    expect('a.o_menu_toggle').toHaveAttribute('aria-expanded', 'false');
+    expect('a.o_menu_toggle').toBeFocused();
+});
+
+test.tags('muk_web_glass_theme');
+test('backend skip links focus the content and the application menu (BL-070)', async () => {
+    await mountShell('iconbar');
+    expect('.o_glass_skip a.o_glass_skip_link').toHaveCount(2);
+    expect(queryAllTexts('.o_glass_skip a.o_glass_skip_link')).toEqual(['Skip to content', 'Skip to app menu']);
+    await click('.o_glass_skip a:eq(0)');
+    expect(queryFirst('.o_action_manager').contains(document.activeElement)).toBe(true);
+    await click('.o_glass_skip a:eq(1)');
+    expect('.o_glass_menu_panel .o_glass_panel_item').toBeFocused();
 });
