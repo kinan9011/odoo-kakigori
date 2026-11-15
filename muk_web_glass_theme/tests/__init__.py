@@ -17,6 +17,7 @@ from . import test_install
 from . import test_js
 from . import test_lang_switch
 from . import test_login_designer
+from . import test_performance
 from . import test_polish
 from . import test_pwa
 from . import test_save_options

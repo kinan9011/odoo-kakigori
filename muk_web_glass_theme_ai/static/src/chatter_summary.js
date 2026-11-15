@@ -7,9 +7,9 @@ import { patch } from '@web/core/utils/patch';
 import { useService } from '@web/core/utils/hooks';
 import { Chatter } from '@mail/chatter/web_portal/chatter';
 
+import { loadGlassLazy } from '@muk_web_glass_theme/core/lazy';
 import { appendText, notifyUnavailable, useGlassAi } from './ai';
 import { noticeSeen, rememberNotice, SUMMARY_CHARS, SUMMARY_MESSAGES } from './privacy';
-import { GlassAiResult } from './result_dialog';
 
 /**
  * "Summarize" of the chatter: the server summarises the messages the user can read; shown escaped, labelled AI. The
@@ -81,10 +81,18 @@ patch(Chatter.prototype, {
     },
 
     /** The thread is fixed at the click: switching record while the dialog is open cannot summarise another one. */
-    glassAiOpenResult() {
+    async glassAiOpenResult() {
         const thread = this.state.thread;
         const { model, id } = thread;
         this.glassAiState.busy = true;
+        let GlassAiResult;
+        try {
+            // the dialog is a lazy component (W15, BL-105): its code is fetched the first time a summary is opened
+            GlassAiResult = await loadGlassLazy('muk_web_glass_theme_ai.Result');
+        } catch (error) {
+            this.glassAiState.busy = false;
+            throw error;
+        }
         this.glassAiDialog.add(
             GlassAiResult,
             {

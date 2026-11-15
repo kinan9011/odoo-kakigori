@@ -471,4 +471,5 @@ export class GlassDashboard extends Component {
     }
 }
 
-registry.category('actions').add('glass_dashboard', GlassDashboard);
+// W15: the client action is registered in the main bundle (dashboard_action.js); this file is lazy
+registry.category('lazy_components').add('muk_web_glass_theme.Dashboard', GlassDashboard);

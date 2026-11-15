@@ -1,7 +1,10 @@
 import { _t } from '@web/core/l10n/translation';
 
 import { applyGlassAccent, HEX_REGEX } from '@muk_web_glass_theme/core/glass_accent';
-import { shellState } from '../shell/utils';
+import { HELP_URL_MAX, isHttpsUrl, shellState } from '../shell/utils';
+
+// W15: `isHttpsUrl` lives with the shell helpers (branding.js needs it without loading this lazy file)
+export { HELP_URL_MAX, isHttpsUrl };
 
 /**
  * Data and pure helpers of the theme settings drawer.
@@ -472,7 +475,6 @@ export const TEXT_LIMITS = Object.freeze({
 });
 export const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 export const UPLOAD_TYPES = Object.freeze(['image/png', 'image/jpeg', 'image/webp']);
-export const HELP_URL_MAX = 2048;
 
 /** Keys the client may send; each one maps to the server field `glass_<key>`. */
 export const SAVE_KEYS = Object.freeze([
@@ -500,19 +502,6 @@ export function isHex(value) {
 /** Strict `#rrggbb` (PWA colors: no shorthand). */
 export function isHex6(value) {
     return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
-}
-
-/** UX check only (the server validates again): an https address with a host, no spaces, no credentials. */
-export function isHttpsUrl(value) {
-    if (typeof value !== 'string' || !value || value.length > HELP_URL_MAX || /[\s<>"'\\`]/.test(value)) {
-        return false;
-    }
-    try {
-        const url = new URL(value);
-        return url.protocol === 'https:' && !!url.hostname && !url.username && !url.password && /^https:\/\/[^/?#@]/.test(value);
-    } catch {
-        return false;
-    }
 }
 
 /** Why `file` is not an acceptable upload (UX check only; the server sniffs the bytes), else `''`. */

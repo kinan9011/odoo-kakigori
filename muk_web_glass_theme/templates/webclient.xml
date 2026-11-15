@@ -27,6 +27,15 @@
         </xpath>
     </template>
 
+    <!-- Font preload (W15, BL-105): the latin regular file of the active family, so its download starts with the CSS.
+         The href is a constant per validated Selection key (res_company.FONT_PRELOAD), same origin, escaped by t-att-href. -->
+    <template id="webclient_bootstrap_font_preload" inherit_id="web.webclient_bootstrap" priority="22">
+        <xpath expr="//link[@rel='apple-touch-icon']" position="after">
+            <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous"
+                t-att-href="request.env['ir.http']._glass_font_preload()"/>
+        </xpath>
+    </template>
+
     <!-- a11y (BL-059, decision D6): pinch zoom stays available on glass-rendered pages, so WCAG 1.4.4 holds. Inputs are 16px
          on touch (layout.scss) so iOS does not zoom on focus. Static string, no data. -->
     <template id="webclient_bootstrap_viewport" inherit_id="web.webclient_bootstrap" priority="21">

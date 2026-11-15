@@ -246,12 +246,19 @@ attributes on `<html>`).
 
 ## Performance
 
-Blur is the expensive part, so it is only used on chrome: header, sidebar, control panel and one panel at a time (three to
-six `backdrop-filter` layers in view, none on rows, cards or kanban columns, overlays never blur). The `graphite` variant uses
-a smaller blur; `prefers-reduced-transparency` removes it. Measured against plain `muk_web_theme` (same data, GPU raster, Odoo 19 in Docker):
-the 500-row list and the kanban scroll at 60 fps with **no frame above 33 ms** (also with the CPU throttled 4x), the theme's JavaScript
-causes no forced reflow, and the cost is size: **+161 KiB CSS (+20 KiB gzip) and +136 KiB JavaScript (+31 KiB gzip)** in the
-backend bundles, which shows as a cold first paint about 100-260 ms later on a local server (cached loads are not affected).
+Blur is the expensive part, so it is only used on chrome: header, sidebar, control panel, the form status bar and the launcher
+panels (eight `backdrop-filter` rules, three to five layers in view). Content frames (chatter, search panel, settings tabs, the Discuss
+sidebar, the dashboard cards, the record preview) are flat cards, and overlays never blur. The `graphite` variant uses a smaller blur;
+`prefers-reduced-transparency` removes it. Code the first paint does not need is loaded on first use from its own bundle
+(`muk_web_glass_theme.assets_lazy`: theme drawer, dashboard, record and print preview, AI tab and dialog), the active font family's
+regular file is preloaded and the login art uses gradients instead of a 100px blur filter.
+
+Measured against plain `muk_web_theme` (same data, GPU raster, Odoo 19 in Docker, cold loads, 9 interleaved rounds): the 500-row list and the
+kanban scroll at 60 fps with **no frame above 33 ms** (also with the CPU throttled 4x), the theme's JavaScript causes no forced reflow,
+and the core theme adds **+156 KiB CSS (+19 KiB gzip) and +83 KiB JavaScript (+18 KiB gzip)** to the backend bundles (W10: +161 / +136 KiB;
+the lazy bundle adds 38 KiB CSS and 109 KiB JS the first time the drawer, dashboard or a preview is opened). A cold first paint is still
+about 125-135 ms later than plain on a local server: the cost is one larger first layout of the glass shell (web font text, stylesheet
+size, the shell's own DOM), not bytes; cached loads are not affected.
 
 ## Security notes
 

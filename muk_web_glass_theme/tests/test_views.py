@@ -18,8 +18,9 @@ VIEW_FILES = {
 }
 # Blurred chrome surfaces per file (the performance budget: never on repeated rows / cards / messages).
 BLUR_LAYERS = {
-    'bridge.scss': 0, 'calendar.scss': 0, 'chatter.scss': 1, 'control_panel.scss': 1, 'discuss.scss': 1,
-    'form.scss': 1, 'kanban.scss': 0, 'list.scss': 0, 'misc.scss': 1, 'settings.scss': 1,
+    # W15 (BL-104): the chatter aside, Discuss sidebar, search panel and settings tab are data frames now (flat --card)
+    'bridge.scss': 0, 'calendar.scss': 0, 'chatter.scss': 0, 'control_panel.scss': 1, 'discuss.scss': 0,
+    'form.scss': 1, 'kanban.scss': 0, 'list.scss': 0, 'misc.scss': 0, 'settings.scss': 0,
 }
 # CSS that could read or exfiltrate record data, load code or leave the origin.
 FORBIDDEN = (r'attr\(', r'url\(', r'https?:', r'@import', r'expression\(', r'behavior\s*:', r'javascript:', r'-moz-binding')

@@ -169,7 +169,7 @@ test('pivot and graph render inside token cards', async () => {
 });
 
 test.tags('muk_web_glass_theme');
-test('search panel is a glass sidebar, its entries are flat', async () => {
+test('search panel is a sidebar on a flat card, no blur (BL-104), its entries are flat', async () => {
     setVariant();
     await mountView({
         type: 'list',
@@ -179,7 +179,7 @@ test('search panel is a glass sidebar, its entries are flat', async () => {
     });
     expect('.o_search_panel').toHaveCount(1);
     const panel = queryFirst('.o_search_panel');
-    expect(blurOf(panel)).not.toBe('none');
+    expect(blurOf(panel)).toBe('none');
     expect(blurOf(queryFirst('.o_search_panel_category_value'))).toBe('none');
 });
 
@@ -227,12 +227,12 @@ async function openChatter(position) {
 }
 
 test.tags('muk_web_glass_theme');
-test('chatter beside: 360px glass aside (the only blurred layer next to the sheet)', async () => {
+test('chatter beside: 360px aside on a flat card, no blur on the message thread (BL-104)', async () => {
     setVariant();
     await openChatter('side');
     expect('.o-mail-Form-chatter.o-aside').toHaveCount(1);
     const aside = queryFirst('.o-mail-Form-chatter.o-aside');
-    expect(blurOf(aside)).not.toBe('none');
+    expect(blurOf(aside)).toBe('none');
     expect(Math.round(aside.getBoundingClientRect().width)).toBe(360);
     expect(blurOf(queryFirst('.o_form_sheet'))).toBe('none');
 });

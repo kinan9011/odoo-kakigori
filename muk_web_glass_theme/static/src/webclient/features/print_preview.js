@@ -8,8 +8,6 @@ import { user } from '@web/core/user';
 import { useService } from '@web/core/utils/hooks';
 import { downloadReport, getReportUrl } from '@web/webclient/actions/reports/utils';
 
-import { glassFeature } from './features';
-
 export const ZOOM_MIN = 80;
 export const ZOOM_MAX = 130;
 export const ZOOM_STEP = 10;
@@ -20,7 +18,6 @@ export const ZOOM_STEP = 10;
 // Keep in sync with the literal `sandbox` attribute of the template (a test compares both).
 export const PRINT_SANDBOX = 'allow-same-origin allow-modals';
 
-const REPORT_NAME = /^[A-Za-z0-9_.\-]+$/;
 const MODEL_NAME = /^[A-Za-z0-9_.]+$/;
 
 export function clampZoom(value) {
@@ -148,22 +145,4 @@ export class GlassPrintPreview extends Component {
     }
 }
 
-/**
- * Report action handler (consulted by the action service before it downloads the PDF): with the
- * feature on, a PDF report opens the preview. Anything unexpected falls through to core behaviour.
- */
-export function glassPrintHandler(action, options, env) {
-    if (
-        !glassFeature('print_preview') ||
-        action.report_type !== 'qweb-pdf' ||
-        typeof action.report_name !== 'string' ||
-        !REPORT_NAME.test(action.report_name) ||
-        env.isSmall
-    ) {
-        return false;
-    }
-    env.services.dialog.add(GlassPrintPreview, { action });
-    return true;
-}
-
-registry.category('ir.actions.report handlers').add('glass_print_preview', glassPrintHandler);
+registry.category('lazy_components').add('muk_web_glass_theme.PrintPreview', GlassPrintPreview);

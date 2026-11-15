@@ -22,7 +22,7 @@ import { WebClient } from '@web/webclient/webclient';
 import { ImStatusDropdown } from '@mail/core/common/im_status_dropdown';
 import { AppsBar } from '@muk_web_appsbar/webclient/appsbar/appsbar';
 
-import { GlassThemeButton } from '../drawer/theme_drawer';
+import { GlassThemeButton } from '../drawer/drawer_service';
 import { GlassAppStrip, GlassMenuPanel } from './shell';
 import {
     appHue,

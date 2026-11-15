@@ -184,9 +184,7 @@
     // Sticky form header strip: Odoo paints it with the compile-time $body-bg (stays light in Community dark mode,
     // which made the controls inside unreadable). Full form layout is W4; this only keeps W2 components legible.
     .o_form_view .o_form_statusbar {
-        background-color: var(--glass);
-        -webkit-backdrop-filter: var(--glass-bf);
-        backdrop-filter: var(--glass-bf);
+        background-color: var(--glass); // the blur comes from form.scss (glass-surface), declared once (BL-107)
     }
 
     // ------------------------------------------------------------------

@@ -22,9 +22,8 @@
         inset: 0;
         z-index: -1;
         pointer-events: none;
-        background: color-mix(in oklch, var(--bg) 82%, transparent);
-        -webkit-backdrop-filter: var(--glass-bf);
-        backdrop-filter: var(--glass-bf);
+        // BL-107: a solid veil, no full-viewport backdrop-filter (that blurred the whole screen on every launcher frame)
+        background: color-mix(in oklch, var(--bg) 88%, transparent);
     }
 
     .o_glass_launcher_head {

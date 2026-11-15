@@ -101,7 +101,7 @@
     .o_glass_ai_tab { display: flex; flex-direction: column; gap: 12px; }
     // BL-101: the switch sits on the same left edge as the section titles (Bootstrap's form-switch padding pushed it in)
     .o_glass_ai_tab .o_glass_toggle .form-check { padding-inline-start: 0; .form-check-input { float: none; margin-inline-start: 0; } }
-    .o_glass_ai_chip_btn .fa-check, .o_glass_chip_btn .fa-check { margin-inline-end: 4px; font-size: .85em; }
+    .o_glass_chip_btn .fa-check { margin-inline-end: 4px; font-size: .85em; }
 
     // failure block of the result dialog (BL-090): icon + cause + text; the tone is on the icon, the text stays ink
     .o_glass_ai_fail {

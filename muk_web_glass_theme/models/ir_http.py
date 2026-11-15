@@ -6,6 +6,8 @@ from odoo import api, models
 from odoo.exceptions import UserError
 from odoo.http import request
 
+from .res_company import glass_font_preload
+
 CIDS_SPLIT = re.compile(r'[-,]')
 COMPANY_ID = re.compile(r'[0-9]{1,9}')  # ASCII digits only (str.isdigit accepts e.g. '²')
 # W13 (BL-058): BCP 47 subset for <html lang>: language plus an optional region or script (en-US, pt-BR, es-419, sr-Latn)
@@ -89,6 +91,13 @@ class IrHttp(models.AbstractModel):
             'data-glass-login-bg': values['bg'],
             'data-glass-login-mode': values['mode'],
         }
+
+    @api.model
+    def _glass_font_preload(self, key=None) -> str:
+        """Return the font file the page head preloads: the family ``key`` (login page), else the active company's."""
+        if key is None:
+            return self._glass_active_company()._glass_font_preload()
+        return glass_font_preload(key)
 
     @api.model
     def _glass_brand_title(self):

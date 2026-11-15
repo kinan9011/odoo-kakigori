@@ -20,11 +20,8 @@ import {
 
 import { defineMailModels } from '@mail/../tests/mail_test_helpers';
 
-import {
-    ThemeDrawer,
-    GlassThemeButton,
-    GlassThemeSettings,
-} from '@muk_web_glass_theme/webclient/drawer/theme_drawer';
+import { ThemeDrawer } from '@muk_web_glass_theme/webclient/drawer/theme_drawer';
+import { GlassThemeButton, GlassThemeSettings } from '@muk_web_glass_theme/webclient/drawer/drawer_service';
 import {
     ATTRS,
     DEFAULTS,

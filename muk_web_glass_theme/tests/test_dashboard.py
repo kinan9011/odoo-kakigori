@@ -127,7 +127,7 @@ class TestGlassDashboardCore(TransactionCase):
 
     def test_client_sources_are_safe(self):
         files = sorted(p for p in DASHBOARD.iterdir() if p.suffix in {'.js', '.xml', '.scss'})
-        self.assertEqual({p.name for p in files}, {'bar_chart.js', 'dashboard.js', 'dashboard.scss', 'dashboard.xml'})
+        self.assertEqual({p.name for p in files}, {'bar_chart.js', 'dashboard.js', 'dashboard.scss', 'dashboard.xml', 'dashboard_action.js'})
         for path in files:
             text = path.read_text()
             with self.subTest(path=path.name):

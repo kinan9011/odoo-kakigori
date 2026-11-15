@@ -31,8 +31,21 @@
             'muk_web_glass_theme_ai/static/src/**/*.scss',
             'muk_web_glass_theme_ai/static/src/**/*.js',
             'muk_web_glass_theme_ai/static/src/**/*.xml',
+            # W15 (BL-105): the drawer tab and the result dialog ride in the theme's lazy bundle
+            ('remove', 'muk_web_glass_theme_ai/static/src/ai_tab.*'),
+            ('remove', 'muk_web_glass_theme_ai/static/src/result_dialog.*'),
+        ],
+        'muk_web_glass_theme.assets_lazy': [
+            'muk_web_glass_theme_ai/static/src/ai_tab.js',
+            'muk_web_glass_theme_ai/static/src/ai_tab.xml',
+            'muk_web_glass_theme_ai/static/src/result_dialog.js',
+            'muk_web_glass_theme_ai/static/src/result_dialog.xml',
         ],
         'web.assets_unit_tests': [
+            'muk_web_glass_theme_ai/static/src/ai_tab.js',
+            'muk_web_glass_theme_ai/static/src/ai_tab.xml',
+            'muk_web_glass_theme_ai/static/src/result_dialog.js',
+            'muk_web_glass_theme_ai/static/src/result_dialog.xml',
             'muk_web_glass_theme_ai/static/tests/**/*.test.js',
         ],
     },

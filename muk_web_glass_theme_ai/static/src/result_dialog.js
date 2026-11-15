@@ -3,6 +3,7 @@ import { Component, onMounted, onWillUnmount, useState } from '@odoo/owl';
 import { browser } from '@web/core/browser/browser';
 import { _t } from '@web/core/l10n/translation';
 import { Dialog } from '@web/core/dialog/dialog';
+import { registry } from '@web/core/registry';
 import { useService } from '@web/core/utils/hooks';
 
 import { aiErrorState } from './ai';
@@ -121,3 +122,6 @@ export class GlassAiResult extends Component {
         }
     }
 }
+
+// W15 (BL-105): lazy bundle `muk_web_glass_theme.assets_lazy`, fetched when the first summary is opened
+registry.category('lazy_components').add('muk_web_glass_theme_ai.Result', GlassAiResult);

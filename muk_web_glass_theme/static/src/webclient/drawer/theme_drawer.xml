@@ -443,25 +443,4 @@
         </aside>
     </t>
 
-    <!-- Row of the Appearance menu (administrators only) -->
-    <t t-name="muk_web_glass_theme.ThemeButton">
-        <div class="o_glass_theme_toggle">
-            <button type="button" class="o_glass_theme_btn o_glass_appearance_row" t-att-aria-label="label" t-att-title="label"
-                aria-haspopup="dialog" t-on-click="onClick">
-                <i class="fa fa-paint-brush" aria-hidden="true"/>
-                <span class="o_glass_appearance_text">
-                    <span class="o_glass_appearance_name" aria-hidden="true">Theme settings</span>
-                    <span class="o_glass_appearance_scope" aria-hidden="true">For all users</span>
-                </span>
-            </button>
-        </div>
-    </t>
-
-    <!-- Settings "Frost theme" rows: one button per drawer section (the label and help come from the <setting> of the view) -->
-    <t t-name="muk_web_glass_theme.ThemeSettings">
-        <button type="button" class="btn btn-link o_glass_theme_open" t-on-click="onOpen">
-            <i class="fa fa-paint-brush me-1" aria-hidden="true"/><t t-esc="label"/>
-        </button>
-    </t>
-
 </templates>

@@ -182,7 +182,7 @@
                         closingMode="'none'"
                     >
                         <a t-att-href="recent.href" t-on-click.prevent="" t-att-style="'--glass-app-h:' + launcherHue(recent)">
-                            <img class="o_glass_recent_icon" t-att-src="launcherIcon(recent)" alt=""/>
+                            <img class="o_glass_recent_icon" t-att-src="launcherIcon(recent)" alt="" loading="lazy" decoding="async"/>
                             <span class="o_glass_recent_name" t-esc="recent.label"/>
                         </a>
                     </DropdownItem>
@@ -198,7 +198,7 @@
                         closingMode="'none'"
                     >
                         <a t-att-href="app.href" t-on-click.prevent="" t-att-style="'--glass-app-h:' + launcherHue(app)">
-                            <img class="mk_app_icon" t-att-src="launcherIcon(app)" alt=""/>
+                            <img class="mk_app_icon" t-att-src="launcherIcon(app)" alt="" loading="lazy" decoding="async"/>
                             <span class="mk_app_name" t-esc="app.label"/>
                         </a>
                     </DropdownItem>

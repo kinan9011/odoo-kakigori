@@ -27,6 +27,8 @@ class TestGlassFeatureSources(TransactionCase):
             {
                 'bookmarks.js', 'features.js', 'features.scss', 'features.xml', 'lang_switch.js', 'line_search.js',
                 'preview_utils.js', 'print_preview.js', 'record_preview.js', 'recent_apps.js',
+                # W15: split into first-paint entry points and lazy parts
+                'print_handler.js', 'preview_panels.scss', 'preview_panels.xml', 'record_preview_panel.js',
             },
         )
 
@@ -66,7 +68,7 @@ class TestGlassFeatureSources(TransactionCase):
         )
 
     def test_templates_render_escaped_text_only(self):
-        xml = (FEATURES / 'features.xml').read_text()
+        xml = (FEATURES / 'features.xml').read_text() + (FEATURES / 'preview_panels.xml').read_text()  # W15: panels are lazy
         self.assertGreaterEqual(xml.count('t-esc='), 8)
         for src in re.findall(r't-att-src="([^"]+)"', xml):
             self.assertEqual(src, 'reportUrl')

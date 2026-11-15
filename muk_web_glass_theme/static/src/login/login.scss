@@ -21,28 +21,39 @@
 }
 
 // The two soft blobs of the Aurora background, shared with the default design (W14, BL-085). `$o` = intensity.
+// W15 (BL-106): a radial gradient with a soft edge instead of a disc under a 100px / 110px blur filter: the same look
+// without a 100px blur pass on a full-height layer (that cost every paint of the login page and the layer is static).
+// The box is 2 x 180px larger than the old disc on every side, the stops reproduce the Gaussian edge of the blur:
+// solid up to 330px before the box edge, half at the old disc edge (180px before), 16 % at one sigma out, 0 at the edge.
 @mixin glass-login-blobs($o: .9) {
     &::before,
     &::after {
         content: "";
         position: absolute;
         aspect-ratio: 1;
-        border-radius: 50%;
         opacity: $o;
     }
     &::before {
-        width: 70%;
-        top: -30%;
-        left: -15%;
-        background: oklch(var(--b-l) .14 var(--acc-h));
-        filter: blur(100px);
+        --glass-blob: oklch(var(--b-l) .14 var(--acc-h));
+        width: calc(70% + 360px);
+        top: calc(-30% - 180px);
+        left: calc(-15% - 180px);
+        background: radial-gradient(circle closest-side,
+            var(--glass-blob) calc(100% - 330px),
+            color-mix(in oklch, var(--glass-blob) 50%, transparent) calc(100% - 180px),
+            color-mix(in oklch, var(--glass-blob) 16%, transparent) calc(100% - 80px),
+            transparent 100%);
     }
     &::after {
-        width: 60%;
-        bottom: -30%;
-        right: -10%;
-        background: oklch(var(--b-l) .12 calc(var(--acc-h) + 70));
-        filter: blur(110px);
+        --glass-blob: oklch(var(--b-l) .12 calc(var(--acc-h) + 70));
+        width: calc(60% + 360px);
+        bottom: calc(-30% - 180px);
+        right: calc(-10% - 180px);
+        background: radial-gradient(circle closest-side,
+            var(--glass-blob) calc(100% - 330px),
+            color-mix(in oklch, var(--glass-blob) 50%, transparent) calc(100% - 180px),
+            color-mix(in oklch, var(--glass-blob) 16%, transparent) calc(100% - 80px),
+            transparent 100%);
     }
 }
 

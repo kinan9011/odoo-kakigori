@@ -11,7 +11,7 @@ import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 import { patch } from '@web/core/utils/patch';
 
-import { isHttpsUrl } from '../drawer/options';
+import { isHttpsUrl } from '../shell/utils';
 
 /**
  * Debranding (W6, cosmetic only): every hook reads the validated options the server delivers in

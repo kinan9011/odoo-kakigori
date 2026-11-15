@@ -141,3 +141,18 @@ export function rovingFocus(ev, container, selector, { horizontal = false } = {}
     target.focus();
     return true;
 }
+
+export const HELP_URL_MAX = 2048;
+
+/** UX check only (the server validates again): an https address with a host, no spaces, no credentials. */
+export function isHttpsUrl(value) {
+    if (typeof value !== 'string' || !value || value.length > HELP_URL_MAX || /[\s<>"'\\`]/.test(value)) {
+        return false;
+    }
+    try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && !!url.hostname && !url.username && !url.password && /^https:\/\/[^/?#@]/.test(value);
+    } catch {
+        return false;
+    }
+}

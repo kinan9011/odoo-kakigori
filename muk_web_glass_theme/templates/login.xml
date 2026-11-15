@@ -17,6 +17,11 @@
         <xpath expr="//t[@t-set='html_data']" position="after">
             <!-- debranding "tab title": the brand replaces the "Odoo" fallback of web.layout -->
             <t t-set="title" t-value="glass_login['title'] or title"/>
+            <!-- W15 (BL-105): preload the latin regular file of the chosen family (constant per validated key, same origin) -->
+            <t t-set="head">
+                <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous"
+                    t-att-href="request.env['ir.http']._glass_font_preload(glass_login['font_family'])"/>
+            </t>
         </xpath>
         <xpath expr="//div[hasclass('container')]" position="before">
             <div class="o_glass_login_art" aria-hidden="true">

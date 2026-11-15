@@ -3,6 +3,7 @@ import { click, edit, fill, press, queryAll, queryAllTexts, queryFirst } from '@
 import { Deferred, advanceTime, animationFrame } from '@odoo/hoot-mock';
 
 import { browser } from '@web/core/browser/browser';
+import { assets } from '@web/core/assets';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 import { MainComponentsContainer } from '@web/core/main_components_container';
@@ -38,8 +39,8 @@ import {
     PRINT_SANDBOX,
     clampZoom,
     emailAction,
-    glassPrintHandler,
 } from '@muk_web_glass_theme/webclient/features/print_preview';
+import { glassPrintHandler } from '@muk_web_glass_theme/webclient/features/print_handler';
 import {
     isVisible,
     lineMatches,
@@ -521,7 +522,7 @@ const REPORT = {
 test.tags('muk_web_glass_theme');
 test('print preview: handler mounts a sandboxed report frame, zoom is bounded', async () => {
     await mountWithCleanup(MainComponentsContainer);
-    expect(glassPrintHandler(REPORT, {}, getMockEnv())).toBe(true);
+    expect(await glassPrintHandler(REPORT, {}, getMockEnv())).toBe(true); // resolves once the lazy dialog code is in (W15)
     await animationFrame();
     expect('.o_glass_print_dialog').toHaveCount(1);
     const iframe = queryFirst('iframe.o_glass_print_frame');
@@ -554,11 +555,23 @@ test('print preview: handler mounts a sandboxed report frame, zoom is bounded', 
 test.tags('muk_web_glass_theme');
 test('print preview: Escape closes it', async () => {
     await mountWithCleanup(MainComponentsContainer);
-    glassPrintHandler(REPORT, {}, getMockEnv());
+    await glassPrintHandler(REPORT, {}, getMockEnv());
     await animationFrame();
     await press('escape');
     await animationFrame();
     expect('.o_glass_print_dialog').toHaveCount(0);
+});
+
+test.tags('muk_web_glass_theme');
+test('print preview: when the lazy bundle cannot be loaded the handler leaves the report to core (W15)', async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    const lazy = registry.category('lazy_components');
+    const saved = lazy.get('muk_web_glass_theme.PrintPreview');
+    lazy.remove('muk_web_glass_theme.PrintPreview');
+    patchWithCleanup(assets, { loadBundle: () => Promise.reject(new Error('offline')) });
+    expect(await glassPrintHandler(REPORT, {}, getMockEnv())).toBe(false);
+    expect('.o_glass_print_dialog').toHaveCount(0);
+    lazy.add('muk_web_glass_theme.PrintPreview', saved);
 });
 
 test.tags('muk_web_glass_theme');

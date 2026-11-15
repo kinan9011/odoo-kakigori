@@ -19,9 +19,7 @@
             gap: 2px;
             border: 1px solid var(--border);
             border-radius: calc(var(--r) + 4px);
-            background: var(--glass);
-            -webkit-backdrop-filter: var(--glass-bf);
-            backdrop-filter: var(--glass-bf);
+            background: var(--card); // BL-104
             box-shadow: var(--shadow), var(--hl);
 
             .tab {

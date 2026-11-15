@@ -65,6 +65,36 @@ FONT_FAMILIES = (
     ('onest', 'Onest'),
 )
 
+# W15 (BL-105): the one file the first paint of each family needs (its latin face, regular weight). The page head preloads
+# it so the download starts with the CSS instead of after it; every other face is still fetched only when text uses it.
+# A constant per key: the stored (validated) key selects a path, no database text reaches the URL.
+# ``tests/test_performance.py`` asserts the keys equal ``FONT_FAMILIES`` and every path is a ``src`` of ``fonts.scss``.
+FONT_PRELOAD_URL = '/muk_web_glass_theme/static/fonts/'
+FONT_PRELOAD = {
+    'geist': 'geist/Geist-Regular.woff2',
+    'inter': 'inter/inter-latin-wght-normal.woff2',
+    'plus_jakarta_sans': 'plus_jakarta_sans/plus-jakarta-sans-latin-wght-normal.woff2',
+    'manrope': 'manrope/manrope-latin-wght-normal.woff2',
+    'dm_sans': 'dm_sans/dm-sans-latin-wght-normal.woff2',
+    'ibm_plex_sans': 'ibm_plex_sans/ibm-plex-sans-latin-wght-normal.woff2',
+    'outfit': 'outfit/outfit-latin-wght-normal.woff2',
+    'figtree': 'figtree/figtree-latin-wght-normal.woff2',
+    'work_sans': 'work_sans/work-sans-latin-wght-normal.woff2',
+    'rubik': 'rubik/rubik-latin-wght-normal.woff2',
+    'source_sans_3': 'source_sans_3/source-sans-3-latin-wght-normal.woff2',
+    'nunito_sans': 'nunito_sans/nunito-sans-latin-wght-normal.woff2',
+    'lato': 'lato/lato-latin-400-normal.woff2',
+    'open_sans': 'open_sans/open-sans-latin-wght-normal.woff2',
+    'noto_sans': 'noto_sans/noto-sans-latin-wght-normal.woff2',
+    'onest': 'onest/onest-latin-wght-normal.woff2',
+}
+
+def glass_font_preload(key) -> str:
+    """Same-origin URL of the latin regular font file of ``key`` (``FONT_PRELOAD``), the default family's for anything else."""
+    path = FONT_PRELOAD.get(key) if isinstance(key, str) else None
+    return FONT_PRELOAD_URL + (path or FONT_PRELOAD['geist'])
+
+
 # W7: where the installed app opens. The value is a key; the URL is always one of these constants (never free text),
 # all below the manifest scope ``/odoo``. ``module`` must be loaded, else the app opens on ``/odoo``.
 PWA_START_URLS = {
@@ -1038,6 +1068,10 @@ class ResCompany(models.Model):
         if values['glass_debrand'] and values['glass_debrand_upgrade']:
             data['data-glass-debrand-upgrade'] = '1'
         return data
+
+    def _glass_font_preload(self) -> str:
+        """URL of the font file to preload for the active font family (BL-105); the default family's for an unknown key."""
+        return glass_font_preload(self._glass_clean()['glass_font_family'])
 
     # ----------------------------------------------------------
     # Branding (W6)
