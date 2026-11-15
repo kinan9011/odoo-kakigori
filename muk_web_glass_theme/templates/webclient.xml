@@ -10,7 +10,7 @@
         </xpath>
     </template>
 
-    <!-- PWA head tags (W7): values are validated server side (#rrggbb, same-origin /web/glass/pwa/... URLs) and rendered as escaped attributes -->
+    <!-- PWA head tags: values are validated server side (#rrggbb, same-origin /web/glass/pwa/... URLs) and rendered as escaped attributes -->
     <template id="webclient_bootstrap_pwa" inherit_id="web.webclient_bootstrap" priority="20">
         <xpath expr="//t[@t-set='head_web']" position="before">
             <t t-set="glass_pwa" t-value="request.env['ir.http']._glass_pwa_head()"/>
@@ -27,7 +27,7 @@
         </xpath>
     </template>
 
-    <!-- Font preload (W15, BL-105): the latin regular file of the active family, so its download starts with the CSS.
+    <!-- Font preload: the latin regular file of the active family, so its download starts with the CSS.
          The href is a constant per validated Selection key (res_company.FONT_PRELOAD), same origin, escaped by t-att-href. -->
     <template id="webclient_bootstrap_font_preload" inherit_id="web.webclient_bootstrap" priority="22">
         <xpath expr="//link[@rel='apple-touch-icon']" position="after">
@@ -36,7 +36,7 @@
         </xpath>
     </template>
 
-    <!-- a11y (BL-059, decision D6): pinch zoom stays available on glass-rendered pages, so WCAG 1.4.4 holds. Inputs are 16px
+    <!-- a11y: pinch zoom stays available on glass-rendered pages, so WCAG 1.4.4 holds. Inputs are 16px
          on touch (layout.scss) so iOS does not zoom on focus. Static string, no data. -->
     <template id="webclient_bootstrap_viewport" inherit_id="web.webclient_bootstrap" priority="21">
         <xpath expr="//meta[@name='viewport']" position="attributes">

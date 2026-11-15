@@ -14,7 +14,7 @@ bundled with this software, not sold separately.
 |---|---|---|---|---|---|---|
 | DM Sans | `dm_sans/` | @fontsource-variable/dm-sans@5.3.0 | OFL-1.1 (`dm_sans/LICENSE-OFL.txt`) | 2 | 54 KiB | Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) |
 | Figtree | `figtree/` | @fontsource-variable/figtree@5.3.0 | OFL-1.1 (`figtree/LICENSE-OFL.txt`) | 2 | 30 KiB | Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree) |
-| Geist | `geist/` | Vercel Geist (bundled since W1) | OFL-1.1 (`geist/LICENSE-OFL.txt`) | 6 | 280 KiB | Copyright (c) 2023 Vercel, in collaboration with basement.studio |
+| Geist | `geist/` | geist@1.9.2 (Vercel Geist, npm package) | OFL-1.1 (`geist/LICENSE-OFL.txt`) | 6 | 280 KiB | Copyright (c) 2023 Vercel, in collaboration with basement.studio |
 | IBM Plex Sans | `ibm_plex_sans/` | @fontsource-variable/ibm-plex-sans@5.3.0 | OFL-1.1 (`ibm_plex_sans/LICENSE-OFL.txt`) | 2 | 75 KiB | Copyright 2019 IBM Corp. All rights reserved. |
 | Inter | `inter/` | @fontsource-variable/inter@5.3.0 | OFL-1.1 (`inter/LICENSE-OFL.txt`) | 2 | 130 KiB | Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) |
 | Lato | `lato/` | @fontsource/lato@5.3.0 | OFL-1.1 (`lato/LICENSE-OFL.txt`) | 4 | 56 KiB | Copyright (c) 2010-2011 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name "Lato". Licensed under the SIL Open Font License, Version 1.1. |

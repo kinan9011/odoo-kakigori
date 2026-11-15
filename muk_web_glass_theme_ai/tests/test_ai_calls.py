@@ -195,6 +195,24 @@ class TestGlassAICalls(TransactionCase):
             with self.subTest(text=text), self.provider_replies(reply(text)), self.assertRaises(UserError):
                 self.ai().search_domain('res.partner', 'anything')
 
+    def test_search_refusal_is_a_plain_message_the_rpc_layer_can_serialize(self):
+        """A lazy term in `exception.args` breaks the JSON-RPC error answer (TypeError: LazyGettext is not JSON serializable)."""
+        from odoo.http import serialize_exception
+        from odoo.tools import json as odoo_json
+        with self.provider_replies(reply('not json')), self.assertRaises(UserError) as caught:
+            self.ai().search_domain('res.partner', 'anything')
+        error = caught.exception
+        self.assertIsInstance(error.args[0], str)
+        self.assertEqual(error.args[0], 'The assistant could not build a filter for this request.')
+        payload = odoo_json.scriptsafe.dumps(serialize_exception(error))
+        self.assertIn('could not build a filter', payload)
+        self.env['res.lang']._activate_lang('de_DE')
+        self.env['ir.module.module']._load_module_terms(['muk_web_glass_theme_ai'], ['de_DE'], overwrite=True)
+        with self.provider_replies(reply('{"domain": "x"}')), self.assertRaises(UserError) as german:
+            self.ai().with_context(lang='de_DE').search_domain('res.partner', 'anything')
+        self.assertEqual(german.exception.args[0], 'Der Assistent konnte für diese Anfrage keinen Filter erstellen.')
+        odoo_json.scriptsafe.dumps(serialize_exception(german.exception))
+
     def test_search_input_limits(self):
         with self.provider_replies(reply('{}')) as calls:
             for text in ('', '   ', None, 5, ['x'], {'a': 1}):

@@ -1,15 +1,21 @@
 {
     'name': 'MuK Frost Glass Theme',
-    'summary': 'Frost glass look for the MuK Odoo Community Backend Theme',
+    'summary': 'Translucent glass backend for Odoo 19 Community: 3 variants, dark mode, 16 accents, 16 bundled fonts, login designer',
     'description': """
-        Frost glass design layer on top of the MuK Backend Theme.
-        Cosmetic only: it restyles the backend and adds no security features.
+        Frost is a frosted-glass design layer on top of the MuK Backend Theme for Odoo 19 Community.
+        Three variants (Clear, Aurora, Graphite) with light and dark mode, 16 accent templates, 16 bundled
+        fonts, three menu layouts, a login designer and PWA identity, all tuned live in a theme drawer.
+        Cosmetic only: it restyles the backend and does not change access rights.
     """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Themes/Backend',
     'license': 'LGPL-3',
     'author': 'MuK IT',
     'website': 'http://www.mukit.at',
+    'images': [
+        'static/description/banner.png',
+        'static/description/theme_screenshot.png',
+    ],
     'contributors': [
         'Mathias Markl <mathias.markl@mukit.at>',
     ],
@@ -17,7 +23,7 @@
         'mail',
         'muk_web_theme',
         'muk_web_appsbar',
-        'auth_signup',  # W13: the login template drops its tabindex="1" on Reset Password (auto_install, always present with mail)
+        'auth_signup',  # the login template drops its tabindex="1" on Reset Password (auto_install, always present with mail)
     ],
     'excludes': [
         'web_enterprise',
@@ -48,7 +54,7 @@
             'muk_web_glass_theme/static/src/webclient/**/*.js',
             'muk_web_glass_theme/static/src/webclient/**/*.xml',
             'muk_web_glass_theme/static/src/core/**/*.js',
-            # W15 (BL-105): what the first paint does not need is fetched on first use (core/lazy.js)
+            # what the first paint does not need is fetched on first use (core/lazy.js)
             ('remove', 'muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.*'),
             ('remove', 'muk_web_glass_theme/static/src/webclient/drawer/options.js'),
             ('remove', 'muk_web_glass_theme/static/src/webclient/dashboard/dashboard.*'),

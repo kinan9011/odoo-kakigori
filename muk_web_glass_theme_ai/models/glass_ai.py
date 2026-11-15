@@ -6,8 +6,9 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import html2plaintext
+from odoo.tools.translate import LazyGettext
 
-from ..tools import check_model, clean_description, parse_model_json, readable_fields, validate_domain
+from ..tools import DomainError, check_model, clean_description, parse_model_json, readable_fields, validate_domain
 
 _logger = logging.getLogger(__name__)
 
@@ -326,9 +327,15 @@ class GlassAI(models.AbstractModel):
             )
 
         system = SEARCH_SYSTEM.format(today=fields.Date.context_today(self), leaves=12)
-        data = parse_model_json(self._glass_ai_call('search', company, provider, system, build_content))
-        domain = validate_domain(self.env, res_model, data.get('domain'))
-        return {'domain': domain, 'description': clean_description(data.get('description'), text.strip())}
+        try:
+            data = parse_model_json(self._glass_ai_call('search', company, provider, system, build_content))
+            domain = validate_domain(self.env, res_model, data.get('domain'))
+            return {'domain': domain, 'description': clean_description(data.get('description'), text.strip())}
+        except DomainError as error:
+            # The validator raises a lazy term; the RPC layer serializes `exception.args` as JSON, which a lazy
+            # term is not. Translate it here, in the language of the caller, so the error carries a plain string.
+            message = error.args[0]
+            raise DomainError(self.env._(message) if isinstance(message, LazyGettext) else message) from None
 
     @api.model
     def summarise(self, res_model, res_id):

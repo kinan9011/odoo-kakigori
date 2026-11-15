@@ -601,6 +601,7 @@ class ResCompany(models.Model):
         help='Plain text, at most 120 characters. Shown above the login form.',
         default=GLASS_DEFAULTS['glass_login_headline'],
         size=GLASS_TEXT_FIELDS['glass_login_headline'],
+        translate=True,
         groups='base.group_system',
     )
 
@@ -609,6 +610,7 @@ class ResCompany(models.Model):
         help='Plain text, at most 240 characters. Shown under the headline.',
         default=GLASS_DEFAULTS['glass_login_subtext'],
         size=GLASS_TEXT_FIELDS['glass_login_subtext'],
+        translate=True,
         groups='base.group_system',
     )
 
@@ -980,8 +982,13 @@ class ResCompany(models.Model):
             GLASS_IMAGE_FIELDS.get(name, name): self._glass_check_value(name, value)
             for name, value in vals.items()
         }
+        # The two login texts are translatable. The drawer edits the default text, the one every visitor sees until a
+        # translation exists: writing it in the admin's own language would leave English visitors on the old text.
+        texts = {name: clean.pop(name) for name in ('glass_login_headline', 'glass_login_subtext') if name in clean}
         if clean:
             self.write(clean)  # no sudo: the caller is system; field constraints re-validate
+        if texts:
+            self.with_context(lang='en_US').write(texts)
         return self._glass_client_values()
 
     # ----------------------------------------------------------

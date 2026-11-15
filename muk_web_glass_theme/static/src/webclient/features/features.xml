@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
 <!--
-    Frost glass UX extras (W8). Every name, label and value is rendered with t-esc (escaped text);
+    Frost glass UX extras. Every name, label and value is rendered with t-esc (escaped text);
     no raw HTML output, no inline handler strings. Report content only ever appears in a sandboxed iframe.
 -->
 <templates xml:space="preserve">

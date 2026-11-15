@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
-<!-- Debranding of the session expired dialog (W6): title and message come from getters (text, escaped). -->
+<!-- Debranding of the session expired dialog: title and message come from getters (text, escaped). -->
 <templates xml:space="preserve">
 
     <t t-inherit="web.SessionExpiredDialog" t-inherit-mode="extension">

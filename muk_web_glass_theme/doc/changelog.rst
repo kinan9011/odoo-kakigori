@@ -1,7 +1,16 @@
-``Unreleased``
---------------
+`1.1.0`
+-------
 
-- Refinement (W14): the theme drawer has three tabs (Look, Features, Identity) with sections, an unsaved-changes
+Compatibility: Odoo 19.0 Community (``web_enterprise`` is excluded). Languages: en, de.
+
+- Apps store release: new icon, banner and screenshots, a rewritten store page,
+  translation templates (``i18n/*.pot``) and a German translation (``de.po``), the
+  README is now a short user guide and the technical notes moved to ``doc/developer.rst``.
+  The login headline and text are translatable per language (the drawer saves the default text, shown in every language
+  until a translation exists).
+- Fixed: the top menu layout still showed the sidebar next to the app strip (a stylesheet
+  rule was never applied). It now shows the app strip alone.
+- Refinement: the theme drawer has three tabs (Look, Features, Identity) with sections, an unsaved-changes
   count and a bottom sheet on phones; Settings has a searchable "Frost theme" block with a row per section; the
   dashboard has empty, loading and failure states, clickable tiles, one primary figure and a chart that fits its
   container; AI failures say why (rate limit with seconds, budget, provider down, not set up) and offer Retry;
@@ -9,7 +18,7 @@
   External / Internal buttons are neutral with icons; seven login designs improved, labelled error state, a
   company name in the tab title; the dark mode switch and theme settings share an Appearance menu; Odoo's
   placeholder logo no longer shows in the sidebar of staff users; an empty search offers "Clear filters".
-- Accessibility (Lighthouse >= 90 on login, form, list and dashboard): ``<html lang>``
+- Accessibility (Lighthouse accessibility 94 to 100 on login, form, list and dashboard): ``<html lang>``
   on the web client and the login page; pinch zoom is allowed again (no
   ``user-scalable=no``) with 16 px fields on touch; one focus ring for every control
   (also in Windows High Contrast / forced colors, which now has its own rules); the

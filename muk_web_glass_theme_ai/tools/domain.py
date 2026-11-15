@@ -6,6 +6,9 @@ import re
 from datetime import datetime
 
 from odoo.exceptions import AccessError, UserError
+from odoo.tools.translate import LazyTranslate
+
+_lt = LazyTranslate(__name__)
 
 LOGICAL = ('&', '|', '!')
 OPERATORS = ('=', '!=', '<', '<=', '>', '>=', 'in', 'not in', 'like', 'not like', 'ilike', 'not ilike')
@@ -38,7 +41,7 @@ class DomainError(UserError):
 
 
 def _bad(reason: str = ''):
-    return DomainError(reason or 'The assistant could not build a filter for this request.')
+    return DomainError(reason or _lt('The assistant could not build a filter for this request.'))
 
 
 def _secret_name(name: str) -> bool:

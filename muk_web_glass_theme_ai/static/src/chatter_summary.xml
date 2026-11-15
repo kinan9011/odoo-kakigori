@@ -6,7 +6,7 @@
             <button t-if="glassAiSummarizeVisible" type="button" class="o_glass_ai_summarise btn btn-link text-action text-nowrap"
                 t-att-class="{ o_glass_ai_unavailable: !glassAiSummarizeReady }"
                 t-att-title="glassAiSummarizeTitle" t-att-aria-label="glassAiSummarizeTitle"
-                t-att-aria-disabled="glassAiSummarizeReady ? null : 'true'"
+                t-att-aria-disabled="glassAiSummarizeReady ? false : 'true'"
                 t-att-disabled="glassAiState.busy" t-on-click="glassAiSummarize">
                 <i t-att-class="'fa ' + (glassAiState.busy ? 'fa-circle-o-notch fa-spin' : 'fa-magic')" aria-hidden="true"/> Summarize
             </button>

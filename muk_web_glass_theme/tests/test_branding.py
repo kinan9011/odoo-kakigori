@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 
 from markupsafe import escape
@@ -162,8 +163,9 @@ class TestBrandingValidation(TransactionCase):
         cr = self.env.cr
         self.company.flush_recordset()
         cr.execute(
-            'UPDATE res_company SET glass_help_url = %s, glass_login_headline = %s, glass_login_design = %s WHERE id = %s',
-            ('javascript:alert(1)', 'bad\x07text', '"><script>', self.company.id),
+            # the headline is a translatable field: stored as {lang: text}
+            'UPDATE res_company SET glass_help_url = %s, glass_login_headline = %s::jsonb, glass_login_design = %s WHERE id = %s',
+            ('javascript:alert(1)', json.dumps({'en_US': 'bad\x07text'}), '"><script>', self.company.id),
         )
         self.company.invalidate_recordset()
         clean = self.company.sudo()._glass_clean()

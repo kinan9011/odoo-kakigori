@@ -13,9 +13,11 @@ from . import test_fonts
 from . import test_frontend_structure
 from . import test_glass_options
 from . import test_hardening
+from . import test_i18n
 from . import test_install
 from . import test_js
 from . import test_lang_switch
+from . import test_listing
 from . import test_login_designer
 from . import test_performance
 from . import test_polish

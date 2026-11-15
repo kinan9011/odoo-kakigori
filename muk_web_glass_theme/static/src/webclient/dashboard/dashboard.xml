@@ -3,7 +3,7 @@
 
     <t t-name="muk_web_glass_theme.BarChart">
         <div class="o_glass_chart_wrap" t-ref="wrap">
-        <!-- BL-054: the SVG is a picture of the table below (aria-hidden, nothing focusable inside it); the visually hidden table carries the data -->
+        <!-- the SVG is a picture of the table below (aria-hidden, nothing focusable inside it); the visually hidden table carries the data -->
         <svg class="o_glass_chart" t-att-viewBox="'0 0 ' + width + ' ' + height" preserveAspectRatio="xMidYMax meet"
             aria-hidden="true" focusable="false">
             <g t-foreach="layout" t-as="bar" t-key="bar.key" t-att-class="'o_glass_chart_bar' + (bar.last ? ' o_glass_chart_last' : '')">
@@ -80,7 +80,7 @@
                     </div>
                     <span class="o_glass_dash_rangeline" t-esc="rangeLine"/>
                     <span t-if="state.data.mixed_currency" class="o_glass_dash_rangeline o_glass_dash_converted">Amounts in other currencies are converted to the company currency</span>
-                    <!-- the failure sits beside the controls it belongs to and names the range (BL-073) -->
+                    <!-- the failure sits beside the controls it belongs to and names the range -->
                     <div t-if="state.failed" class="o_glass_dash_error" role="alert">
                         <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
                         <span t-esc="errorText"/>

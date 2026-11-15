@@ -2,7 +2,7 @@
 <odoo>
 
     <!--
-        Login designer (W4 base card, W6 designs / backgrounds / branding).
+        Login designer: base card, designs, backgrounds and branding.
         Every value comes from ir.http._glass_login_values(): enum members, booleans, plain text and one
         same-origin URL, rendered as escaped text or plain attributes only. No unescaped output, no inline style built from data.
     -->
@@ -17,7 +17,7 @@
         <xpath expr="//t[@t-set='html_data']" position="after">
             <!-- debranding "tab title": the brand replaces the "Odoo" fallback of web.layout -->
             <t t-set="title" t-value="glass_login['title'] or title"/>
-            <!-- W15 (BL-105): preload the latin regular file of the chosen family (constant per validated key, same origin) -->
+            <!-- preload the latin regular file of the chosen family (constant per validated key, same origin) -->
             <t t-set="head">
                 <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous"
                     t-att-href="request.env['ir.http']._glass_font_preload(glass_login['font_family'])"/>
@@ -63,16 +63,16 @@
         </xpath>
     </template>
 
-    <!-- a11y (W13). Static strings only (translated by the view translations), no value from the database. -->
+    <!-- a11y. Static strings only (translated by the view translations), no value from the database. -->
     <template id="login_a11y_layout" inherit_id="web.login_layout" priority="30">
-        <!-- BL-050: the skip link of the portal layout targets #wrap, which the login layout never had -->
+        <!-- the skip link of the portal layout targets #wrap, which the login layout never had -->
         <xpath expr="//div[hasclass('container')]" position="attributes">
             <attribute name="id">wrap</attribute>
         </xpath>
     </template>
 
     <template id="login_password_toggle" inherit_id="web.login">
-        <!-- BL-049: the label and aria-pressed follow the state (static/src/login/login_a11y.js); the first label is server rendered -->
+        <!-- the label and aria-pressed follow the state (static/src/login/login_a11y.js); the first label is server rendered -->
         <xpath expr="//button[hasclass('o_show_password')]" position="attributes">
             <attribute name="aria-label">Show password</attribute>
             <attribute name="aria-pressed">false</attribute>
@@ -81,7 +81,7 @@
         </xpath>
     </template>
 
-    <!-- W14 (BL-086, BL-096, BL-097): labelled error with an icon, a way out and aria wiring; the field takes an email or a
+    <!-- labelled error with an icon, a way out and aria wiring; the field takes an email or a
          username; the submit button states what it does. Static strings only (translated by the view translations). -->
     <template id="login_refine" inherit_id="web.login" priority="31">
         <xpath expr="//label[@for='login']" position="replace">
@@ -110,7 +110,7 @@
         </xpath>
     </template>
 
-    <!-- BL-050: "Reset Password" had tabindex="1" (auth_signup): it took focus before the skip link and the email field. DOM order is the tab order. -->
+    <!-- "Reset Password" had tabindex="1" (auth_signup): it took focus before the skip link and the email field. DOM order is the tab order. -->
     <template id="login_reset_tabindex" inherit_id="auth_signup.login" priority="30">
         <xpath expr="//a[@tabindex='1']" position="attributes">
             <attribute name="tabindex" separator=" " remove="1"/>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <!-- BL-103: an empty result of a search names the filter and offers Clear filters; every other case renders core's helper
+    <!-- an empty result of a search names the filter and offers Clear filters; every other case renders core's helper
          unchanged (the three branches below are core's, plus ours first). -->
     <t t-name="muk_web_glass_theme.ActionHelper" t-inherit="web.ActionHelper" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('o_nocontent_help')]" position="replace">

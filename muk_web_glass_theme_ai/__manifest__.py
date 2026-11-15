@@ -1,19 +1,23 @@
 {
     'name': 'MuK Frost Glass Theme AI',
-    'summary': 'AI touch points of the Frost glass theme on top of MuK AI Assistant',
+    'summary': 'AI search, chatter summary and reply drafts for the Frost glass theme, on MuK AI Assistant',
     'description': """
-        Optional bridge between the Frost glass theme and MuK AI Assistant: the AI
-        button of the top bar, natural language search (validated domain), the
-        chatter summary and the Discuss reply draft, plus the AI tab of the theme
-        settings. Provider, model and API key stay in MuK AI (system administrators
-        only, never sent to the browser); every call runs with the rights of the
-        calling user and is rate limited and audited (no content is stored).
+        Optional add-on for the Frost glass theme. It needs MuK AI Assistant and an AI provider
+        with your own API key (a third-party service, not included).
+        Adds an AI button in the top bar, natural language search, a chatter summary and a Discuss
+        reply draft, plus an AI tab in the theme settings. The provider, model and API key stay in
+        MuK AI (system administrators only, never sent to the browser). Every call runs with the
+        rights of the calling user, is rate limited and audited, and no content is stored.
     """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Themes/Backend',
     'license': 'LGPL-3',
     'author': 'MuK IT',
     'website': 'http://www.mukit.at',
+    'images': [
+        'static/description/banner.png',
+        'static/description/theme_screenshot.png',
+    ],
     'contributors': [
         'Mathias Markl <mathias.markl@mukit.at>',
     ],
@@ -31,7 +35,7 @@
             'muk_web_glass_theme_ai/static/src/**/*.scss',
             'muk_web_glass_theme_ai/static/src/**/*.js',
             'muk_web_glass_theme_ai/static/src/**/*.xml',
-            # W15 (BL-105): the drawer tab and the result dialog ride in the theme's lazy bundle
+            # the drawer tab and the result dialog ride in the theme's lazy bundle
             ('remove', 'muk_web_glass_theme_ai/static/src/ai_tab.*'),
             ('remove', 'muk_web_glass_theme_ai/static/src/result_dialog.*'),
         ],

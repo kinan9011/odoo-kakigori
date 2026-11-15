@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--
-    Frost glass W13: accessible names and roles for markup that core / MuK ship without them (BL-062, BL-065).
+    Frost glass: accessible names and roles for markup that core / MuK ship without them.
     Attribute-only inherits with constant strings (translated like any template attribute); the one value that comes from a
     record (the avatar alt text) goes through t-att, which escapes it.
 -->

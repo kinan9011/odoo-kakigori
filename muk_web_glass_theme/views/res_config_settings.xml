@@ -2,7 +2,7 @@
 
 <odoo>
 
-    <!-- "Frost theme" block (BL-078, decision D4: both Settings entries stay). One row per drawer section: each has a
+    <!-- "Frost theme" block. One row per drawer section: each has a
          label and a help text, so the Settings search finds it by what it contains ("font", "login", "branding"), and
          each opens the theme drawer on its own tab. It follows the Users, Languages and Companies blocks. The classic
          glass_* fields stay on res.config.settings only for imports; they are not shown in the form. -->

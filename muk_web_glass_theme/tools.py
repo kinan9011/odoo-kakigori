@@ -149,6 +149,16 @@ PWA_IMAGE_RULES = {
 }
 
 
+def _pwa_slot_label(env, slot: str) -> str:
+    """Translated name of a PWA picture slot (literal keys, so the extractor finds the four labels)."""
+    return {
+        'icon': env._('Android icon'),
+        'icon_maskable': env._('Android adaptive icon'),
+        'icon_ios': env._('iPhone and iPad icon'),
+        'splash': env._('iPhone start screen'),
+    }[slot]
+
+
 def _pwa_size_ok(rule: dict, width: int, height: int) -> bool:
     kind, *args = rule['size']
     if kind == 'exact':
@@ -187,7 +197,7 @@ def check_pwa_image(env, value, slot: str):
         return False
     original = value.encode('ascii') if isinstance(value, str) else bytes(value)
     fmt = sniff_image_format(base64.b64decode(original[:16]))
-    label = env._(rule['label'])
+    label = _pwa_slot_label(env, slot)
     if fmt not in rule['formats']:
         raise ValidationError(env._('%s must be a PNG picture.', label))
     with Image.open(io.BytesIO(base64.b64decode(encoded))) as image:

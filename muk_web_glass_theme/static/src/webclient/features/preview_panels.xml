@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
-<!-- Lazy bundle (W15): record preview panel and print preview dialog. Every text is t-esc. -->
+<!-- Lazy bundle: record preview panel and print preview dialog. Every text is t-esc. -->
 <templates xml:space="preserve">
 
     <t t-name="muk_web_glass_theme.RecordPreview">

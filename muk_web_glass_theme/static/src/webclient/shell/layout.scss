@@ -313,7 +313,7 @@
     // ----------------------------------------------------------------------
     // Top menu: brand button in the header + app strip under it
     // ----------------------------------------------------------------------
-    :root[data-glass-menu="top"] {
+    &[data-glass-menu="top"] {
         .o_web_client {
             grid-template-areas:
                 '. .'

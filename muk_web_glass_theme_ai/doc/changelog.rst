@@ -1,5 +1,13 @@
-``Unreleased``
---------------
+`1.1.0`
+-------
+
+Compatibility: Odoo 19.0 Community with MuK AI Assistant. Languages: en, de.
+
+- Apps store release: new icon, banner and screenshots, a store page that states the
+  requirements up front, translation template and German translation. Error messages
+  of the search filter are translatable.
+- Existing databases keep the AI switches they already store; the new defaults (chatter summary
+  and Discuss reply draft off) apply to new companies only.
 
 - Added: the top-bar button hides while MuK AI shows its own button; a switched-on
   feature without a provider is shown as unavailable (and the AI tab explains it)

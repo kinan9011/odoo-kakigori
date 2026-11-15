@@ -1,7 +1,18 @@
 # MuK Frost Glass Theme AI
 
-Optional addon of the Frost glass theme (`muk_web_glass_theme`). The theme itself has no AI dependency;
-installing this addon adds the AI touch points of the design on top of **MuK AI Assistant** (`muk_ai`):
+Optional add-on of the Frost glass theme (`muk_web_glass_theme`). The theme itself has no AI dependency;
+installing this add-on adds AI to the backend on top of **MuK AI Assistant** (`muk_ai`).
+
+![Pipeline with the AI search chip and a generated filter](static/description/screenshot_search.webp)
+
+## Requirements
+
+- Odoo 19.0 **Community**, **MuK Frost Glass Theme** and **MuK AI Assistant** (`muk_ai`).
+- An **AI provider and API key** from a third party (for example OpenAI, Anthropic or Google). It is a paid service that you buy
+  separately and it is not part of this add-on.
+- Frost works fully without this add-on. Languages: en, de. License LGPL-3; the add-on contains no third-party code, fonts or images.
+
+## What it adds
 
 | Touch point | What it does |
 |---|---|
@@ -22,7 +33,8 @@ reinstall): nothing is left behind.
 
 System administrators: **AI** tab of the theme drawer. Four switches per company (`glass_ai_top`, `glass_ai_search`,
 `glass_ai_chatter`, `glass_ai_discuss`; defaults for new companies: on, on, **off**, off), the provider (any chat
-provider of MuK AI) and a write-only API key field (**Remove the stored key** clears it). The chatter summary is off by
+provider of MuK AI) and a write-only API key field (**Remove the stored key** clears it). Set the maximum answer length
+(`max_tokens`) of the MuK AI provider to about 1024: this add-on does not cap it per call. The chatter summary is off by
 default because it sends the record messages (internal notes and incoming e-mails included) to the provider; the search
 sends only the typed request and the field names, so it stays on. Databases that already have the module keep the value
 they store: the default applies to new companies only. A feature works when its switch is on **and** a provider is ready. With a switch on and no provider ready the
@@ -70,5 +82,9 @@ model and the token counts, never the content, and is cleaned after 90 days.
 
 ## Tests
 
-`.planning/glass/run-tests.sh muk_web_glass_theme_ai` (provider mocked, no network): domain validator
-matrix, ACL, prompt injection, key leak, rate limit, audit log, settings, source scans and the HOOT suite.
+Provider mocked, no network: domain validator matrix, ACL, prompt injection, key leak, rate limit, audit log, settings, source
+scans and the HOOT suite. Run them in a fresh database:
+
+```sh
+odoo -d frost_test -i muk_web_glass_theme_ai --test-enable --stop-after-init
+```

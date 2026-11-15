@@ -9,25 +9,31 @@ light and dark mode, 16 accent templates, 16 bundled fonts and three menu layout
 drawer; branding, a login page designer and the progressive web app manifest are
 configured per company. Nothing is loaded from outside the server.
 
+Compatibility: Odoo 19.0 Community. The module excludes ``web_enterprise``. Languages: en, de.
+
 Installation
 ============
 
 To install this module, you need to:
 
-Download the module and add it to your Odoo addons folder. Afterward, log on to
-your Odoo server and go to the Apps menu. Trigger the debug mode and update the
-list by clicking on the "Update Apps List" link. Now install the module by
-clicking on the install button. The module is not compatible with web_enterprise
-(use muk_web_enterprise_theme there).
+1. Copy the module folders ``muk_web_glass_theme`` (and its dependencies
+   ``muk_web_theme``, ``muk_web_appsbar``) into your Odoo addons path.
+2. Restart the Odoo server.
+3. Log on as an administrator, open the Apps menu, turn on the developer mode and
+   click "Update Apps List".
+4. Search for "MuK Frost Glass Theme" and click Install.
 
 Upgrade
 =======
 
 To upgrade this module, you need to:
 
-Download the module and add it to your Odoo addons folder. Restart the server
-and log on to your Odoo server. Select the Apps menu and upgrade the module by
-clicking on the upgrade button. The stored options and pictures are kept.
+1. Replace the module folder with the new version.
+2. Restart the Odoo server.
+3. Open the Apps menu and click Upgrade on "MuK Frost Glass Theme" (or run
+   ``odoo -u muk_web_glass_theme``).
+
+The stored options and pictures are kept.
 
 Uninstall
 =========
@@ -39,34 +45,40 @@ MuK Backend Theme and stays.
 Configuration
 =============
 
-System administrators open the theme drawer with the palette button of the top
-bar (or "Theme settings" in the user menu). The tabs are Style, Colors, Fonts,
-Branding, Login, PWA and (with the optional AI addon) AI. Changes are previewed
-live and saved per company.
+System administrators open the theme drawer from the Appearance menu of the top
+bar, from "Theme settings" in the user menu or from the "Frost theme" block in
+Settings. The tabs are Look (Shell, Controls, Colors, Fonts), Features and
+Identity (Branding, Login page, App install); with the optional AI add-on there is
+also an AI tab. Changes are previewed live and saved per company.
 
 Usage
 =====
 
-After the module is installed, the design is adjusted accordingly. Users can
-choose the dark mode, the presence status and the sidebar width in the user menu.
+Every user can switch dark mode, set the presence status and choose the sidebar
+width in the user menu. The Frost overview (menu "Dashboard") shows what needs
+attention today. The record preview, print preview, line search, bookmarks and the
+language switcher are controlled by the Features tab. See ``developer.rst`` for the
+technical details.
 
 Security
 ========
 
 * Debranding is cosmetic only. It does not hide anything security relevant: to
-  protect the database manager set list_db = False, a dbfilter and a strong
-  admin_passwd in odoo.conf.
+  protect the database manager set ``list_db = False``, a ``dbfilter`` and a strong
+  ``admin_passwd`` in ``odoo.conf``.
 * No request leaves the server: fonts, icons and images are bundled.
 * Options can only be changed by system administrators; every value is validated
   on the server before it reaches a page, a stylesheet or a URL.
 * Uploads (favicon, login background, PWA pictures) accept PNG, JPEG and WEBP
   only and are re-encoded; SVG is refused.
+* The public picture routes under ``/web/glass/`` are rate limited by your reverse
+  proxy, not by Odoo; see the README for an example.
 
 Third-party software
 ====================
 
 The bundled fonts (16 families) are licensed under the SIL Open Font License 1.1.
-See static/fonts/THIRD-PARTY.md and the license file in each font folder.
+See ``THIRD-PARTY.md`` and the license file in each font folder.
 
 Credits
 =======
