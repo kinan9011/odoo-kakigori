@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@odoo/hoot';
 import { click, edit, queryAll, queryAllTexts, queryFirst, waitFor } from '@odoo/hoot-dom';
-import { animationFrame } from '@odoo/hoot-mock';
+import { advanceTime, animationFrame } from '@odoo/hoot-mock';
 import { Component, reactive, xml } from '@odoo/owl';
 import { Chatter } from '@mail/chatter/web_portal/chatter';
 
@@ -26,7 +26,7 @@ import {
 
 import { defineMailModels, openFormView, start, startServer } from '@mail/../tests/mail_test_helpers';
 
-import { AI_FLAGS, aiErrorMessage, appendText, glassAiEnabled, glassAiOn, glassAiReady } from '@muk_web_glass_theme_ai/ai';
+import { AI_FLAGS, aiErrorMessage, aiErrorState, appendText, glassAiEnabled, glassAiOn, glassAiReady } from '@muk_web_glass_theme_ai/ai';
 import { GlassAiTab, aiRows, keyInvalid } from '@muk_web_glass_theme_ai/ai_tab';
 import '@muk_web_glass_theme_ai/chatter_summary';
 import { insertDraft } from '@muk_web_glass_theme_ai/discuss_draft';
@@ -323,12 +323,12 @@ test('the AI tab shows the four switches, the providers and an empty password fi
     expect(queryAllTexts('.o_glass_toggle_title')).toEqual([
         'AI button in the top bar',
         'AI in the search bar',
-        'Summarise in the chatter',
+        'Summarize in the chatter',
         'Draft replies in Discuss',
     ]);
     expect('#o_glass_toggle_ai_top').toBeChecked();
     expect('#o_glass_toggle_ai_discuss').not.toBeChecked();
-    expect(queryAllTexts('.o_glass_chip_btn')).toEqual(['OpenAI', 'Anthropic']);
+    expect(queryAllTexts('.o_glass_chip_btn').map((text) => text.replace(/\s*\(ready\)/, ''))).toEqual(['OpenAI', 'Anthropic']);
     expect('[data-option="ai_provider:5"]').toHaveClass('selected');
     expect('#o_glass_ai_api_key').toHaveAttribute('type', 'password');
     expect('#o_glass_ai_api_key').toHaveValue('');
@@ -708,4 +708,139 @@ test('a second click on Summarise does not stack a second notice', async () => {
     await click('.o_glass_ai_summarise'); // the guard is released with the dialog
     await animationFrame();
     expect('.modal').toHaveCount(1);
+});
+
+// ----------------------------------------------------------------------
+// W14 (BL-090): one state per failure cause
+// ----------------------------------------------------------------------
+
+function serverError(kind, seconds = 0, message = 'Fixed server text.') {
+    const error = new RPCError('x');
+    error.data = { message, context: { glass_ai_kind: kind, glass_ai_retry_after: seconds } };
+    return error;
+}
+
+test.tags('muk_web_glass_theme_ai');
+test('aiErrorState maps the cause word to a state, clamps the wait and ignores anything else', () => {
+    patchTranslations();
+    expect(aiErrorState(serverError('rate', 12))).toMatchObject({ kind: 'rate', retryAfter: 12, canRetry: true, title: 'Too many requests' });
+    expect(aiErrorState(serverError('rate', 12)).text).toBe('Too many assistant requests. Try again in 12 seconds.');
+    expect(aiErrorState(serverError('rate', 99999)).retryAfter).toBe(60);
+    expect(aiErrorState(serverError('rate', -5)).retryAfter).toBe(0);
+    expect(aiErrorState(serverError('rate', '<b>x</b>')).retryAfter).toBe(0);
+    expect(aiErrorState(serverError('budget'))).toMatchObject({ kind: 'budget', canRetry: false, title: 'AI budget used up', retryAfter: 0 });
+    expect(aiErrorState(serverError('unavailable'))).toMatchObject({ kind: 'unavailable', canRetry: false });
+    expect(aiErrorState(serverError('off'))).toMatchObject({ kind: 'off', canRetry: false });
+    expect(aiErrorState(serverError('failed'))).toMatchObject({ kind: 'failed', canRetry: true });
+    // a word that is not on the list, a missing context, a plain Error: the generic failure, the text is never markup
+    expect(aiErrorState(serverError('<img src=x onerror=1>')).kind).toBe('failed');
+    expect(aiErrorState(new RPCError('x')).kind).toBe('failed');
+    expect(String(aiErrorState(new Error('leak ' + KEY)).text)).toBe('The assistant request failed. Try again later.');
+    // the seconds only ever matter for the rate limit
+    expect(aiErrorState(serverError('failed', 30)).retryAfter).toBe(0);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('rate limit: the dialog names the cause, counts down and only then enables Retry', async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    let calls = 0;
+    getService('dialog').add(GlassAiResult, {
+        title: 'Summary',
+        run: async () => {
+            calls++;
+            if (calls === 1) {
+                throw serverError('rate', 3);
+            }
+            return 'Second answer';
+        },
+    });
+    await animationFrame();
+    await animationFrame();
+    expect('.o_glass_ai_fail_rate').toHaveCount(1);
+    expect('.o_glass_ai_fail_title').toHaveText('Too many requests');
+    expect('.o_glass_ai_error').toHaveText('Too many assistant requests. Try again in 3 seconds.');
+    expect('.o_glass_ai_regenerate').toHaveProperty('disabled', true);
+    expect('.o_glass_ai_regenerate').toHaveText('Retry in 3 s');
+    await advanceTime(1000);
+    expect('.o_glass_ai_regenerate').toHaveText('Retry in 2 s');
+    await advanceTime(2000);
+    await animationFrame();
+    expect('.o_glass_ai_regenerate').toHaveProperty('disabled', false);
+    expect('.o_glass_ai_regenerate').toHaveText('Retry');
+    await click('.o_glass_ai_regenerate');
+    await animationFrame();
+    expect(calls).toBe(2);
+    expect('.o_glass_ai_text').toHaveText('Second answer');
+    expect('.o_glass_ai_fail').toHaveCount(0);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('budget, not set up and turned off have no Retry; a provider failure does (dialog)', async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    for (const [kind, retry] of [['budget', false], ['unavailable', false], ['off', false], ['failed', true]]) {
+        getService('dialog').add(GlassAiResult, {
+            title: `Summary ${kind}`,
+            run: async () => {
+                throw serverError(kind);
+            },
+        });
+        await animationFrame();
+        await animationFrame();
+        expect(`.o_glass_ai_fail_${kind}`).toHaveCount(1);
+        expect('.o_glass_ai_regenerate').toHaveCount(retry ? 1 : 0);
+        expect('.o_glass_ai_fail .fa').toHaveCount(1);
+        await click('.o_glass_ai_close');
+        await animationFrame();
+    }
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('a failed search is a toast titled with its cause and a Retry button that asks again', async () => {
+    setGlass();
+    const notes = [];
+    mockService('notification', { add: (message, options) => notes.push([String(message), options]) });
+    let calls = 0;
+    onRpc('glass.ai', 'search_domain', () => {
+        calls++;
+        throw serverError('failed');
+    });
+    await mountView({ type: 'list', resModel: 'gai.partner' });
+    await click('.o_searchview_input');
+    await edit('anything');
+    await animationFrame();
+    await click('.o_glass_ai_chip');
+    await animationFrame();
+    expect(notes).toHaveLength(1);
+    expect(notes[0][1].title).toBe('The assistant could not answer');
+    expect(notes[0][1].buttons).toHaveLength(1);
+    expect(notes[0][1].buttons[0].name).toBe('Retry');
+    notes[0][1].buttons[0].onClick();
+    await animationFrame();
+    expect(calls).toBe(2);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('a budget refusal toast has no Retry button', async () => {
+    setGlass();
+    const notes = [];
+    mockService('notification', { add: (message, options) => notes.push([String(message), options]) });
+    onRpc('glass.ai', 'search_domain', () => {
+        throw serverError('budget');
+    });
+    await mountView({ type: 'list', resModel: 'gai.partner' });
+    await click('.o_searchview_input');
+    await edit('anything');
+    await animationFrame();
+    await click('.o_glass_ai_chip');
+    await animationFrame();
+    expect(notes[0][1].title).toBe('AI budget used up');
+    expect(notes[0][1].buttons).toBe(undefined);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('the AI tab marks a ready provider and says the key belongs to the MuK AI provider (BL-101)', async () => {
+    await openTab();
+    expect('.o_glass_ai_tab .o_glass_drawer_hint:first').toHaveText(/MuK AI's own provider record/);
+    expect('.o_glass_chip_btn .fa-check').not.toHaveCount(0);
+    expect(queryAllTexts('.o_glass_toggle_text .o_glass_drawer_hint')[1]).toBe('Describe a filter in plain words; AI builds the filter.');
 });

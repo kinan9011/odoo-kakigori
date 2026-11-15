@@ -122,6 +122,11 @@
 
     <!-- Company chip -->
     <t t-name="muk_web_glass_theme.SwitchCompanyMenu" t-inherit="web.SwitchCompanyMenu" t-inherit-mode="extension">
+        <!-- BL-074: a single company has nothing to switch: core shows a disabled chip, the glass top bar hides it -->
+        <xpath expr="//div[hasclass('o_switch_company_menu')]" position="attributes">
+            <attribute name="class" separator=" " remove="d-md-block"/>
+            <attribute name="t-att-class">isSingleCompany ? '' : 'd-md-block'</attribute>
+        </xpath>
         <xpath expr="//button[@data-hotkey='shift+u']/i" position="before">
             <span class="o_glass_company_initial" aria-hidden="true" t-esc="glassInitial"/>
         </xpath>
@@ -233,11 +238,35 @@
         </div>
     </t>
 
+    <!-- BL-074: dark mode and theme settings share one "Appearance" menu (9 same-weight icons were too many). Each row says its
+         scope: dark mode is personal, the drawer is company-wide. -->
+    <t t-name="muk_web_glass_theme.Appearance">
+        <div class="o_glass_appearance">
+            <Dropdown state="dropdown" position="'bottom-end'" menuClass="'o_glass_appearance_menu'">
+                <button type="button" class="o_glass_appearance_btn" t-att-aria-label="label" t-att-title="label" aria-haspopup="menu">
+                    <i class="fa fa-adjust" aria-hidden="true"/>
+                </button>
+                <t t-set-slot="content">
+                    <!-- a row was chosen: the menu closes (the theme row opens the drawer, the dark row reloads the page) -->
+                    <div t-on-click="() => this.dropdown.close()">
+                        <GlassDarkToggle/>
+                        <GlassThemeButton t-if="isAdmin"/>
+                    </div>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+
     <t t-name="muk_web_glass_theme.DarkToggle">
         <div class="o_glass_dark_toggle">
-            <button type="button" class="o_glass_dark_btn" t-att-aria-label="label" t-att-title="title"
+            <button type="button" class="o_glass_dark_btn o_glass_appearance_row" t-att-aria-label="label" t-att-title="title"
                 t-att-aria-pressed="isDark ? 'true' : 'false'" t-on-click="onClick">
                 <i t-attf-class="fa {{ isDark ? 'fa-sun-o' : 'fa-moon-o' }}" aria-hidden="true"/>
+                <span class="o_glass_appearance_text">
+                    <span class="o_glass_appearance_name" aria-hidden="true">Dark mode</span>
+                    <span class="o_glass_appearance_scope" aria-hidden="true">Only for you</span>
+                </span>
+                <i t-if="isDark" class="fa fa-check o_glass_appearance_check" aria-hidden="true"/>
             </button>
         </div>
     </t>

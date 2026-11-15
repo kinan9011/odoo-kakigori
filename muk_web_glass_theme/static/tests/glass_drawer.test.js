@@ -105,6 +105,26 @@ afterEach(() => {
     shellState.menuLayout = attrBackup.shell;
 });
 
+const SECTION_TABS = {
+    shell: 'look', controls: 'look', colors: 'look', fonts: 'look', features: 'features', branding: 'identity', login: 'identity', pwa: 'identity',
+};
+
+/** Open a section of the drawer: its primary tab, then its pill when the tab has sections (W14, BL-072). */
+async function openSection(id) {
+    await tap(`#o_glass_tab_${SECTION_TABS[id]}`);
+    await animationFrame();
+    if (queryFirst(`.o_glass_drawer_section_btn[data-section="${id}"]`)) {
+        await tap(`.o_glass_drawer_section_btn[data-section="${id}"]`);
+        await animationFrame();
+    }
+}
+
+/** One harmless change so Save is enabled (W14, BL-075: Save stays off while nothing changed). */
+async function change() {
+    await openSection('shell');
+    await tap(tile('menu:top'));
+}
+
 async function openDrawer(extra = {}) {
     setAdmin(true);
     Object.assign(company.glass, extra);
@@ -225,8 +245,8 @@ test.tags('muk_web_glass_theme');
 test('non administrators see no entry point and cannot open the drawer', async () => {
     setAdmin(false);
     await mountWithCleanup(MainComponentsContainer);
-    const systray = registry.category('systray').get('muk_web_glass_theme.theme');
-    expect(systray.isDisplayed()).toBe(false);
+    // the drawer is reached through the Appearance menu: its theme row only shows for administrators
+    expect(registry.category('systray').contains('muk_web_glass_theme.theme')).toBe(false);
     const item = registry.category('user_menuitems').get('glass_theme_settings')({});
     expect(item.hide).toBe(true);
     expect(getService('glass_theme_drawer').open()).toBe(false);
@@ -242,10 +262,30 @@ test('the settings card opens the drawer and the widget is registered', async ()
     await mountWithCleanup(GlassThemeSettings, {
         props: { record: { resId: 1, fields: {}, activeFields: {} }, readonly: false },
     });
-    expect('.o_glass_theme_card').toHaveCount(1);
+    expect('.o_glass_theme_open').toHaveCount(1);
     await tap('.o_glass_theme_open');
     await animationFrame();
     expect('.o_glass_drawer').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme');
+test('every Settings row opens the drawer on its own section; an unknown section falls back to the first (BL-078)', async () => {
+    setAdmin(true);
+    await mountWithCleanup(MainComponentsContainer);
+    const expected = { shell: 'look', colors: 'look', fonts: 'look', branding: 'identity', login: 'identity', pwa: 'identity' };
+    for (const [section, tab] of Object.entries(expected)) {
+        expect(getService('glass_theme_drawer').open({ section })).toBe(true);
+        await animationFrame();
+        expect(`#o_glass_tab_${tab}`).toHaveAttribute('aria-selected', 'true');
+        expect(`.o_glass_drawer_section_btn[data-section="${section}"]`).toHaveAttribute('aria-pressed', 'true');
+        getService('glass_theme_drawer').close();
+        await animationFrame();
+    }
+    expect(getService('glass_theme_drawer').open({ section: '"><img src=x onerror=__p=1>' })).toBe(true);
+    await animationFrame();
+    expect('#o_glass_tab_look').toHaveAttribute('aria-selected', 'true');
+    expect('.o_glass_drawer_section_btn[data-section="shell"]').toHaveAttribute('aria-pressed', 'true');
+    expect('.o_glass_drawer img').toHaveCount(0);
 });
 
 // ----------------------------------------------------------------------
@@ -259,7 +299,7 @@ test('the drawer is a modal dialog with the focus inside, Escape closes and reve
     // W13 (BL-063): at >= 768 the page behind stays usable, so the drawer does not claim to be modal
     expect('.o_glass_drawer').not.toHaveAttribute('aria-modal');
     expect('.o_glass_drawer').toHaveAttribute('aria-labelledby', 'o_glass_drawer_title');
-    expect('#o_glass_drawer_title').toHaveText('Theme Settings');
+    expect('#o_glass_drawer_title').toHaveText('Theme settings');
     expect(queryFirst('.o_glass_drawer').contains(document.activeElement)).toBe(true);
     expect('.o_glass_drawer_sub').toHaveText('Changes show live. Save applies them for all users of Acme <b>Ltd</b>.');
     await tap(tile('variant:graphite'));
@@ -282,16 +322,16 @@ test.tags('muk_web_glass_theme');
 test('only the selected tab points at a panel (no dangling aria-controls)', async () => {
     await openDrawer();
     expect('.o_glass_drawer_tab[aria-controls]').toHaveCount(1);
-    expect('#o_glass_tab_style').toHaveAttribute('aria-controls', 'o_glass_panel_style');
-    expect('#o_glass_panel_style').toHaveCount(1);
-    expect('#o_glass_tab_colours').not.toHaveAttribute('aria-controls');
-    queryFirst('#o_glass_tab_style').focus();
+    expect('#o_glass_tab_look').toHaveAttribute('aria-controls', 'o_glass_panel_look');
+    expect('#o_glass_panel_look').toHaveCount(1);
+    expect('#o_glass_tab_features').not.toHaveAttribute('aria-controls');
+    queryFirst('#o_glass_tab_look').focus();
     await press('ArrowRight');
     await press('Enter');
     await animationFrame();
     expect('.o_glass_drawer_tab[aria-controls]').toHaveCount(1);
-    expect('#o_glass_tab_colours').toHaveAttribute('aria-controls', 'o_glass_panel_colours');
-    expect('#o_glass_panel_colours').toHaveCount(1);
+    expect('#o_glass_tab_features').toHaveAttribute('aria-controls', 'o_glass_panel_features');
+    expect('#o_glass_panel_features').toHaveCount(1);
 });
 
 test.tags('muk_web_glass_theme');
@@ -330,25 +370,44 @@ test('Tab stays inside the drawer', async () => {
 });
 
 test.tags('muk_web_glass_theme');
-test('tabs: ARIA tablist, six tabs, arrow keys move between them', async () => {
+test('tabs: three primary tabs in one row, arrow order equals visual order, sections on a second row (BL-072)', async () => {
     await openDrawer();
     expect('.o_glass_drawer_tabs').toHaveAttribute('role', 'tablist');
-    expect(queryAllTexts('.o_glass_drawer_tab')).toEqual([
-        'Style',
-        'Colours',
-        'Fonts',
-        'Branding',
-        'Login',
-        'Progressive Web App',
-    ]);
-    expect('#o_glass_tab_style').toHaveAttribute('aria-selected', 'true');
-    queryFirst('#o_glass_tab_style').focus();
+    expect(queryAllTexts('.o_glass_drawer_tab')).toEqual(['Look', 'Features', 'Identity']);
+    // one row: every tab has the same top, and no tab spans columns
+    const tops = queryAll('.o_glass_drawer_tab').map((el) => Math.round(el.getBoundingClientRect().top));
+    expect(new Set(tops).size).toBe(1);
+    expect(queryAll('.o_glass_drawer_tab').every((el) => !el.getAttribute('style'))).toBe(true);
+    expect('#o_glass_tab_look').toHaveAttribute('aria-selected', 'true');
+    expect(queryAllTexts('.o_glass_drawer_section_btn')).toEqual(['Shell', 'Controls', 'Colors', 'Fonts']);
+    queryFirst('#o_glass_tab_look').focus();
     await press('ArrowRight');
-    expect('#o_glass_tab_colours').toBeFocused();
+    expect('#o_glass_tab_features').toBeFocused();
+    await press('ArrowRight');
+    expect('#o_glass_tab_identity').toBeFocused();
     await press('Enter');
     await animationFrame();
-    expect('#o_glass_tab_colours').toHaveAttribute('aria-selected', 'true');
-    expect('.o_glass_swatch').toHaveCount(16);
+    expect('#o_glass_tab_identity').toHaveAttribute('aria-selected', 'true');
+    expect(queryAllTexts('.o_glass_drawer_section_btn')).toEqual(['Branding', 'Login page', 'App install']);
+});
+
+test.tags('muk_web_glass_theme');
+test('the footer counts unsaved changes; Save is off with none and Reset names what it resets (BL-075)', async () => {
+    await openDrawer();
+    expect('.o_glass_drawer_dirty').toHaveText('No changes');
+    expect('.o_glass_drawer_save').toHaveProperty('disabled', true);
+    expect('.o_glass_drawer_reset').toHaveText('Reset to Clear defaults');
+    await tap(tile('menu:top'));
+    expect('.o_glass_drawer_dirty').toHaveText('1 unsaved changes');
+    expect('.o_glass_drawer_save').toHaveProperty('disabled', false);
+    await openSection('controls');
+    await tap(tile('buttons:soft'));
+    expect('.o_glass_drawer_dirty').toHaveText('2 unsaved changes');
+    await tap(tile('buttons:rounded'));
+    expect('.o_glass_drawer_dirty').toHaveText('1 unsaved changes');
+    await openSection('shell');
+    await tap(tile('variant:aurora'));
+    expect('.o_glass_drawer_reset').toHaveText('Reset to Aurora defaults');
 });
 
 // ----------------------------------------------------------------------
@@ -356,20 +415,27 @@ test('tabs: ARIA tablist, six tabs, arrow keys move between them', async () => {
 // ----------------------------------------------------------------------
 
 test.tags('muk_web_glass_theme');
-test('Style tab: nine sections of tiles, selection chip and five toggles', async () => {
+test('Look tab: shell and controls hold the nine sections of tiles; the five switches are on the Features tab', async () => {
     await openDrawer();
-    expect('.o_glass_drawer_section').toHaveCount(9);
-    expect('.o_glass_tile .o_glass_wire').toHaveCount(3 + 3 + 3 + 4 + 4 + 4 + 4 + 3 + 5);
+    expect('.o_glass_drawer_section').toHaveCount(3);
+    expect('.o_glass_tile .o_glass_wire').toHaveCount(3 + 3 + 3);
     expect('.o_glass_tile img').toHaveCount(0);
     expect(tile('variant:clear')).toHaveAttribute('aria-pressed', 'true');
     expect(tile('variant:aurora')).toHaveAttribute('aria-pressed', 'false');
+    expect('.o_glass_toggle input[role=switch]').toHaveCount(0);
+    await openSection('controls');
+    expect('.o_glass_drawer_section').toHaveCount(6);
+    expect('.o_glass_tile .o_glass_wire').toHaveCount(4 + 4 + 4 + 4 + 3 + 5);
+    await openSection('features');
     expect('.o_glass_toggle input[role=switch]').toHaveCount(5);
+    expect('.o_glass_tile').toHaveCount(0);
 });
 
 test.tags('muk_web_glass_theme');
 test('a layout tile previews the whole preset live, including the menu layout', async () => {
     await openDrawer();
     await tap(tile('variant:aurora'));
+    await openSection('controls');
     expectAttrs({
         glassVariant: 'aurora',
         glassMenu: 'iconbar',
@@ -382,8 +448,10 @@ test('a layout tile previews the whole preset live, including the menu layout', 
         glassAccent: 'royal',
     });
     expect(shellState.menuLayout).toBe('iconbar');
+    await openSection('shell');
     expect(tile('variant:aurora')).toHaveAttribute('aria-pressed', 'true');
     expect(tile('menu:iconbar')).toHaveAttribute('aria-pressed', 'true');
+    await openSection('controls');
     await tap(tile('buttons:soft'));
     await tap(tile('popup_anim:slide-up'));
     expect(ROOT.dataset.glassButtons).toBe('soft');
@@ -394,7 +462,7 @@ test('a layout tile previews the whole preset live, including the menu layout', 
 test.tags('muk_web_glass_theme');
 test('Colours tab: a pale or very dark custom accent shows an error and blocks Save', async () => {
     await openDrawer();
-    await tap('#o_glass_tab_colours');
+    await openSection('colors');
     await tap('#o_glass_hex_light');
     await edit('#ffee00');
     await animationFrame();
@@ -423,13 +491,13 @@ test('Colours tab: a pale or very dark custom accent shows an error and blocks S
 test.tags('muk_web_glass_theme');
 test('Colours tab: the dashboard colour previews clamped per mode, validates the format and survives templates', async () => {
     await openDrawer();
-    await tap('#o_glass_tab_colours');
+    await openSection('colors');
     expect('#o_glass_hex_dash').toHaveCount(1);
     await tap('#o_glass_hex_dash');
     await edit('#12');
     await animationFrame();
     expect('#o_glass_hex_dash').toHaveAttribute('aria-invalid', 'true');
-    expect('.o_glass_hex_error').toHaveText(/hex colour/);
+    expect('.o_glass_hex_error').toHaveText(/hex color/);
     expect('.o_glass_drawer_save').toHaveProperty('disabled', true);
     expect(ROOT.style.getPropertyValue('--glass-dash-light')).toBe('');
     await edit('#fff;}body{display:none}');
@@ -455,7 +523,7 @@ test.tags('muk_web_glass_theme');
 test('Save sends the dashboard colour and adopts the answer', async () => {
     onSave((args) => Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])));
     await openDrawer({ accent_custom_dash: '#123456' });
-    await tap('#o_glass_tab_colours');
+    await openSection('colors');
     expect('#o_glass_hex_dash').toHaveValue('#123456');
     await tap('#o_glass_hex_dash');
     await edit('#7c2d12');
@@ -478,7 +546,7 @@ test('toServerVals sends an empty dashboard colour as false', () => {
 test.tags('muk_web_glass_theme');
 test('Colours tab: template and custom hex preview with live validation', async () => {
     await openDrawer();
-    await tap('#o_glass_tab_colours');
+    await openSection('colors');
     await tap(tile('accent_template:forest'));
     expect(ROOT.dataset.glassAccent).toBe('forest');
     expect(tile('accent_template:forest')).toHaveAttribute('aria-pressed', 'true');
@@ -519,7 +587,7 @@ test('Colours tab: template and custom hex preview with live validation', async 
 test.tags('muk_web_glass_theme');
 test('Fonts tab: 16 bundled families preview live, then the size scale', async () => {
     await openDrawer();
-    await tap('#o_glass_tab_fonts');
+    await openSection('fonts');
     expect('.o_glass_font').toHaveCount(16);
     expect(queryAllTexts('.o_glass_font .o_glass_tile_label').slice(0, 3)).toEqual(['Geist', 'Inter', 'Plus Jakarta Sans']);
     expect(tile('font_family:geist')).toHaveAttribute('aria-pressed', 'true');
@@ -540,9 +608,9 @@ test('Fonts tab: 16 bundled families preview live, then the size scale', async (
 test.tags('muk_web_glass_theme');
 test('a font family is saved, cancelled and kept by presets', async () => {
     await openDrawer();
-    await tap('#o_glass_tab_fonts');
+    await openSection('fonts');
     await tap(tile('font_family:lato'));
-    await tap('#o_glass_tab_style');
+    await openSection('shell');
     await tap(tile('variant:aurora'));
     expect(ROOT.dataset.glassFontFamily).toBe('lato'); // a layout preset does not touch the font
     await tap('.o_glass_drawer_reset');
@@ -564,7 +632,7 @@ test('the font family cannot reach the page unless it is on the whitelist', asyn
 test.tags('muk_web_glass_theme');
 test('PWA tab: names, counter, uploads, colours, opens-on and window', async () => {
     await openDrawer();
-    await tap('#o_glass_tab_pwa');
+    await openSection('pwa');
     expect('.o_glass_placeholder').toHaveCount(0);
     expect(queryAllTexts('.o_glass_pwa_upload .o_glass_toggle_title')).toEqual([
         'Android icon', 'Android adaptive icon', 'iPhone and iPad icon', 'iPhone start screen',
@@ -586,7 +654,7 @@ test.tags('muk_web_glass_theme');
 test('PWA tab: the adaptive icon takes PNG only, markup in names is plain text, and only changes are sent', async () => {
     onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
     await openDrawer();
-    await tap('#o_glass_tab_pwa');
+    await openSection('pwa');
     expect('#o_glass_file_pwa_icon_maskable').toHaveAttribute('accept', 'image/png');
     expect(uploadError({ type: 'image/jpeg', size: 10 }, 'pwa_icon_maskable')).not.toBe('');
     expect(uploadError({ type: 'image/png', size: 10 }, 'pwa_icon_maskable')).toBe('');
@@ -611,7 +679,7 @@ test.tags('muk_web_glass_theme');
 test('PWA tab: a picked file is sent once, saved with Save, and can be removed', async () => {
     onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
     await openDrawer();
-    await tap('#o_glass_tab_pwa');
+    await openSection('pwa');
     await chooseFile('#o_glass_file_pwa_icon', pngFile('icon.png'));
     // FileReader resolves on a real task: two animation frames are not enough on a loaded machine (flaky before W10)
     await waitFor('.o_glass_pwa_upload .o_glass_upload_body:contains("icon.png")', { timeout: 5000 });
@@ -638,7 +706,7 @@ test.tags('muk_web_glass_theme');
 test('Cancel restores the snapshot (attributes, custom accent, menu layout) without a request', async () => {
     await openDrawer();
     await tap(tile('variant:graphite'));
-    await tap('#o_glass_tab_colours');
+    await openSection('colors');
     await tap('#o_glass_hex_light');
     await edit('#654321');
     await animationFrame();
@@ -656,6 +724,7 @@ test('Cancel restores the snapshot (attributes, custom accent, menu layout) with
 test.tags('muk_web_glass_theme');
 test('the close button cancels too', async () => {
     await openDrawer();
+    await openSection('controls');
     await tap(tile('buttons:square'));
     await tap('.o_glass_drawer_close');
     await animationFrame();
@@ -667,11 +736,12 @@ test.tags('muk_web_glass_theme');
 test('Reset restores defaults plus the preset of the current layout', async () => {
     await openDrawer();
     await tap(tile('variant:graphite'));
+    await openSection('controls');
     await tap(tile('buttons:soft'));
     await tap(tile('tabs:segmented'));
-    await tap('#o_glass_tab_fonts');
+    await openSection('fonts');
     await tap(tile('font_size:16'));
-    await tap('#o_glass_tab_colours');
+    await openSection('colors');
     await tap('#o_glass_hex_light');
     await edit('#654321');
     await animationFrame();
@@ -700,9 +770,11 @@ test('Save sends one whitelisted payload, adopts the answer and closes', async (
     });
     await openDrawer();
     await tap(tile('variant:aurora'));
+    await openSection('controls');
     await tap(tile('radio:segmented'));
+    await openSection('features');
     await tap('.o_glass_toggle input[id=o_glass_toggle_bookmarks]');
-    await tap('#o_glass_tab_colours');
+    await openSection('colors');
     await tap('#o_glass_hex_light');
     await edit('#112233');
     await animationFrame();
@@ -759,7 +831,7 @@ test.tags('muk_web_glass_theme');
 test('Save is blocked while a custom colour is invalid', async () => {
     onSave({});
     await openDrawer();
-    await tap('#o_glass_tab_colours');
+    await openSection('colors');
     await tap('#o_glass_hex_light');
     await edit('nope');
     await animationFrame();
@@ -805,8 +877,10 @@ test('the drawer never touches browser storage', async () => {
 test.tags('muk_web_glass_theme');
 test('picking a layout keeps the popup animation (it belongs to no preset)', async () => {
     await openDrawer();
+    await openSection('controls');
     await tap(tile('popup_anim:zoom'));
     expect(ROOT.dataset.glassPopupAnim).toBe('zoom');
+    await openSection('shell');
     await tap(tile('variant:aurora'));
     expect(ROOT.dataset.glassVariant).toBe('aurora');
     expect(ROOT.dataset.glassPopupAnim).toBe('zoom');
@@ -817,7 +891,7 @@ test('closing the drawer by any other way than Save still reverts the unsaved pr
     const before = dataset();
     await openDrawer();
     await tap(tile('variant:aurora'));
-    await tap('#o_glass_tab_colours');
+    await openSection('colors');
     await tap('#o_glass_hex_light');
     await edit('#112233');
     await animationFrame();
@@ -918,7 +992,7 @@ test('applyPreview shows the upgrade attribute only with master and sub switch o
 test.tags('muk_web_glass_theme');
 test('Branding tab: sub switches follow the master switch', async () => {
     await openDrawer();
-    await tap('#o_glass_tab_branding');
+    await openSection('branding');
     expect('#o_glass_toggle_debrand').not.toBeChecked();
     expect('#o_glass_toggle_debrand_title').toHaveProperty('disabled', true);
     expect('.o_glass_remove').toHaveClass('o_glass_dim');
@@ -939,7 +1013,7 @@ test.tags('muk_web_glass_theme');
 test('Branding tab: brand name is capped and markup stays inert text', async () => {
     onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
     await openDrawer();
-    await tap('#o_glass_tab_branding');
+    await openSection('branding');
     await setText('#o_glass_brand_name', EVIL_SHORT);
     expect('#o_glass_brand_name').not.toHaveClass('is-invalid');
     expect('.o_glass_drawer img').toHaveCount(0);
@@ -960,7 +1034,7 @@ test('Branding tab: brand name is capped and markup stays inert text', async () 
 test.tags('muk_web_glass_theme');
 test('Branding tab: the help link must be https', async () => {
     await openDrawer();
-    await tap('#o_glass_tab_branding');
+    await openSection('branding');
     for (const bad of ['javascript:alert(1)', 'http://help.example.com', 'data:text/html,x', 'https://a.b/"><x>']) {
         await setText('#o_glass_help_url', bad);
         expect('#o_glass_help_url').toHaveClass('is-invalid');
@@ -971,16 +1045,17 @@ test('Branding tab: the help link must be https', async () => {
     expect('#o_glass_help_url').not.toHaveClass('is-invalid');
     expect('.o_glass_drawer_save').not.toHaveAttribute('disabled');
     await setText('#o_glass_help_url', '');
-    expect('.o_glass_drawer_save').not.toHaveAttribute('disabled');
+    expect('.o_glass_drawer_save').toHaveAttribute('disabled'); // back to what was stored: nothing to save
 });
 
 test.tags('muk_web_glass_theme');
 test('Branding tab: favicon upload is pre-checked and sent only when changed', async () => {
     onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])), has_favicon: true }));
     await openDrawer();
-    await tap('#o_glass_tab_branding');
+    await openSection('branding');
     await chooseFile('#o_glass_file_favicon', pngFile('logo.svg', 'image/svg+xml'));
     expect('.o_glass_upload .o_glass_hex_error').toHaveCount(1);
+    await change();
     await tap('.o_glass_drawer_save');
     expect(saved).toHaveLength(1);
     expect('glass_favicon' in saved[0][1]).toBe(false);
@@ -990,7 +1065,7 @@ test.tags('muk_web_glass_theme');
 test('Branding tab: a valid picture is sent as base64, remove sends false', async () => {
     onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
     await openDrawer();
-    await tap('#o_glass_tab_branding');
+    await openSection('branding');
     await chooseFile('#o_glass_file_favicon', pngFile('logo.png'));
     expect('.o_glass_upload_body').toHaveText(/logo\.png/);
     expect('.o_glass_upload .o_glass_hex_error').toHaveCount(0);
@@ -1002,7 +1077,7 @@ test.tags('muk_web_glass_theme');
 test('Branding tab: a stored favicon can be removed', async () => {
     onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
     await openDrawer({ has_favicon: true });
-    await tap('#o_glass_tab_branding');
+    await openSection('branding');
     expect('.o_glass_upload_body').toHaveText(/An icon is set/);
     await tap('.o_glass_upload .o_glass_link_btn');
     await tap('.o_glass_drawer_save');
@@ -1013,7 +1088,7 @@ test.tags('muk_web_glass_theme');
 test('Login tab: designs, backgrounds, texts and colours go into the saved payload', async () => {
     onSave((args) => ({ ...Object.fromEntries(Object.entries(args[1]).map(([k, v]) => [k.slice(6), v || ''])) }));
     await openDrawer();
-    await tap('#o_glass_tab_login');
+    await openSection('login');
     expect(queryAll('.o_glass_tile[data-option^="login_design:"]')).toHaveLength(7);
     expect(queryAll('.o_glass_tile[data-option^="login_bg:"]')).toHaveLength(5);
     expect(queryAll('.o_glass_tile[data-option^="login_mode:"]')).toHaveLength(3);
@@ -1041,7 +1116,7 @@ test('Login tab: designs, backgrounds, texts and colours go into the saved paylo
 test.tags('muk_web_glass_theme');
 test('Login tab: the picture upload only shows for the picture background and caps the texts', async () => {
     await openDrawer();
-    await tap('#o_glass_tab_login');
+    await openSection('login');
     expect('#o_glass_file_login_bg_image').toHaveCount(0);
     await tap(tile('login_bg:picture'));
     expect('#o_glass_file_login_bg_image').toHaveCount(1);
@@ -1059,7 +1134,7 @@ test('Preview login page opens the fixed saved-settings URL and nothing else', a
     const opened = [];
     patchWithCleanup(browser, { open: (...args) => opened.push(args) });
     await openDrawer();
-    await tap('#o_glass_tab_login');
+    await openSection('login');
     await tap(tile('login_design:minimal'));
     await setText('#o_glass_login_headline', 'Unsaved <headline>');
     await tap('.o_glass_preview_login');
@@ -1071,18 +1146,18 @@ test('Preview login page opens the fixed saved-settings URL and nothing else', a
 test.tags('muk_web_glass_theme');
 test('a layout switch and Reset keep the branding and login choices', async () => {
     await openDrawer();
-    await tap('#o_glass_tab_login');
+    await openSection('login');
     await tap(tile('login_design:side'));
     await setText('#o_glass_login_headline', 'Keep me');
-    await tap('#o_glass_tab_branding');
+    await openSection('branding');
     await setText('#o_glass_brand_name', 'Keeper');
-    await tap('#o_glass_tab_style');
+    await openSection('shell');
     await tap(tile('variant:graphite'));
     await tap('.o_glass_drawer_reset');
-    await tap('#o_glass_tab_login');
+    await openSection('login');
     expect(tile('login_design:side')).toHaveClass('selected');
     expect('#o_glass_login_headline').toHaveValue('Keep me');
-    await tap('#o_glass_tab_branding');
+    await openSection('branding');
     expect('#o_glass_brand_name').toHaveValue('Keeper');
 });
 
@@ -1116,7 +1191,7 @@ test('a registered tab is added after the core tabs and renders its component wi
     addExtension();
     await openDrawer({ ext_flag: true });
     expect(queryAllTexts('.o_glass_drawer_tab').at(-1)).toBe('Extra');
-    expect(queryAll('.o_glass_drawer_tab')).toHaveLength(7);
+    expect(queryAll('.o_glass_drawer_tab')).toHaveLength(4);
     await tap('#o_glass_tab_ext_test_ext');
     expect('#o_glass_tab_ext_test_ext').toHaveAttribute('aria-selected', 'true');
     expect('.o_ext_flag').toBeChecked();
@@ -1129,6 +1204,7 @@ test('a registered tab sends only its declared keys, and only the ones that were
     addExtension();
     onSave((args) => ({ ...STORED, ext_flag: args[1].glass_ext_flag }));
     await openDrawer({ ext_flag: false });
+    await change();
     await tap('.o_glass_drawer_save');
     expect(saved[0][1].glass_ext_flag).toBe(false);
     expect('glass_ext_secret' in saved[0][1]).toBe(false); // write-only secret: never sent while untouched
@@ -1155,10 +1231,11 @@ test('a tab can veto Save while its values are invalid', async () => {
 });
 
 test.tags('muk_web_glass_theme');
-test('without registered tabs the drawer keeps its six tabs and sends no extra key', async () => {
+test('without registered tabs the drawer keeps its three tabs and sends no extra key', async () => {
     onSave(STORED);
     await openDrawer();
-    expect(queryAll('.o_glass_drawer_tab')).toHaveLength(6);
+    expect(queryAll('.o_glass_drawer_tab')).toHaveLength(3);
+    await change();
     await tap('.o_glass_drawer_save');
     expect(Object.keys(saved[0][1]).every((key) => SAVE_KEYS.includes(key.slice(6)) || key.startsWith('glass_'))).toBe(true);
     expect(Object.keys(saved[0][1]).length).toBe(SAVE_KEYS.length);

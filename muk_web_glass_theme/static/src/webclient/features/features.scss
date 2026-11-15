@@ -16,7 +16,7 @@
         height: 24px;
         padding: 0 9px;
         border: 0;
-        border-radius: 999px;
+        border-radius: var(--btn-r);
         background: var(--hover);
         color: var(--fg);
         font-size: calc(11.5px * var(--fz));
@@ -27,6 +27,23 @@
         &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
         &.active,
         &[aria-pressed="true"] { background: var(--acc); color: var(--acc-fg); }
+
+        // BL-083: 80 persistent pills were noise. The pill shows on row hover, focus within, selection and while its
+        // preview is open; on touch screens (no hover) it stays visible.
+        opacity: 0;
+        transition: opacity .12s;
+    }
+    .o_data_row:hover .o_glass_preview_pill,
+    .o_data_row:focus-within .o_glass_preview_pill,
+    .o_data_row.o_data_row_selected .o_glass_preview_pill,
+    .o_glass_preview_pill:focus-visible,
+    .o_glass_preview_pill.active,
+    .o_glass_preview_pill[aria-pressed="true"] { opacity: 1; }
+    @media (hover: none) {
+        .o_glass_preview_pill { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .o_glass_preview_pill { transition: none; }
     }
 
     // the content area becomes list + panel; the panel stays in view while the list scrolls
@@ -83,7 +100,7 @@
             align-items: center;
             height: 22px;
             padding: 0 8px;
-            border-radius: 999px;
+            border-radius: var(--r-pill);
             background: var(--acc-soft);
             color: var(--acc);
             font-size: calc(11.5px * var(--fz));
@@ -97,7 +114,7 @@
             width: 28px;
             height: 28px;
             border: 0;
-            border-radius: 6px;
+            border-radius: var(--r-sm);
             background: transparent;
             color: var(--muted);
             cursor: pointer;
@@ -117,7 +134,7 @@
             dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
         }
 
-        .o_glass_pv_error { margin: 0; color: var(--bad, #c0392b); font-size: calc(13px * var(--fz)); }
+        .o_glass_pv_error { margin: 0; color: var(--bad); font-size: calc(13px * var(--fz)); }
 
         .o_glass_pv_foot { display: flex; gap: 8px; }
         .o_glass_pv_open { flex: 1; height: 34px; }
@@ -131,6 +148,7 @@
         align-items: center;
         gap: 8px;
         width: 240px;
+        max-width: 100%; // BL-091
         height: 32px;
         margin-left: auto;
         padding: 0 10px;
@@ -170,7 +188,7 @@
         border: 1px solid var(--border);
         border-radius: calc(var(--r) + 4px);
         background: var(--pop);
-        box-shadow: 0 20px 50px -12px oklch(0 0 0 / .35);
+        box-shadow: var(--pop-shadow);
         color: var(--fg);
 
         .modal-header {
@@ -219,9 +237,9 @@
             width: 794px;
             height: 1123px;
             border: 0;
-            border-radius: 4px;
+            border-radius: var(--r-xs);
             background: #fff;
-            box-shadow: 0 30px 60px -20px oklch(0 0 0 / .5);
+            box-shadow: var(--modal-shadow);
             zoom: var(--glass-print-zoom, 1);
         }
     }
@@ -276,7 +294,7 @@
             height: 28px;
             margin-right: 4px;
             border: 0;
-            border-radius: 6px;
+            border-radius: var(--r-sm);
             background: transparent;
             color: var(--muted);
             cursor: pointer;

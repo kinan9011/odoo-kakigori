@@ -78,6 +78,54 @@ export function appendText(current, text) {
     return written.trim() ? `${written.replace(/\s+$/, '')}\n\n${text}` : text;
 }
 
+/** Causes the server names (`GlassAiError`): anything else counts as a plain failure. */
+export const AI_KINDS = Object.freeze(['off', 'unavailable', 'rate', 'budget', 'failed']);
+
+export function aiKindTitle(kind) {
+    return {
+        off: _t('This AI feature is turned off'),
+        unavailable: _t('AI is not set up'),
+        rate: _t('Too many requests'),
+        budget: _t('AI budget used up'),
+        failed: _t('The assistant could not answer'),
+    }[kind];
+}
+
+export const AI_KIND_ICONS = Object.freeze({
+    off: 'fa-ban',
+    unavailable: 'fa-plug',
+    rate: 'fa-clock-o',
+    budget: 'fa-credit-card',
+    failed: 'fa-exclamation-triangle',
+});
+
+/**
+ * The state of a failed call (BL-090): its cause class, a title, the (fixed) text and, for the rate limit, the seconds to
+ * wait. Only the whitelisted `glass_ai_kind` and a number clamped to 0..60 are read from the answer; the text is the
+ * server's own generic sentence (see `aiErrorMessage`), shown as text.
+ */
+export function aiErrorState(error) {
+    const context = error instanceof RPCError && error.data?.context ? error.data.context : {};
+    const kind = AI_KINDS.includes(context.glass_ai_kind) ? context.glass_ai_kind : 'failed';
+    const seconds = Number(context.glass_ai_retry_after);
+    const retryAfter = kind === 'rate' && Number.isFinite(seconds) ? Math.min(Math.max(Math.floor(seconds), 0), 60) : 0;
+    const text =
+        kind === 'rate' && retryAfter
+            ? _t('Too many assistant requests. Try again in %s seconds.', retryAfter)
+            : aiErrorMessage(error);
+    return { kind, title: aiKindTitle(kind), icon: AI_KIND_ICONS[kind], text, retryAfter, canRetry: kind === 'rate' || kind === 'failed' };
+}
+
+/** Warning toast of a failed call: the cause as its title and, when waiting or asking again can help, a Retry button. */
+export function notifyAiError(notification, error, retry) {
+    const state = aiErrorState(error);
+    const options = { type: 'warning', title: state.title };
+    if (state.canRetry && retry) {
+        options.buttons = [{ name: _t('Retry'), primary: true, onClick: retry }];
+    }
+    notification.add(state.text, options);
+}
+
 /** Text shown for a failed call: the server's own (generic) message, else a fixed text. Never an object. */
 export function aiErrorMessage(error) {
     const text = error instanceof RPCError ? error.data?.message : '';

@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@odoo/hoot';
 import { click, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
-import { advanceTime, animationFrame } from '@odoo/hoot-mock';
+import { advanceTime, animationFrame, Deferred } from '@odoo/hoot-mock';
 
 import { currencies } from '@web/core/currency';
 import { user } from '@web/core/user';
@@ -20,7 +20,11 @@ import {
     QUICK_ACTIONS,
     RANGE_KEYS,
     deltaPill,
+    greetingName,
+    isEmptyData,
+    kpiAction,
     kpiCards,
+    myDayAction,
     myDayCards,
     overdueDomain,
 } from '@muk_web_glass_theme/webclient/dashboard/dashboard';
@@ -358,4 +362,173 @@ test('a failing request shows a message and no numbers', async () => {
     await animationFrame();
     expect('.o_glass_dash_error').toHaveCount(1);
     expect('.o_glass_dash_kpi').toHaveCount(0);
+});
+
+// ----------------------------------------------------------------------
+// W14 states and hierarchy (BL-073, BL-087, BL-088, BL-098)
+// ----------------------------------------------------------------------
+
+const EMPTY = () => payload({
+    my_day: { overdue: 0, today: 0, next7: 0, unread: 0 },
+    kpis: { sales: { value: 0, delta: null }, invoiced: { value: 0, delta: null }, collect: { value: 0, overdue: 0 }, quotations: { value: 0, sent: 0 } },
+    chart: { source: 'invoiced', bars: [1, 2, 3, 4, 5, 6, 7, 8].map((week) => ({ week, value: 0 })) },
+    overdue: [],
+});
+
+test.tags('muk_web_glass_theme');
+test('an empty dashboard is one calm block with one action, not a wall of zeros (BL-073)', async () => {
+    await open(EMPTY());
+    expect(isEmptyData(EMPTY())).toBe(true);
+    expect('.o_glass_dash_empty').toHaveCount(1);
+    expect('.o_glass_dash_empty_title').toHaveText('Nothing due');
+    expect('.o_glass_dash_kpi').toHaveCount(0);
+    expect('.o_glass_dash_stat').toHaveCount(0);
+    expect('.o_glass_chart').toHaveCount(0);
+    expect('.o_glass_dash_sub').toHaveText('You are all caught up. Nothing needs your attention.');
+    expect('.o_glass_dash_empty_btn').toHaveCount(1);
+    expect('.o_glass_dash_empty_btn').toHaveText('New Invoice');
+    expect('.o_glass_dash_range').toHaveCount(6); // the period can still be changed
+});
+
+test.tags('muk_web_glass_theme');
+test('zero activity counters collapse into one calm line while the figures stay (BL-073)', async () => {
+    await open(payload({ my_day: { overdue: 0, today: 0, next7: 0, unread: 0 } }));
+    expect(isEmptyData(payload({ my_day: { overdue: 0 } }))).toBe(false);
+    expect('.o_glass_dash_calm').toHaveText(/Nothing due: you are all caught up/);
+    expect('.o_glass_dash_stat').toHaveCount(0);
+    expect('.o_glass_dash_kpi').toHaveCount(4);
+});
+
+test.tags('muk_web_glass_theme');
+test('the first load shows a skeleton, not a blank page, and the page replaces it (BL-073)', async () => {
+    const gate = new Deferred();
+    patchWithCleanup(user, { name: 'Mitchell Admin' });
+    patchWithCleanup(currencies, { 1: { symbol: '$', position: 'before', digits: [69, 2] } });
+    onRpc('glass.dashboard', 'get_data', async () => {
+        await gate;
+        return payload();
+    });
+    await mountWithCleanup(GlassDashboard);
+    await animationFrame();
+    expect('.o_glass_dash_skeleton').toHaveCount(1);
+    expect('.o_glass_dash_skeleton').toHaveAttribute('aria-hidden', 'true');
+    expect('main.o_glass_dashboard').toHaveAttribute('aria-busy', 'true');
+    expect('.o_glass_dash_title').toHaveCount(1);
+    gate.resolve();
+    await animationFrame();
+    expect('.o_glass_dash_skeleton').toHaveCount(0);
+    expect('.o_glass_dash_kpi').toHaveCount(4);
+});
+
+test.tags('muk_web_glass_theme');
+test('a pressed tab moves at once, the result is announced, a failure names the range and offers Retry (BL-073)', async () => {
+    const gates = {};
+    const failing = new Set();
+    await open((args) => {
+        if (failing.has(args[0])) {
+            throw new Error('offline');
+        }
+        return gates[args[0]] ? gates[args[0]].then(() => payload()) : payload();
+    });
+    expect('.o_glass_dash_live').toHaveAttribute('aria-live', 'polite');
+    gates.last_month = new Deferred();
+    await click('.o_glass_dash_range[data-range="last_month"]');
+    await animationFrame();
+    // optimistic: pressed before the answer, the shown figures are still this month's
+    expect('.o_glass_dash_range[data-range="last_month"]').toHaveAttribute('aria-pressed', 'true');
+    expect('.o_glass_dash_range[data-range="this_month"]').toHaveAttribute('aria-pressed', 'false');
+    gates.last_month.resolve();
+    await animationFrame();
+    expect('.o_glass_dash_live').toHaveText(/^Showing Last month/);
+    // failure
+    failing.add('this_year');
+    await click('.o_glass_dash_range[data-range="this_year"]');
+    await animationFrame();
+    expect('.o_glass_dash_error').toHaveText(/This year could not be loaded\. The figures shown are still those of Last month\./);
+    // the pressed tab falls back to the figures that are shown
+    expect('.o_glass_dash_range[data-range="last_month"]').toHaveAttribute('aria-pressed', 'true');
+    expect('.o_glass_dash_range[data-range="this_year"]').toHaveAttribute('aria-pressed', 'false');
+    expect('.o_glass_dash_live').toHaveText(/This year could not be loaded/);
+    expect('.o_glass_dash_error .o_glass_dash_retry').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme');
+test('tiles are buttons that open the filtered list; unread opens the inbox (BL-087)', async () => {
+    const actions = [];
+    mockService('action', { doAction: (action) => actions.push(action) });
+    patchWithCleanup(user, { userId: 2 });
+    await open();
+    expect(queryAll('.o_glass_dash_kpi').every((el) => el.tagName === 'BUTTON')).toBe(true);
+    expect(queryAll('.o_glass_dash_stat').every((el) => el.tagName === 'BUTTON')).toBe(true);
+    await click('.o_glass_dash_kpi[data-key="collect"]');
+    expect(actions[0]).toMatchObject({ res_model: 'account.move', views: [[false, 'list'], [false, 'form']] });
+    expect(actions[0].domain).toInclude(['payment_state', 'in', ['not_paid', 'partial']]);
+    await click('.o_glass_dash_kpi[data-key="invoiced"]');
+    expect(actions[1].domain).toInclude(['invoice_date', '>=', '2026-11-01']);
+    expect(actions[1].domain).toInclude(['invoice_date', '<=', '2026-11-14']);
+    await click('.o_glass_dash_stat[data-key="overdue"]');
+    expect(actions[2]).toMatchObject({ res_model: 'mail.activity' });
+    expect(actions[2].domain).toInclude(['user_id', '=', 2]);
+    await click('.o_glass_dash_stat[data-key="unread"]');
+    expect(actions[3]).toBe('mail.action_discuss');
+});
+
+test.tags('muk_web_glass_theme');
+test('tile actions are constants; a forged range or key opens nothing (BL-087)', () => {
+    expect(kpiAction('evil', { start: '2026-11-01', end: '2026-11-14' })).toBe(null);
+    expect(kpiAction('sales', { start: 'x" OR 1=1', end: '2026-11-14' })).toBe(null);
+    expect(kpiAction('invoiced', {})).toBe(null);
+    expect(kpiAction('collect').res_model).toBe('account.move');
+    expect(myDayAction('overdue', 'not a day')).toBe(null);
+    expect(myDayAction('evil', '2026-11-14')).toBe(null);
+    expect(myDayAction('next7', '2026-11-14').domain).toInclude(['date_deadline', '<=', '2026-11-21']);
+});
+
+test.tags('muk_web_glass_theme');
+test('whole units on the tiles, cents in the chart readout, one primary figure, proportional digits (BL-087, BL-088)', async () => {
+    const data = payload({ kpis: { ...payload().kpis, sales: { value: 12708.56, delta: 3 } } });
+    await open(data);
+    expect('.o_glass_dash_kpi[data-key="sales"] .o_glass_dash_kpi_value').toHaveText('$ 12,709');
+    expect(queryAll('.o_glass_dash_kpi_primary').length).toBe(1);
+    expect('.o_glass_dash_kpi_primary').toHaveAttribute('data-key', 'sales');
+    expect('.o_glass_dash_panel_total').toHaveText(/\.\d\d/); // the chart total keeps the cents
+});
+
+test.tags('muk_web_glass_theme');
+test('overdue label says what is overdue and a zero collect pill says nothing is (BL-087)', async () => {
+    await open(payload({ kpis: { ...payload().kpis, collect: { value: 100, overdue: 0 } } }));
+    expect(queryAllTexts('.o_glass_dash_stat .o_glass_dash_stat_label')).toEqual([
+        'Activities overdue', 'Activities due today', 'Activities in the next 7 days', 'Unread messages',
+    ]);
+    expect('.o_glass_dash_kpi[data-key="collect"] .o_glass_dash_pill').toHaveText('Nothing overdue');
+    expect('.o_glass_dash_kpi[data-key="collect"] .o_glass_pill_up').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme');
+test('a role name is not a greeting name; long customer names carry a title (BL-098)', async () => {
+    expect(greetingName('Mitchell Admin')).toBe('Mitchell');
+    expect(greetingName('Administrator')).toBe('');
+    expect(greetingName('  OdooBot ')).toBe('');
+    expect(greetingName('')).toBe('');
+    patchWithCleanup(currencies, { 1: { symbol: '$', position: 'before', digits: [69, 2] } });
+    patchWithCleanup(user, { name: 'Administrator' });
+    onRpc('glass.dashboard', 'get_data', () => payload());
+    await mountWithCleanup(GlassDashboard);
+    await animationFrame();
+    expect('.o_glass_dash_title').toHaveText(/^Good (morning|afternoon|evening)$/);
+    expect('.o_glass_dash_row_name:first').toHaveAttribute('title', 'Deco Addict');
+});
+
+test.tags('muk_web_glass_theme');
+test('chart: date labels from the week start, bars capped at 24px, the partial week is marked (BL-088)', async () => {
+    const data = payload();
+    data.chart.bars = data.chart.bars.map((bar, i) => ({ ...bar, start: `2026-0${i + 1}-02` }));
+    await open(data);
+    const labels = queryAllTexts('.o_glass_chart_label');
+    expect(labels.length).toBeGreaterThan(3);
+    expect(labels.at(-1)).toMatch(/Aug 2/); // the last label is always shown
+    expect(labels.every((label) => !/^W\d+$/.test(label))).toBe(true);
+    expect(queryAll('.o_glass_chart_rect').every((rect) => Number(rect.getAttribute('width')) <= 24)).toBe(true);
+    expect('.o_glass_chart_last .o_glass_chart_rect').toHaveCount(1); // drawn unfilled with a dashed edge (CSS)
+    expect(queryAll('.o_glass_chart image, .o_glass_chart pattern').length).toBe(0);
 });

@@ -174,4 +174,28 @@
     .o-mail-Activity-edit {
         color: var(--acc);
     }
+
+    // ------------------------------------------------------------------
+    // W14 (BL-079): External / Internal are neutral until used. Core and MuK paint them btn-danger / btn-success (red and green
+    // are the only separator, and they shout next to the ink Send). Each gets an icon of its own (outward arrow, lock) so the
+    // pair is told apart by shape; the tooltips say what they do (a11y.xml). Red stays for destructive actions.
+    // ------------------------------------------------------------------
+    .o-mail-Chatter-sendMessage.btn-danger,
+    .o-mail-Chatter-sendInternal.btn-success {
+        background: var(--hover);
+        border-color: var(--border-strong);
+        color: var(--fg);
+        &:hover:not(:disabled) { background: var(--acc-soft); border-color: var(--acc); color: var(--acc); }
+    }
+    .o-mail-Chatter-sendMessage::before,
+    .o-mail-Chatter-sendInternal::before {
+        font-family: FontAwesome;
+        font-weight: normal;
+        margin-inline-end: 6px;
+    }
+    .o-mail-Chatter-sendMessage::before { content: "\f1d8"; } // paper plane
+    .o-mail-Chatter-sendInternal::before { content: "\f023"; } // lock
+    // on phones core adds the same envelope to both: our icon replaces it
+    .o-mail-Chatter-sendMessage > i.fa-envelope,
+    .o-mail-Chatter-sendInternal > i.fa-envelope { visibility: hidden; width: 0; margin: 0; overflow: hidden; }
 }

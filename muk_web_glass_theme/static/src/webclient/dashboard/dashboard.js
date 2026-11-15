@@ -1,4 +1,4 @@
-import { Component, onWillDestroy, onWillStart, useState } from '@odoo/owl';
+import { Component, onWillDestroy, useState } from '@odoo/owl';
 
 import { _t } from '@web/core/l10n/translation';
 import { registry } from '@web/core/registry';
@@ -50,9 +50,9 @@ export function quickLabel(key) {
 /** The "my day" counters present in the answer (absent ones are not shown). */
 export function myDayCards(myDay = {}) {
     const defs = [
-        ['overdue', _t('Overdue'), 'fa-exclamation-circle', 'bad'],
-        ['today', _t('Due today'), 'fa-calendar-check-o', 'acc'],
-        ['next7', _t('Next 7 days'), 'fa-calendar', 'muted'],
+        ['overdue', _t('Activities overdue'), 'fa-exclamation-circle', 'bad'],
+        ['today', _t('Activities due today'), 'fa-calendar-check-o', 'acc'],
+        ['next7', _t('Activities in the next 7 days'), 'fa-calendar', 'muted'],
         ['unread', _t('Unread messages'), 'fa-inbox', 'muted'],
     ];
     return defs
@@ -89,7 +89,9 @@ export function kpiCards(kpis = {}, fmt = (value) => String(value)) {
             label: _t('To collect'),
             icon: 'fa-money',
             value: fmt(kpis.collect.value),
-            pill: { tone: late > 0 ? 'down' : 'up', icon: 'fa-clock-o', text: _t('%s overdue', fmt(late)) },
+            pill: late > 0
+                ? { tone: 'down', icon: 'fa-clock-o', text: _t('%s overdue', fmt(late)) }
+                : { tone: 'up', icon: 'fa-check', text: _t('Nothing overdue') },
         });
     }
     if (kpis.quotations) {
@@ -111,6 +113,73 @@ export function kpiCards(kpis = {}, fmt = (value) => String(value)) {
         });
     }
     return cards;
+}
+
+/**
+ * What a tile opens (BL-087). Models, fields and operators are constants here; the only values taken from the answer are
+ * the two ISO dates of the selected range, which are validated as dates first. Record rules and access rights apply to
+ * the list as to any other, so a user never sees more than the dashboard counted.
+ */
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function dayStart(iso, end = false) {
+    const day = DateTime.fromISO(iso).startOf('day');
+    return (end ? day.plus({ days: 1 }) : day).toUTC().toFormat('yyyy-MM-dd HH:mm:ss');
+}
+
+export function kpiAction(key, range = {}) {
+    const dated = ISO_DAY.test(range.start) && ISO_DAY.test(range.end);
+    const open = [['move_type', '=', 'out_invoice'], ['state', '=', 'posted'], ['payment_state', 'in', ['not_paid', 'partial']]];
+    const specs = {
+        sales: dated && {
+            name: _t('Sales'),
+            res_model: 'sale.order',
+            domain: [['state', '=', 'sale'], ['date_order', '>=', dayStart(range.start)], ['date_order', '<', dayStart(range.end, true)]],
+        },
+        invoiced: dated && {
+            name: _t('Invoiced'),
+            res_model: 'account.move',
+            domain: [['move_type', 'in', ['out_invoice', 'out_refund']], ['state', '=', 'posted'], ['invoice_date', '>=', range.start], ['invoice_date', '<=', range.end]],
+            context: { default_move_type: 'out_invoice' },
+        },
+        collect: { name: _t('To collect'), res_model: 'account.move', domain: open, context: { default_move_type: 'out_invoice' } },
+        quotations: { name: _t('Open quotations'), res_model: 'sale.order', domain: [['state', 'in', ['draft', 'sent']]] },
+        pipeline: { name: _t('Pipeline'), res_model: 'crm.lead', domain: [['type', '=', 'opportunity'], ['probability', '<', 100]], context: { default_type: 'opportunity' } },
+    };
+    return specs[key] || null;
+}
+
+/** Activities of the current user (the card counts exactly these). `today` is an ISO day. */
+export function myDayAction(key, today) {
+    if (!ISO_DAY.test(today)) {
+        return null;
+    }
+    const mine = [['user_id', '=', user.userId]];
+    const week = DateTime.fromISO(today).plus({ days: 7 }).toISODate();
+    const domains = {
+        overdue: [...mine, ['date_deadline', '<', today]],
+        today: [...mine, ['date_deadline', '=', today]],
+        next7: [...mine, ['date_deadline', '>', today], ['date_deadline', '<=', week]],
+    };
+    return domains[key] ? { name: _t('My activities'), res_model: 'mail.activity', domain: domains[key] } : null;
+}
+
+/** Nothing to show for the selected period: every figure is zero and there is nothing overdue. */
+export function isEmptyData(data) {
+    if (!data) {
+        return false;
+    }
+    const kpiValues = Object.values(data.kpis || {}).map((kpi) => Number(kpi?.value) || 0);
+    const day = Object.values(data.my_day || {}).map((value) => Number(value) || 0);
+    const bars = (data.chart?.bars || []).map((bar) => Number(bar?.value) || 0);
+    return [...kpiValues, ...day, ...bars].every((value) => value === 0) && !(data.overdue || []).length;
+}
+
+/** "Mitchell Admin" -> "Mitchell"; an account named after its role ("Administrator") gets a plain greeting (BL-098). */
+const ROLE_NAMES = new Set(['administrator', 'admin', 'odoobot', 'root', 'user', 'demo']);
+export function greetingName(fullName) {
+    const first = (fullName || '').trim().split(/\s+/)[0] || '';
+    return ROLE_NAMES.has(first.toLowerCase()) ? '' : first;
 }
 
 /** Domain of the "View all" button (a constant, the date is today's). */
@@ -137,7 +206,16 @@ export class GlassDashboard extends Component {
         this.orm = useService('orm');
         this.action = useService('action');
         this.ranges = rangeOptions();
-        this.state = useState({ range: 'this_month', data: null, loading: true, failed: false, failedRange: null });
+        this.state = useState({
+            range: 'this_month',
+            // the tab pressed while its answer is on the way (BL-073): shown pressed at once, falls back on failure
+            pending: null,
+            data: null,
+            loading: true,
+            failed: false,
+            failedRange: null,
+            live: '', // announced politely to assistive technology
+        });
         this.seq = 0;
         this.answers = new Map(); // `${range}|${companyIds}` -> { at, data }
         this.inflight = new Map(); // same key -> promise of the running call
@@ -145,7 +223,8 @@ export class GlassDashboard extends Component {
         onWillDestroy(() => {
             this.alive = false;
         });
-        onWillStart(() => this.load());
+        // not awaited: the first paint is a skeleton (BL-073), not a blank page
+        this.load();
     }
 
     /** One server run per (range, companies) within `DASHBOARD_TTL`; a failed call is never kept. */
@@ -167,14 +246,17 @@ export class GlassDashboard extends Component {
 
     async load(range = this.state.range) {
         const seq = ++this.seq;
+        const first = !this.state.data;
         this.requested = range;
         this.state.loading = true;
         this.state.failed = false;
+        this.state.pending = first ? null : range;
         try {
             const data = await this.fetchData(range);
             if (this.alive && seq === this.seq) {
                 this.state.data = data;
                 this.state.range = range;
+                this.state.live = first ? '' : _t('Showing %s, %s', this.rangeLabel(range), this.rangeLine);
             }
         } catch {
             if (this.alive && seq === this.seq) {
@@ -182,10 +264,12 @@ export class GlassDashboard extends Component {
                 this.requested = null;
                 this.state.failed = true;
                 this.state.failedRange = range;
+                this.state.live = this.errorText;
             }
         } finally {
             if (this.alive && seq === this.seq) {
                 this.state.loading = false;
+                this.state.pending = null;
             }
         }
     }
@@ -198,15 +282,57 @@ export class GlassDashboard extends Component {
     // View model
     // ------------------------------------------------------------------
 
-    format = (value) => formatMonetary(value, { currencyId: this.state.data?.currency_id });
+    /** Whole currency units on tiles (BL-087); the chart readout keeps the cents (`formatExact`). */
+    format = (value) => formatMonetary(value, { currencyId: this.state.data?.currency_id, digits: [0, 0] });
+
+    formatExact = (value) => formatMonetary(value, { currencyId: this.state.data?.currency_id });
+
+    rangeLabel(key) {
+        return this.ranges.find((range) => range.id === key)?.label || '';
+    }
+
+    get isEmpty() {
+        return isEmptyData(this.state.data);
+    }
+
+    get heroSub() {
+        return this.isEmpty
+            ? _t('You are all caught up. Nothing needs your attention.')
+            : _t('Here is what needs your attention today.');
+    }
+
+    /** The calm row that replaces the zero counters (BL-073). */
+    get myDayCalm() {
+        const cards = this.myDay;
+        return cards.length > 0 && cards.every((card) => card.value === 0);
+    }
+
+    get myDayShown() {
+        return this.myDay.filter((card) => card.value > 0);
+    }
+
+    /** The one quick action offered on an empty dashboard: first invoice, else first quotation, else the first allowed. */
+    get emptyAction() {
+        const keys = this.quick.map((item) => item.key);
+        const key = ['invoice', 'quotation'].find((candidate) => keys.includes(candidate)) || keys[0];
+        return this.quick.find((item) => item.key === key) || null;
+    }
+
+    /** The pressed tab: the requested one while its answer is on the way. */
+    isPressed(key) {
+        return (this.state.pending || this.state.range) === key;
+    }
 
     get dateLine() {
         return DateTime.now().toLocaleString({ weekday: 'long', day: 'numeric', month: 'long' });
     }
 
     get greeting() {
-        const name = (user.name || '').trim().split(/\s+/)[0] || '';
+        const name = greetingName(user.name);
         const part = dayPart(DateTime.now().hour);
+        if (!name) {
+            return { morning: _t('Good morning'), afternoon: _t('Good afternoon') }[part] || _t('Good evening');
+        }
         if (part === 'morning') {
             return _t('Good morning, %s', name);
         }
@@ -233,7 +359,10 @@ export class GlassDashboard extends Component {
     }
 
     get periodKpis() {
-        return kpiCards(this.state.data?.kpis, this.format).filter((card) => PERIOD_KPIS.includes(card.key));
+        // the first card of the period is the primary figure (BL-087): one number is bigger than the rest
+        return kpiCards(this.state.data?.kpis, this.format)
+            .filter((card) => PERIOD_KPIS.includes(card.key))
+            .map((card, index) => ({ ...card, primary: index === 0 }));
     }
 
     get nowKpis() {
@@ -241,9 +370,10 @@ export class GlassDashboard extends Component {
     }
 
     get errorText() {
+        const asked = this.rangeLabel(this.state.failedRange || this.state.range);
         return this.state.data
-            ? _t('This period could not be loaded. The figures shown are still those of the previous period.')
-            : _t('The dashboard could not be loaded.');
+            ? _t('%s could not be loaded. The figures shown are still those of %s.', asked, this.rangeLabel(this.state.range))
+            : _t('The dashboard could not be loaded for %s.', asked);
     }
 
     get chart() {
@@ -251,7 +381,7 @@ export class GlassDashboard extends Component {
     }
 
     get chartTotal() {
-        return this.format((this.chart?.bars || []).reduce((sum, bar) => sum + (bar.value || 0), 0));
+        return this.formatExact((this.chart?.bars || []).reduce((sum, bar) => sum + (bar.value || 0), 0));
     }
 
     get chartTitle() {
@@ -269,6 +399,7 @@ export class GlassDashboard extends Component {
         return (this.state.data?.overdue || []).map((row) => ({
             ...row,
             amountText: formatMonetary(row.amount, { currencyId: row.currency_id }),
+            title: row.name,
             lateText: _t('%s d late', row.days_late),
         }));
     }
@@ -280,6 +411,24 @@ export class GlassDashboard extends Component {
     setRange(key) {
         if (RANGE_KEYS.includes(key) && key !== (this.requested ?? this.state.range)) {
             this.load(key);
+        }
+    }
+
+    openKpi(key) {
+        const spec = kpiAction(key, this.state.data?.range);
+        if (spec && this.state.data?.kpis?.[key]) {
+            this.action.doAction({ type: 'ir.actions.act_window', views: [[false, 'list'], [false, 'form']], target: 'current', ...spec });
+        }
+    }
+
+    openMyDay(key) {
+        if (key === 'unread') {
+            this.action.doAction('mail.action_discuss');
+            return;
+        }
+        const spec = myDayAction(key, DateTime.now().toISODate());
+        if (spec && Number.isInteger(this.state.data?.my_day?.[key])) {
+            this.action.doAction({ type: 'ir.actions.act_window', views: [[false, 'list'], [false, 'form']], target: 'current', ...spec });
         }
     }
 

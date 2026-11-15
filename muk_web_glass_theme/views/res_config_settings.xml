@@ -2,20 +2,54 @@
 
 <odoo>
 
-    <!-- "Theme" card of the Frost glass theme: opens the theme drawer (admins only). The classic
-         glass_* fields of res.config.settings stay available for the settings form and for imports. -->
+    <!-- "Frost theme" block (BL-078, decision D4: both Settings entries stay). One row per drawer section: each has a
+         label and a help text, so the Settings search finds it by what it contains ("font", "login", "branding"), and
+         each opens the theme drawer on its own tab. It follows the Users, Languages and Companies blocks. The classic
+         glass_* fields stay on res.config.settings only for imports; they are not shown in the form. -->
     <record id="view_res_config_settings_theme_drawer" model="ir.ui.view">
         <field name="name">res.config.settings.form.glass.theme</field>
         <field name="model">res.config.settings</field>
         <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//div[@id='invite_users']" position="before">
+            <xpath expr="//div[@id='companies']" position="after">
                 <!-- same wrapper shape as the core sections: one div per block (the glass CSS draws one card per div) -->
                 <div id="glass_theme">
-                    <block title="Theme" name="glass_theme_settings_container" groups="base.group_system">
-                        <widget name="glass_theme_settings"/>
+                    <block title="Frost theme" name="glass_theme_settings_container" groups="base.group_system">
+                        <setting id="glass_theme_look" string="Look" help="Overall look, menu layout, top bar, tabs, buttons, checkboxes and fields for every user.">
+                            <widget name="glass_theme_settings" section="shell" label="Open look settings"/>
+                        </setting>
+                        <setting id="glass_theme_colors" string="Colors" help="Accent color templates, custom accent colors and the dashboard color.">
+                            <widget name="glass_theme_settings" section="colors" label="Open color settings"/>
+                        </setting>
+                        <setting id="glass_theme_fonts" string="Fonts" help="Pick one of the 16 bundled fonts and the text size.">
+                            <widget name="glass_theme_settings" section="fonts" label="Open font settings"/>
+                        </setting>
+                        <setting id="glass_theme_branding" string="Branding" help="Brand name, browser tab icon, and what to remove from Odoo's own branding.">
+                            <widget name="glass_theme_settings" section="branding" label="Open branding settings"/>
+                        </setting>
+                        <setting id="glass_theme_login" string="Login page" help="Design, background, headline and colors of the login, sign-up and password reset pages.">
+                            <widget name="glass_theme_settings" section="login" label="Open login page settings"/>
+                        </setting>
+                        <setting id="glass_theme_pwa" string="App install" help="Name, icons, colors and start screen of the installable app (Progressive Web App).">
+                            <widget name="glass_theme_settings" section="pwa" label="Open app install settings"/>
+                        </setting>
                     </block>
                 </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- A pointer in MuK's own "Backend Theme" block: it never mentions Frost, and its Colors / Background / Favicon rows overlap
+         Frost's. muk_web_theme itself is not edited. -->
+    <record id="view_res_config_settings_muk_theme_pointer" model="ir.ui.view">
+        <field name="name">res.config.settings.form.glass.theme.pointer</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="muk_web_theme.view_res_config_settings_colors_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='theme_settings']" position="inside">
+                <setting id="glass_theme_pointer" string="Frost theme" help="The Frost glass theme has its own colors, fonts and branding. They are in the Frost theme block." groups="base.group_system">
+                    <widget name="glass_theme_settings" section="shell" label="Open Frost theme settings"/>
+                </setting>
             </xpath>
         </field>
     </record>

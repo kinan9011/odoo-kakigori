@@ -12,9 +12,11 @@
     <t t-name="muk_web_glass_theme.A11yChatter" t-inherit="mail.Chatter" t-inherit-mode="extension">
         <xpath expr="//button[hasclass('o-mail-Chatter-sendMessage')]" position="attributes">
             <attribute name="aria-label">External message</attribute>
+            <attribute name="title">Email followers</attribute>
         </xpath>
         <xpath expr="//button[hasclass('o-mail-Chatter-sendInternal')]" position="attributes">
             <attribute name="aria-label">Internal message</attribute>
+            <attribute name="title">Notify internal followers only</attribute>
         </xpath>
         <xpath expr="//button[hasclass('o-mail-Chatter-logNote')]" position="attributes">
             <attribute name="aria-label">Log note</attribute>

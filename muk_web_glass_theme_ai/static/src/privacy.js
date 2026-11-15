@@ -8,7 +8,7 @@ export const SUMMARY_CHARS = 12000;
 const NOTICE_KEY = 'muk_web_glass_theme_ai.summarise_notice';
 
 /**
- * First-use notice of "Summarise" (BL-042): one boolean per user in this browser, nothing else is stored. The storage may
+ * First-use notice of "Summarize" (BL-042): one boolean per user in this browser, nothing else is stored. The storage may
  * be unavailable (private window, blocked site data): then the notice is shown every time, which is the safe side.
  */
 export function noticeSeen(userId) {

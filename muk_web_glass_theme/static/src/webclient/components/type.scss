@@ -61,7 +61,7 @@
     kbd {
         padding: 2px 6px;
         border: 1px solid var(--border);
-        border-radius: 5px;
+        border-radius: var(--r-xs);
         background: var(--hover);
         color: var(--fg);
         font-size: calc(11px * var(--fz));

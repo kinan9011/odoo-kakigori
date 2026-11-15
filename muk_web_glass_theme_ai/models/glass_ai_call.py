@@ -10,6 +10,7 @@ from odoo import SUPERUSER_ID, api, fields, models
 RATE_LIMIT = 10  # provider calls per user and minute
 RATE_WINDOW = 60  # seconds
 RETENTION_DAYS = 90
+MIN_RETRY = 5  # seconds: the smallest wait the client is told about
 INFLIGHT_WINDOW = 120  # seconds a booked call counts as running (a row that never finished stops holding a slot)
 MAX_INFLIGHT_USER = 2  # running calls per user
 MAX_INFLIGHT = 4  # running calls per company
@@ -101,6 +102,19 @@ class GlassAICall(models.Model):
                     return calls.create({'user_id': uid, 'company_id': company.id, 'feature': feature}).id
         except LockNotAvailable:
             return None
+
+    @api.model
+    def _glass_retry_after(self) -> int:
+        """Seconds until the oldest call of the user leaves the rate window (5 to 60, never 0: waiting less does not help)."""
+        uid = self.env.uid
+        since = fields.Datetime.now() - timedelta(seconds=RATE_WINDOW)
+        with self._glass_audit_cursor() as cr:
+            env = api.Environment(cr, SUPERUSER_ID, {})  # sudo scope: read the create date of the user's own audit rows
+            oldest = env[self._name].search(
+                [('user_id', '=', uid), ('create_date', '>=', since), ('status', 'in', COUNTED)], order='create_date asc', limit=1
+            )
+            left = RATE_WINDOW - int((fields.Datetime.now() - oldest.create_date).total_seconds()) if oldest else 0
+        return max(MIN_RETRY, min(RATE_WINDOW, left))
 
     @api.model
     def _glass_finish(self, call_id: int, status: str, **values) -> None:

@@ -13,6 +13,7 @@ import { registry } from '@web/core/registry';
 export class GlassLoginA11y extends Interaction {
     static selector = '.oe_login_form';
     dynamicContent = {
+        _root: { 't-on-submit': () => this.onSubmit() },
         '.o_show_password': {
             't-on-click': () => (this.revealed = !this.revealed),
             't-att-aria-pressed': () => (this.revealed ? 'true' : 'false'),
@@ -22,6 +23,35 @@ export class GlassLoginA11y extends Interaction {
 
     setup() {
         this.revealed = false;
+    }
+
+    /**
+     * BL-097: once submitted, the button says "Signing in…" and the fields stop taking input (the page is about to be
+     * replaced). The labels come from the template (`data-glass-busy`); a back / forward cache restore puts everything back.
+     */
+    onSubmit() {
+        const button = this.el.querySelector('button[type="submit"][data-glass-busy]');
+        if (!button || this.busy) {
+            return;
+        }
+        this.busy = true;
+        this.idleLabel = button.textContent;
+        button.textContent = button.dataset.glassBusy;
+        this.el.setAttribute('aria-busy', 'true');
+        for (const field of this.el.querySelectorAll('input[name="login"], input[name="password"]')) {
+            field.readOnly = true;
+        }
+        this.el.addEventListener('glass-idle', () => this.onIdle(button), { once: true });
+        window.addEventListener('pageshow', (ev) => ev.persisted && this.el.dispatchEvent(new Event('glass-idle')), { once: true });
+    }
+
+    onIdle(button) {
+        this.busy = false;
+        button.textContent = this.idleLabel;
+        this.el.removeAttribute('aria-busy');
+        for (const field of this.el.querySelectorAll('input[readonly]')) {
+            field.readOnly = false;
+        }
     }
 
     start() {

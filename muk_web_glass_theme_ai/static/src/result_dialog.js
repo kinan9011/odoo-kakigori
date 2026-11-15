@@ -5,7 +5,7 @@ import { _t } from '@web/core/l10n/translation';
 import { Dialog } from '@web/core/dialog/dialog';
 import { useService } from '@web/core/utils/hooks';
 
-import { aiErrorMessage } from './ai';
+import { aiErrorState } from './ai';
 
 /**
  * Shows text written by the assistant. The text is plain text rendered with `t-esc` (never as markup), it is labelled
@@ -29,17 +29,19 @@ export class GlassAiResult extends Component {
 
     setup() {
         this.notification = useService('notification');
-        this.state = useState({ loading: true, text: '', error: '' });
+        this.state = useState({ loading: true, text: '', error: '', kind: '', title: '', icon: '', wait: 0, canRetry: true });
         this.sequence = 0;
         onMounted(() => this.generate());
         onWillUnmount(() => {
             this.sequence += 1; // a late answer must not touch a closed dialog
+            this.stopCountdown();
         });
     }
 
     async generate() {
         const mine = ++this.sequence;
-        Object.assign(this.state, { loading: true, text: '', error: '' });
+        this.stopCountdown();
+        Object.assign(this.state, { loading: true, text: '', error: '', kind: '', title: '', icon: '', wait: 0, canRetry: true });
         try {
             const text = await this.props.run();
             if (mine !== this.sequence) {
@@ -51,7 +53,15 @@ export class GlassAiResult extends Component {
             this.state.text = text;
         } catch (error) {
             if (mine === this.sequence) {
-                this.state.error = aiErrorMessage(error);
+                const failure = aiErrorState(error);
+                Object.assign(this.state, {
+                    error: failure.text,
+                    kind: failure.kind,
+                    title: failure.title,
+                    icon: failure.icon,
+                    canRetry: failure.canRetry,
+                });
+                this.startCountdown(failure.retryAfter);
             }
         } finally {
             if (mine === this.sequence) {
@@ -60,9 +70,39 @@ export class GlassAiResult extends Component {
         }
     }
 
+    /** Rate limit: Retry stays disabled for the seconds the server named, then enables itself. */
+    startCountdown(seconds) {
+        this.state.wait = seconds;
+        if (seconds > 0) {
+            this.timer = browser.setInterval(() => {
+                this.state.wait = Math.max(this.state.wait - 1, 0);
+                if (!this.state.wait) {
+                    this.stopCountdown();
+                }
+            }, 1000);
+        }
+    }
+
+    stopCountdown() {
+        browser.clearInterval(this.timer);
+        this.timer = null;
+    }
+
+    get retryLabel() {
+        return this.state.wait > 0 ? _t('Retry in %s s', this.state.wait) : _t('Retry');
+    }
+
     stop() {
         this.sequence += 1;
-        Object.assign(this.state, { loading: false, text: '', error: _t('Stopped. The request may still finish on the server.') });
+        Object.assign(this.state, {
+            loading: false,
+            text: '',
+            error: _t('Stopped. The request may still finish on the server.'),
+            kind: 'failed',
+            title: '',
+            icon: 'fa-stop-circle-o',
+            canRetry: true,
+        });
     }
 
     async copy() {

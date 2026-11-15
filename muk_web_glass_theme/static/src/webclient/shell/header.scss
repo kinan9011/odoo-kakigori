@@ -72,7 +72,7 @@
 
         // Odoo draws each systray entry as a flat button
         .dropdown-toggle,
-        .o_glass_dark_btn,
+        .o_glass_appearance_btn,
         .o_glass_search_btn {
             position: relative;
             display: inline-flex;
@@ -110,7 +110,7 @@
             height: 16px;
             margin: 0;
             padding: 0 4px;
-            border-radius: 8px;
+            border-radius: var(--r-sm);
             background-color: var(--acc);
             color: var(--acc-fg);
             font-size: calc(10px * var(--fz));
@@ -148,12 +148,15 @@
         }
     }
 
+    // BL-089: the initial sat high (inherited line-height 56px): a fixed box, line-height 1, centred
+    .o_main_navbar .o_switch_company_menu .oe_topbar_name { line-height: 1; height: auto; }
     .o_glass_company_initial {
         display: grid;
         place-items: center;
         flex: none;
         width: 28px;
         height: 28px;
+        line-height: 1;
         border-radius: calc(var(--r) - 5px);
         background: var(--acc-soft);
         color: var(--acc);
@@ -176,7 +179,7 @@
     .o_glass_search_kbd {
         padding: 2px 6px;
         border: 1px solid var(--border);
-        border-radius: 5px;
+        border-radius: var(--r-xs);
         background: var(--hover);
         box-shadow: none;
         color: var(--muted);
@@ -184,7 +187,30 @@
         font-size: calc(11px * var(--fz));
     }
 
-    .o_glass_dark_btn[aria-pressed="true"] { color: var(--acc); }
+    // Appearance menu rows (BL-074): icon, name and scope, one tap target each
+    .o_glass_appearance_menu { min-width: 220px; padding: 6px; }
+    .o_glass_appearance_row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 10px;
+        border: 0;
+        border-radius: var(--r-sm);
+        background: transparent;
+        color: var(--fg);
+        text-align: start;
+        cursor: pointer;
+        &:hover { background: var(--hover); }
+        &:focus-visible { @include glass-focus-ring; }
+        > .fa:first-child { width: 18px; text-align: center; color: var(--muted); }
+        &[aria-pressed="true"] > .fa:first-child { color: var(--acc); }
+    }
+    .o_glass_appearance_text { flex: 1; display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+    .o_glass_appearance_name { font-weight: 500; }
+    .o_glass_appearance_scope { color: var(--muted); font-size: calc(12px * var(--fz)); }
+    .o_glass_appearance_check { color: var(--acc); }
 }
 
 // ----------------------------------------------------------------------
@@ -207,7 +233,7 @@
         .o_menu_systray {
             padding: 4px 4px 4px 6px;
             border: 1px solid var(--border);
-            border-radius: 999px;
+            border-radius: var(--r-pill);
             background: var(--glass);
             -webkit-backdrop-filter: var(--glass-bf);
             backdrop-filter: var(--glass-bf);
@@ -243,7 +269,7 @@
             gap: 6px;
 
             .dropdown-toggle,
-            .o_glass_dark_btn,
+            .o_glass_appearance_btn,
             .o_glass_search_btn {
                 border: 1px solid var(--border);
                 background: var(--glass);
@@ -309,7 +335,7 @@
         align-self: flex-start;
         padding: 2px 7px;
         border: 1px solid var(--border);
-        border-radius: 6px;
+        border-radius: var(--r-sm);
         background: var(--hover);
         font-family: var(--glass-font-mono);
         font-size: calc(11px * var(--fz));
@@ -415,7 +441,7 @@
 
             .o_menu_systray {
                 .dropdown-toggle,
-                .o_glass_dark_btn {
+                .o_glass_appearance_btn {
                     min-width: 40px;
                     height: 40px;
                 }

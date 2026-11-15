@@ -64,6 +64,7 @@
         .o_td_label {
             width: 130px;
             min-width: 130px;
+            max-width: 40vw; // BL-091: never more than 40% of the screen on a small phone (a % of the cell collapsed it)
             padding-top: 7px;
         }
         .o_form_label {
@@ -131,5 +132,25 @@
     // Read-only values / alerts
     .o_form_view .alert {
         border-radius: var(--r);
+    }
+
+    // ------------------------------------------------------------------
+    // W14 (BL-084): an invalid field keeps a persistent cue beyond the border colour: an icon, and the a11y repair service
+    // gives its input aria-invalid and a description. The toast names the fields (form_errors.js).
+    // ------------------------------------------------------------------
+    .o_field_widget.o_field_invalid {
+        position: relative;
+        input, textarea, select { padding-inline-end: 28px; border-color: var(--bad); }
+        &::after {
+            content: "\f06a";
+            position: absolute;
+            inset-inline-end: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: FontAwesome;
+            font-size: calc(13px * var(--fz));
+            color: var(--bad);
+            pointer-events: none;
+        }
     }
 }

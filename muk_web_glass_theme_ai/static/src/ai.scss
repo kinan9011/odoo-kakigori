@@ -1,5 +1,5 @@
 // Frost glass theme AI addon (W9). Design: GlassTheme L147-239 (top bar), L270-301 (search chip),
-// L588-626 (Summarise). Tokens only; the drawer tab reuses the core drawer classes.
+// L588-626 (Summarize). Tokens only; the drawer tab reuses the core drawer classes.
 
 :root[data-glass-variant] {
     .o_glass_ai_button {
@@ -59,7 +59,7 @@
         gap: 5px;
         height: 22px;
         padding: 0 8px;
-        border-radius: 999px;
+        border-radius: var(--r-pill);
         background: var(--acc-soft);
         color: var(--acc);
         font-size: calc(11.5px * var(--fz));
@@ -74,7 +74,7 @@
 
     .o_glass_ai_scope { margin: 0; color: var(--muted); font-size: calc(12px * var(--fz)); }
     .o_glass_ai_loading { margin: 0; color: var(--muted); }
-    .o_glass_ai_error { margin: 0; color: var(--bad); }
+    .o_glass_ai_error { margin: 0; color: var(--fg); overflow-wrap: anywhere; }
 
     // Switched on but no provider: quiet, not accent-coloured, still clickable (it explains itself)
     .o_glass_ai_chip.o_glass_ai_unavailable,
@@ -99,4 +99,24 @@
     .o_glass_ai_note { margin: 0; color: var(--muted); font-size: calc(12px * var(--fz)); }
 
     .o_glass_ai_tab { display: flex; flex-direction: column; gap: 12px; }
+    // BL-101: the switch sits on the same left edge as the section titles (Bootstrap's form-switch padding pushed it in)
+    .o_glass_ai_tab .o_glass_toggle .form-check { padding-inline-start: 0; .form-check-input { float: none; margin-inline-start: 0; } }
+    .o_glass_ai_chip_btn .fa-check, .o_glass_chip_btn .fa-check { margin-inline-end: 4px; font-size: .85em; }
+
+    // failure block of the result dialog (BL-090): icon + cause + text; the tone is on the icon, the text stays ink
+    .o_glass_ai_fail {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 10px 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r-sm);
+        background: var(--bad-s);
+        color: var(--fg);
+        > .fa { margin-top: 2px; color: var(--bad); }
+        &.o_glass_ai_fail_rate > .fa, &.o_glass_ai_fail_off > .fa, &.o_glass_ai_fail_unavailable > .fa, &.o_glass_ai_fail_budget > .fa { color: var(--warn); }
+        &.o_glass_ai_fail_rate, &.o_glass_ai_fail_off, &.o_glass_ai_fail_unavailable, &.o_glass_ai_fail_budget { background: var(--warn-s); }
+    }
+    .o_glass_ai_fail_body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .o_glass_ai_fail_title { font-weight: 600; }
 }

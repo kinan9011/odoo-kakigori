@@ -128,7 +128,7 @@ class TestSaveOptions(TransactionCase):
         expected = {k[len('glass_'):]: v for k, v in vals.items()}
         self.assertEqual({k: result[k] for k in expected}, expected)
         # ``ai_*``: booleans added by the optional muk_web_glass_theme_ai addon (own tests)
-        self.assertEqual({k for k in result if not k.startswith('ai_')} - set(expected), {'has_favicon', 'has_login_bg', 'has_pwa_icon', 'has_pwa_icon_maskable', 'has_pwa_icon_ios', 'has_pwa_splash'})
+        self.assertEqual({k for k in result if not k.startswith('ai_')} - set(expected), {'has_favicon', 'has_login_bg', 'has_pwa_icon', 'has_pwa_icon_maskable', 'has_pwa_icon_ios', 'has_pwa_splash', 'has_default_sidebar_logo'})
         self.assertEqual(result, self.company.sudo()._glass_client_values())
         self.assertEqual(self._stored(), vals)
 

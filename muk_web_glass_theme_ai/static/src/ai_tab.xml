@@ -7,7 +7,7 @@
                 <i class="fa fa-info-circle" aria-hidden="true"/>
                 <span>AI is switched on but not active yet: no provider is ready. Choose a provider and add its key below, then save. People see "AI is not set up yet" until then.</span>
             </div>
-            <p class="o_glass_drawer_hint">The assistant uses the provider and models of MuK AI. Every call runs with the rights of the person who asks, is limited per user and is logged without its content.</p>
+            <p class="o_glass_drawer_hint">The provider and key below are MuK AI's own provider record: choosing or changing them here changes it there too, it is not a second setup. Every call runs with the rights of the person who asks, is limited per user and is logged without its content.</p>
             <div t-foreach="rows" t-as="row" t-key="row[0]" class="o_glass_toggle">
                 <div class="form-check form-switch">
                     <input type="checkbox" role="switch" class="form-check-input"
@@ -30,7 +30,9 @@
                         t-att-data-option="'ai_provider:' + provider.id"
                         t-att-aria-pressed="state.selected === provider.id ? 'true' : 'false'"
                         t-on-click="() => this.pick(provider.id)">
+                        <i t-if="provider.ready" class="fa fa-check" aria-hidden="true"/>
                         <t t-esc="provider.label"/>
+                        <span t-if="provider.ready" class="visually-hidden"> (ready)</span>
                     </button>
                 </div>
                 <span t-elif="state.loaded and !state.failed" class="o_glass_drawer_hint">No provider is available. Add one in MuK AI first.</span>

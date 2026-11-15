@@ -430,7 +430,7 @@ export const LOGIN_KEYS = Object.freeze([
     'login_subtext',
     'login_logo',
 ]);
-/** W7: PWA tab keys (server: `glass_<key>`). Colours are strict `#rrggbb`. */
+/** W7: PWA tab keys (server: `glass_<key>`). Colors are strict `#rrggbb`. */
 export const PWA_KEYS = Object.freeze([
     'pwa_name',
     'pwa_short_name',
@@ -497,7 +497,7 @@ export function isHex(value) {
     return typeof value === 'string' && HEX_REGEX.test(value);
 }
 
-/** Strict `#rrggbb` (PWA colours: no shorthand). */
+/** Strict `#rrggbb` (PWA colors: no shorthand). */
 export function isHex6(value) {
     return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value);
 }
@@ -739,8 +739,8 @@ export function swatchStyle(hue, chroma) {
 
 export function styleSections() {
     return [
-        { key: 'variant', title: _t('Theme layout'), cols: 3, options: [['clear', _t('Clear')], ['aurora', _t('Aurora')], ['graphite', _t('Graphite')]] },
-        { key: 'menu', title: _t('Menu position'), cols: 3, options: [['sidebar', _t('Sidebar')], ['iconbar', _t('Icon bar + panel')], ['top', _t('Top menu')]] },
+        { key: 'variant', title: _t('Look'), cols: 3, options: [['clear', _t('Clear')], ['aurora', _t('Aurora')], ['graphite', _t('Graphite')]] },
+        { key: 'menu', title: _t('Menu layout'), cols: 3, options: [['sidebar', _t('Sidebar')], ['iconbar', _t('Icon bar + panel')], ['top', _t('Top menu')]] },
         { key: 'topbar', title: _t('Top bar'), cols: 3, options: [['pill', _t('Glass pill')], ['bar', _t('One bar')], ['tiles', _t('Tiles')]] },
         { key: 'tabs', title: _t('Tabs'), cols: 4, options: [['underline', _t('Underline')], ['pills', _t('Pills')], ['boxed', _t('Boxed')], ['segmented', _t('Segmented')]] },
         { key: 'buttons', title: _t('Buttons'), cols: 4, options: [['rounded', _t('Rounded')], ['pill', _t('Pill')], ['square', _t('Square')], ['soft', _t('Soft')]] },
@@ -749,6 +749,47 @@ export function styleSections() {
         { key: 'field', title: _t('Fields'), cols: 3, options: [['underline', _t('Underline')], ['filled', _t('Filled')], ['outlined', _t('Outlined')]] },
         { key: 'popup_anim', title: _t('Popup animation'), cols: 5, options: [['none', _t('None')], ['fade', _t('Fade')], ['zoom', _t('Zoom')], ['slide-up', _t('Slide up')], ['slide-right', _t('Slide right')]] },
     ];
+}
+
+/**
+ * Drawer information architecture (W14, BL-072): three primary tabs (Look, Features, Identity) plus the tabs of other
+ * addons. Look and Identity hold sections; every section id is on this frozen list, so a deep link (`open({ section })`,
+ * the Settings card) can only ever reach a known panel.
+ */
+export const SECTION_TAB = Object.freeze({
+    shell: 'look',
+    controls: 'look',
+    colors: 'look',
+    fonts: 'look',
+    features: 'features',
+    branding: 'identity',
+    login: 'identity',
+    pwa: 'identity',
+});
+export const SECTION_IDS = Object.freeze(Object.keys(SECTION_TAB));
+export const SHELL_KEYS = Object.freeze(['variant', 'menu', 'topbar']);
+export const CONTROL_KEYS = Object.freeze(['tabs', 'buttons', 'checkbox', 'radio', 'field', 'popup_anim']);
+
+/** Unknown ids fall back to the first section. */
+export function resolveSection(id) {
+    return Object.hasOwn(SECTION_TAB, id) ? id : 'shell';
+}
+
+/** Sections of one primary tab, in visual order. */
+export function sectionsOf(tab) {
+    return {
+        look: [
+            ['shell', _t('Shell')],
+            ['controls', _t('Controls')],
+            ['colors', _t('Colors')],
+            ['fonts', _t('Fonts')],
+        ],
+        identity: [
+            ['branding', _t('Branding')],
+            ['login', _t('Login page')],
+            ['pwa', _t('App install')],
+        ],
+    }[tab] || [];
 }
 
 export function styleToggles() {
@@ -780,7 +821,7 @@ export function pwaSections() {
             ['pwa_icon_ios', _t('iPhone and iPad icon'), _t('Square PNG, 180 to 1024 pixels')],
             ['pwa_splash', _t('iPhone start screen'), _t('Portrait PNG, 1170 × 2532')],
         ],
-        colours: [
+        colors: [
             ['pwa_theme_color', _t('Top bar')],
             ['pwa_bg_color', _t('Start screen')],
         ],
@@ -811,7 +852,7 @@ export function loginSections() {
             ['side', _t('Side panel')],
         ],
         backgrounds: [
-            ['aurora', _t('Aurora')],
+            ['aurora', _t('Soft blobs')],
             ['mesh', _t('Mesh')],
             ['waves', _t('Waves')],
             ['grid', _t('Grid')],

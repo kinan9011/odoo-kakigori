@@ -76,6 +76,35 @@
         </xpath>
     </template>
 
+    <!-- W14 (BL-086, BL-096, BL-097): labelled error with an icon, a way out and aria wiring; the field takes an email or a
+         username; the submit button states what it does. Static strings only (translated by the view translations). -->
+    <template id="login_refine" inherit_id="web.login" priority="31">
+        <xpath expr="//label[@for='login']" position="replace">
+            <label for="login" class="form-label d-flex justify-content-between">Email or username</label>
+        </xpath>
+        <xpath expr="//input[@id='login']" position="attributes">
+            <attribute name="placeholder">Enter your email or username</attribute>
+            <attribute name="t-att-aria-invalid">'true' if error else None</attribute>
+            <attribute name="t-att-aria-describedby">'o_glass_login_error' if error else None</attribute>
+        </xpath>
+        <xpath expr="//input[@id='password']" position="attributes">
+            <attribute name="t-att-aria-invalid">'true' if error else None</attribute>
+            <attribute name="t-att-aria-describedby">'o_glass_login_error' if error else None</attribute>
+        </xpath>
+        <xpath expr="//p[hasclass('alert-danger')]" position="replace">
+            <p class="alert alert-danger o_glass_login_error" id="o_glass_login_error" t-if="error" role="alert">
+                <i class="fa fa-exclamation-circle" aria-hidden="true"/>
+                <span>
+                    <t t-esc="error"/>
+                    <a t-if="reset_password_enabled" class="o_glass_login_reset" t-attf-href="/web/reset_password?{{ keep_query() }}">Reset your password</a>
+                </span>
+            </p>
+        </xpath>
+        <xpath expr="//div[hasclass('oe_login_buttons')]/button[@type='submit'][not(@name)]" position="attributes">
+            <attribute name="data-glass-busy">Signing in…</attribute>
+        </xpath>
+    </template>
+
     <!-- BL-050: "Reset Password" had tabindex="1" (auth_signup): it took focus before the skip link and the email field. DOM order is the tab order. -->
     <template id="login_reset_tabindex" inherit_id="auth_signup.login" priority="30">
         <xpath expr="//a[@tabindex='1']" position="attributes">

@@ -21,7 +21,7 @@
             background: var(--hover);
             color: var(--muted);
             font-size: calc(12px * var(--fz));
-            font-weight: 500;
+            font-weight: 600;
             border-bottom: 1px solid var(--border);
         }
 
@@ -33,7 +33,7 @@
         }
 
         .o_data_row {
-            height: 46px;
+            height: 40px;
             > td,
             > th {
                 vertical-align: middle;

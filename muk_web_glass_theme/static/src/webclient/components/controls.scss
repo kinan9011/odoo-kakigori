@@ -375,7 +375,7 @@
         flex-wrap: wrap;
         gap: 2px;
         padding: 3px;
-        border-radius: 999px;
+        border-radius: var(--r-pill);
         background: var(--hover);
         border: 1px solid var(--control-edge);
 
@@ -400,7 +400,7 @@
             height: calc(28px * var(--fz));
             padding: 0 calc(14px * var(--fz));
             margin: 0;
-            border-radius: 999px;
+            border-radius: var(--r-pill);
             color: var(--muted);
             font-size: calc(12.5px * var(--fz));
             font-weight: 500;
@@ -432,7 +432,7 @@
             margin-left: 0;
             padding: 0;
             border: 2px solid transparent;
-            border-radius: 999px;
+            border-radius: var(--r-pill);
             background-color: var(--control-edge);
             background-image: var(--glass-knob);
             background-position: left center;

@@ -3,6 +3,8 @@ import { Component, useEffect, useState } from '@odoo/owl';
 import { browser } from '@web/core/browser/browser';
 import { cookie } from '@web/core/browser/cookie';
 import { isMacOS } from '@web/core/browser/feature_detection';
+import { Dropdown } from '@web/core/dropdown/dropdown';
+import { useDropdownState } from '@web/core/dropdown/dropdown_hooks';
 import { _t } from '@web/core/l10n/translation';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
@@ -20,6 +22,7 @@ import { WebClient } from '@web/webclient/webclient';
 import { ImStatusDropdown } from '@mail/core/common/im_status_dropdown';
 import { AppsBar } from '@muk_web_appsbar/webclient/appsbar/appsbar';
 
+import { GlassThemeButton } from '../drawer/theme_drawer';
 import { GlassAppStrip, GlassMenuPanel } from './shell';
 import {
     appHue,
@@ -99,6 +102,11 @@ patch(AppsBar.prototype, {
         super.setup(...arguments);
         this.orm = useService('orm');
         this.glassShell = useState(shellState);
+        // BL-089: the footer picture MuK seeds is Odoo's "Your logo" placeholder: staff do not see it, administrators do
+        // (they can replace it in Settings). `has_default_sidebar_logo` is one boolean computed on the server.
+        if (user.activeCompany?.glass?.has_default_sidebar_logo && !user.isSystem) {
+            this.sidebarImageUrl = undefined;
+        }
     },
 
     get glassBrandName() {
@@ -338,7 +346,29 @@ export class GlassDarkToggle extends Component {
 }
 
 registry.category('systray').add('muk_web_glass_theme.search', { Component: GlassSearchTrigger }, { sequence: 1000 });
-registry.category('systray').add('muk_web_glass_theme.dark', { Component: GlassDarkToggle }, { sequence: 5 });
+/**
+ * "Appearance" menu of the top bar (BL-074): the dark mode switch (personal) and, for administrators, the theme drawer
+ * (company-wide). One icon instead of two, each row names its scope.
+ */
+export class GlassAppearance extends Component {
+    static template = 'muk_web_glass_theme.Appearance';
+    static components = { Dropdown, GlassDarkToggle, GlassThemeButton };
+    static props = {};
+
+    setup() {
+        this.dropdown = useDropdownState();
+    }
+
+    get label() {
+        return _t('Appearance');
+    }
+
+    get isAdmin() {
+        return user.isSystem;
+    }
+}
+
+registry.category('systray').add('muk_web_glass_theme.appearance', { Component: GlassAppearance }, { sequence: 5 });
 
 // ----------------------------------------------------------------------
 // User menu: identity card and presence control (mail's `manual_im_status`)

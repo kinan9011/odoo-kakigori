@@ -176,4 +176,39 @@
             font-size: calc(13px * var(--fz));
         }
     }
+
+    // ------------------------------------------------------------------
+    // W14 (BL-081): overlays are solid and consistent. Popovers and dialog bodies read --pop (opaque), the mention list and the
+    // composer popovers use the same radius and shadow as the dropdowns, a dialog body keeps its padding and never scrolls
+    // sideways, and a phone dialog that fills the screen has square corners (the page corners no longer show).
+    // ------------------------------------------------------------------
+    .modal-body {
+        background: var(--pop);
+        padding-inline: var(--modal-padding);
+        overflow-x: hidden;
+        &:focus-visible { outline: 0; }
+    }
+    .o-mail-NavigableList,
+    .o-mail-Composer-actions .dropdown-menu,
+    .o_mail_composer_popover {
+        border: 1px solid var(--border);
+        border-radius: var(--r-pop);
+        background: var(--pop);
+        box-shadow: var(--pop-shadow);
+    }
+    .modal.o_modal_full .modal-content,
+    .modal.o_modal_full .modal-dialog { border-radius: 0; }
+    .modal.o_modal_full .modal-body:focus-visible { box-shadow: none; }
+
+    // toasts sit at the bottom edge: the top right is where the pager and the view switcher live (BL-084, BL-099)
+    .o_notification_manager {
+        top: auto !important; // documented: core pins the stack to the top with a rule of its own
+        bottom: 16px;
+    }
+
+    // the dim behind a dialog or the command palette is tinted with the accent hue, not neutral grey (BL-095)
+    .modal-backdrop {
+        --bs-backdrop-bg: oklch(.2 .03 var(--acc-h));
+        --bs-backdrop-opacity: .45;
+    }
 }

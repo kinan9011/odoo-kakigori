@@ -47,6 +47,11 @@ export class GlassLangSwitch extends Component {
         return this.on('lang_switch') && this.state.langs.length > 1;
     }
 
+    /** The visible badge ("EN") is part of the name (label in name), then what the control is. */
+    get accessibleName() {
+        return `${this.badge}, ${this.label}`;
+    }
+
     get label() {
         return _t('Language');
     }

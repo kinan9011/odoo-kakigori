@@ -75,7 +75,7 @@
         --badge-padding-y: 0px;
         --badge-font-size: calc(11.5px * var(--fz));
         --badge-font-weight: 500;
-        --badge-border-radius: 999px;
+        --badge-border-radius: var(--r-pill);
         display: inline-flex;
         align-items: center;
         gap: 5px;
@@ -135,7 +135,7 @@
         min-width: calc(20px * var(--fz));
         min-height: calc(18px * var(--fz));
         padding: 0 calc(6px * var(--fz));
-        border-radius: 9px;
+        border-radius: var(--r-sm);
         background-color: var(--acc) !important;
         color: var(--acc-fg) !important;
         &::before {
@@ -154,7 +154,7 @@
         align-items: center;
         min-height: calc(20px * var(--fz));
         padding: 0 7px;
-        border-radius: 999px;
+        border-radius: var(--r-pill);
         background: var(--bad-s);
         color: var(--bad) !important;
         font-size: calc(11px * var(--fz));
@@ -169,7 +169,7 @@
         min-height: calc(22px * var(--fz));
         padding-inline: calc(8px * var(--fz));
         font-weight: 500;
-        border-radius: 999px;
+        border-radius: var(--r-pill);
         &,
         &::after {
             background-color: var(--hover);

@@ -9,17 +9,19 @@ import { user } from '@web/core/user';
 import { useService } from '@web/core/utils/hooks';
 import { useActiveElement } from '@web/core/ui/ui_service';
 import { standardWidgetProps } from '@web/views/widgets/standard_widget_props';
-import { Setting } from '@web/views/form/setting/setting';
 
 import { accentContrastOk } from '@muk_web_glass_theme/core/glass_accent';
 import { bumpFeatures } from '../features/features';
 import { rovingFocus } from '../shell/utils';
 import {
+    CONTROL_KEYS,
     DEBRAND_ROWS,
     FONT_FAMILIES,
     HAS_FLAGS,
     LOGIN_PREVIEW_URL,
     NON_PRESET_KEYS,
+    SECTION_TAB,
+    SHELL_KEYS,
     TEMPLATES,
     TEXT_LIMITS,
     UPLOAD_KEYS,
@@ -35,6 +37,8 @@ import {
     presetValues,
     pwaSections,
     rectStyle,
+    resolveSection,
+    sectionsOf,
     styleSections,
     styleToggles,
     swatchStyle,
@@ -85,7 +89,7 @@ export class GlassWireframe extends Component {
 export class ThemeDrawer extends Component {
     static template = 'muk_web_glass_theme.ThemeDrawer';
     static components = { GlassWireframe };
-    static props = { close: Function };
+    static props = { close: Function, section: { type: String, optional: true } };
 
     setup() {
         this.orm = useService('orm');
@@ -103,7 +107,9 @@ export class ThemeDrawer extends Component {
         this.rootEl = document.documentElement;
         this.company = user.activeCompany;
         this.snapshot = pickOptions(this.company?.glass);
-        this.sections = styleSections();
+        const styleParts = styleSections();
+        this.shellSections = styleParts.filter((part) => SHELL_KEYS.includes(part.key));
+        this.controlSections = styleParts.filter((part) => CONTROL_KEYS.includes(part.key));
         this.toggles = styleToggles();
         this.sizes = fontSizes();
         this.fonts = FONT_FAMILIES.map(([id, name]) => ({ id, name }));
@@ -115,33 +121,37 @@ export class ThemeDrawer extends Component {
             name,
             ...swatchStyle(hue, chroma),
         }));
+        // W14 (BL-072): three primary tabs in one row; Look and Identity hold a second row of sections
         this.tabs = [
-            { id: 'style', label: _t('Style'), span: 1 },
-            { id: 'colours', label: _t('Colours'), span: 1 },
-            { id: 'fonts', label: _t('Fonts'), span: 1 },
-            { id: 'branding', label: _t('Branding'), span: 1 },
-            { id: 'login', label: _t('Login'), span: 2 },
-            { id: 'pwa', label: _t('Progressive Web App'), span: 2 },
+            { id: 'look', label: _t('Look') },
+            { id: 'features', label: _t('Features') },
+            { id: 'identity', label: _t('Identity') },
         ];
+        this.lookSections = sectionsOf('look');
+        this.identitySections = sectionsOf('identity');
         // Tabs of other addons (W9: AI). Registry `glass_drawer_tabs`, key = tab id, value =
         // `{ label, span, component, keys, valid?, sequence? }`. `keys` are the company options (without the
         // `glass_` prefix) the tab edits; the addon's own `glass_save_options` override validates them. A key whose
         // value stays `null` (write-only secrets) is not sent.
         this.extensions = registry.category('glass_drawer_tabs').getEntries().map(([id, def]) => ({ ...def, id }));
         for (const ext of this.extensions) {
-            this.tabs.push({ id: `ext_${ext.id}`, label: ext.label, span: ext.span || 1 });
+            this.tabs.push({ id: `ext_${ext.id}`, label: ext.label });
         }
+        const section = resolveSection(this.props.section);
+        this.extInitial = Object.fromEntries(
+            this.extensions.flatMap((ext) => ext.keys || []).map((key) => [key, this.company?.glass?.[key] ?? null])
+        );
         this.state = useState({
-            tab: 'style',
+            tab: SECTION_TAB[section],
+            // the section shown inside Look / Identity (a section of another tab is remembered for when it is opened)
+            section: { look: 'shell', identity: 'branding', [SECTION_TAB[section]]: section },
             draft: { ...this.snapshot },
             hex: {
                 light: this.snapshot.accent_custom_light,
                 dark: this.snapshot.accent_custom_dark,
                 dash: this.snapshot.accent_custom_dash,
             },
-            ext: Object.fromEntries(
-                this.extensions.flatMap((ext) => ext.keys || []).map((key) => [key, this.company?.glass?.[key] ?? null])
-            ),
+            ext: { ...this.extInitial },
             error: '',
             saving: false,
             // uploads (W6, W7): undefined = unchanged, false = remove, text = new picture (base64)
@@ -184,6 +194,43 @@ export class ThemeDrawer extends Component {
         return this.company?.name || '';
     }
 
+    /** The panel shown: the section of Look / Identity, `features`, or the tab of another addon. */
+    get view() {
+        const tab = this.state.tab;
+        if (tab === 'look' || tab === 'identity') {
+            return this.state.section[tab];
+        }
+        return tab;
+    }
+
+    get subSections() {
+        return this.state.tab === 'look' ? this.lookSections : this.state.tab === 'identity' ? this.identitySections : [];
+    }
+
+    /** Pending changes: draft options that differ from what was loaded, pictures to upload or remove, tabs of other addons. */
+    get dirtyCount() {
+        const draft = this.state.draft;
+        let count = Object.keys(this.snapshot).filter((key) => draft[key] !== this.snapshot[key]).length;
+        count += Object.values(this.state.uploads).filter((value) => value !== undefined).length;
+        count += Object.keys(this.extInitial).filter((key) => this.state.ext[key] !== this.extInitial[key]).length;
+        return count;
+    }
+
+    get dirtyText() {
+        const count = this.dirtyCount;
+        return count ? _t('%s unsaved changes', count) : _t('No changes');
+    }
+
+    /** "Reset look to Clear defaults": says what is reset (layout and control styles of the chosen look, not font, branding, login or app). */
+    get resetLabel() {
+        const look = styleSections()[0].options.find(([id]) => id === this.state.draft.variant);
+        return _t('Reset to %s defaults', look ? look[1] : '');
+    }
+
+    get resetHelp() {
+        return _t('Puts the shell and control styles back to those of the chosen look. Font, branding, login and app settings stay as they are.');
+    }
+
     get subtitle() {
         return _t('Changes show live. Save applies them for all users of %s.', this.companyName);
     }
@@ -199,9 +246,9 @@ export class ThemeDrawer extends Component {
         ];
     }
 
-    /** Dashboard colour (BL-044): its own option, independent of the template and of the two custom accents. */
+    /** Dashboard color (BL-044): its own option, independent of the template and of the two custom accents. */
     get dashRow() {
-        return { mode: 'dash', label: _t('Dashboard colour'), fallback: '#2f5bd3' };
+        return { mode: 'dash', label: _t('Dashboard color'), fallback: '#2f5bd3' };
     }
 
     /** "n / 12" counter under the short name. */
@@ -230,7 +277,7 @@ export class ThemeDrawer extends Component {
         return text !== '' && !isHex(text);
     }
 
-    /** A valid colour that is too pale (light) or too dark (dark) to read as accent text: the server would clamp it. */
+    /** A valid color that is too pale (light) or too dark (dark) to read as accent text: the server would clamp it. */
     hexLowContrast(mode) {
         const text = this.state.hex[mode];
         return isHex(text) && !accentContrastOk(text, mode);
@@ -238,12 +285,12 @@ export class ThemeDrawer extends Component {
 
     hexError(mode) {
         if (this.hexInvalid(mode)) {
-            return _t('Use a hex colour such as #2f5bd3.');
+            return _t('Use a hex color such as #2f5bd3.');
         }
         if (mode !== 'dash' && this.hexLowContrast(mode)) {
             return mode === 'light'
-                ? _t('This colour is too light to read on the light theme. Pick a darker one.')
-                : _t('This colour is too dark to read on the dark theme. Pick a lighter one.');
+                ? _t('This color is too light to read on the light theme. Pick a darker one.')
+                : _t('This color is too dark to read on the dark theme. Pick a lighter one.');
         }
         return '';
     }
@@ -309,7 +356,7 @@ export class ThemeDrawer extends Component {
             !this.hexError('dark') &&
             !this.hexError('dash') &&
             !this.urlInvalid &&
-            !this.pwa.colours.some(([key]) => !isHex6(this.state.draft[key])) &&
+            !this.pwa.colors.some(([key]) => !isHex6(this.state.draft[key])) &&
             !Object.keys(TEXT_LIMITS).some((key) => this.textInvalid(key))
         );
     }
@@ -324,6 +371,12 @@ export class ThemeDrawer extends Component {
 
     setTab(id) {
         this.state.tab = id;
+    }
+
+    setSection(id) {
+        if (this.state.tab === 'look' || this.state.tab === 'identity') {
+            this.state.section[this.state.tab] = id;
+        }
     }
 
     onTabKeydown(ev) {
@@ -513,11 +566,12 @@ export const glassThemeDrawerService = {
                 return remove !== null;
             },
             /** No-op for anyone but a system administrator (the server refuses the save as well). */
-            open() {
+            open(options = {}) {
                 if (!user.isSystem || remove) {
                     return false;
                 }
-                remove = overlay.add(ThemeDrawer, { close }, { onRemove: () => (remove = null) });
+                // `section` only selects a panel: it is resolved against the frozen list of section ids
+                remove = overlay.add(ThemeDrawer, { close, section: resolveSection(options.section) }, { onRemove: () => (remove = null) });
                 return true;
             },
             close,
@@ -547,11 +601,7 @@ export class GlassThemeButton extends Component {
     }
 }
 
-registry.category('systray').add(
-    'muk_web_glass_theme.theme',
-    { Component: GlassThemeButton, isDisplayed: () => user.isSystem },
-    { sequence: 6 },
-);
+// the systray entry is the Appearance menu (patches.js), which lists this button for administrators
 
 registry.category('user_menuitems').add(
     'glass_theme_settings',
@@ -566,21 +616,29 @@ registry.category('user_menuitems').add(
     { sequence: 55 },
 );
 
-/** "Theme" card of the Settings app (admins only; the block itself carries `groups`). */
+/**
+ * One row of the "Frost theme" block of the Settings app (admins only; the block itself carries `groups`). The button
+ * opens the drawer on the section named by the `section` attribute of the arch; `resolveSection` checks it against the
+ * frozen list of section ids, so nothing else can be reached through the arch.
+ */
 export class GlassThemeSettings extends Component {
     static template = 'muk_web_glass_theme.ThemeSettings';
-    static components = { Setting };
-    static props = { ...standardWidgetProps };
+    static props = { ...standardWidgetProps, section: { type: String, optional: true }, label: { type: String, optional: true } };
 
     setup() {
         this.drawer = useService('glass_theme_drawer');
     }
 
+    get label() {
+        return this.props.label || _t('Open theme settings');
+    }
+
     onOpen() {
-        this.drawer.open();
+        this.drawer.open({ section: this.props.section });
     }
 }
 
 registry.category('view_widgets').add('glass_theme_settings', {
     component: GlassThemeSettings,
+    extractProps: ({ attrs }) => ({ section: attrs.section, label: attrs.label }),
 });

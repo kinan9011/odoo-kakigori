@@ -20,6 +20,32 @@
     }
 }
 
+// The two soft blobs of the Aurora background, shared with the default design (W14, BL-085). `$o` = intensity.
+@mixin glass-login-blobs($o: .9) {
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        opacity: $o;
+    }
+    &::before {
+        width: 70%;
+        top: -30%;
+        left: -15%;
+        background: oklch(var(--b-l) .14 var(--acc-h));
+        filter: blur(100px);
+    }
+    &::after {
+        width: 60%;
+        bottom: -30%;
+        right: -10%;
+        background: oklch(var(--b-l) .12 calc(var(--acc-h) + 70));
+        filter: blur(110px);
+    }
+}
+
 // Design recipes (design `lgMap`): the card box + where it sits. Defaults = "card".
 :root[data-glass-variant] {
     --lg-cw: 400px;
@@ -42,8 +68,8 @@
     --lg-cw: 360px;
     --lg-cr: calc(var(--r) + 2px);
     --lg-cp: 28px;
-    --lg-card-bg: var(--solid);
-    --lg-card-bf: none;
+    // glass over the soft blobs, as the card design does (the card stays legible: --glass-2 is .8 white)
+    --lg-card-bg: var(--glass-2);
 }
 :root[data-glass-login-design="split"] {
     --lg-art-w: 50%;
@@ -113,6 +139,12 @@
         --lg-cr: 0;
         --lg-cp: 0;
     }
+    // split / side keep an art band on a phone (BL-085): four designs no longer collapse into the same screen
+    :root[data-glass-login-design="split"],
+    :root[data-glass-login-design="side"] {
+        --lg-pad: 136px 16px 16px;
+        .o_glass_login_art { bottom: auto; height: 120px; }
+    }
 }
 
 :root[data-glass-variant] {
@@ -150,28 +182,7 @@
 
     // ---- backgrounds (design `bgArt`) ----
     &[data-glass-login-bg="aurora"] .o_glass_login_art {
-        &::before,
-        &::after {
-            content: "";
-            position: absolute;
-            aspect-ratio: 1;
-            border-radius: 50%;
-            opacity: .9;
-        }
-        &::before {
-            width: 70%;
-            top: -30%;
-            left: -15%;
-            background: oklch(var(--b-l) .14 var(--acc-h));
-            filter: blur(100px);
-        }
-        &::after {
-            width: 60%;
-            bottom: -30%;
-            right: -10%;
-            background: oklch(var(--b-l) .12 calc(var(--acc-h) + 70));
-            filter: blur(110px);
-        }
+        @include glass-login-blobs(.9);
     }
     &[data-glass-login-bg="mesh"] .o_glass_login_art {
         background:
@@ -198,28 +209,17 @@
             var(--bg);
     }
     // These designs ignore the chosen background (design: aurora/picture off, own art colour)
+    // default: the card-over-blobs look at low intensity (BL-085): the Frost cue without the loud background
     &[data-glass-login-design="default"] .o_glass_login_art {
-        background: var(--hover);
-        &::before,
-        &::after {
-            content: none;
-        }
-        .o_glass_login_photo {
-            display: none;
-        }
-    }
-    &[data-glass-login-design="gradient"] .o_glass_login_art {
-        background: linear-gradient(135deg, var(--acc), oklch(.62 .15 calc(var(--acc-h) + 70)));
-        &::before,
-        &::after {
-            content: none;
-        }
-        .o_glass_login_photo {
-            display: none;
-        }
-    }
-    &[data-glass-login-design="minimal"] .o_glass_login_art {
         background: var(--bg);
+        @include glass-login-blobs(.45);
+        .o_glass_login_photo {
+            display: none;
+        }
+    }
+    // gradient: the second stop is the accent itself, lighter, so one hue speaks (One Voice rule)
+    &[data-glass-login-design="gradient"] .o_glass_login_art {
+        background: linear-gradient(135deg, var(--acc), color-mix(in oklch, var(--acc) 55%, oklch(.82 .09 var(--acc-h))));
         &::before,
         &::after {
             content: none;
@@ -227,6 +227,23 @@
         .o_glass_login_photo {
             display: none;
         }
+    }
+    // minimal: no card, a faint frost wash at the top and a hairline edge above the form (BL-085)
+    &[data-glass-login-design="minimal"] .o_glass_login_art {
+        background: radial-gradient(ellipse 80% 50% at 50% 0, var(--acc-soft), transparent 70%), var(--bg);
+        &::before,
+        &::after {
+            content: none;
+        }
+        .o_glass_login_photo {
+            display: none;
+        }
+    }
+
+    // minimal: a hairline edge above the form, the frost cue of a design without a card
+    &[data-glass-login-design="minimal"] .o_database_list .card-body {
+        border-top: 1px solid var(--border-strong);
+        padding-top: 24px;
     }
 
     // ---- hero text ----
@@ -264,7 +281,7 @@
     }
     .o_glass_login_hero_in {
         display: var(--lg-hero-in);
-        margin-bottom: 16px;
+        margin-bottom: 0; // the card gap already separates it from the form (BL-085: no dead band)
         h1 {
             font-size: 22px;
             letter-spacing: -.01em;
@@ -284,7 +301,7 @@
         transform: translateX(-50%);
         z-index: 10;
         padding: 6px 14px;
-        border-radius: 999px;
+        border-radius: var(--r-pill);
         background: var(--solid);
         border: 1px solid var(--border-strong);
         box-shadow: var(--shadow);
@@ -333,6 +350,9 @@
         .border-top {
             border-color: var(--border);
         }
+        // split / side: the form never stretches over the whole half or panel (about 380px is the readable measure)
+        --lg-form-max: 380px;
+        .card-body { max-width: var(--lg-form-max); width: 100%; margin-inline: auto; }
         .o_glass_login_brand {
             margin-top: 8px;
             font-size: 15px;
@@ -410,6 +430,13 @@
         .small {
             color: var(--muted);
         }
+        // footer links (Powered by, Manage Databases): quiet, 12px (BL-096)
+        .border-top, .border-top a { font-size: 12px; }
+        .border-top a { color: var(--muted); }
+        // BL-097: the submit button is not clickable while signing in
+        .oe_login_form[aria-busy="true"] .btn-primary { cursor: not-allowed; opacity: .75; }
+        .oe_login_form[aria-busy="true"] .form-control { cursor: not-allowed; }
+
 
         // W13 (BL-048): stock Bootstrap colours that ignore the dark card ("- or -", passkey / provider buttons, dividers, alerts)
         // (.card-body: core's `.card-body .text-muted` rule is !important with a :where/:not selector of specificity 0,5,0)
@@ -435,11 +462,23 @@
                 color: var(--acc);
             }
         }
+        // error (BL-086): the tint and an icon carry the tone, the text stays ink so it keeps AA on both modes; the
+        // message is the same sentence core shows for a wrong login or password, so it never says which one is wrong
         .alert-danger {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin: 0;
+            padding: 10px 12px;
             background: var(--bad-s);
-            color: var(--bad);
-            border-color: var(--bad-s);
+            color: var(--fg);
+            border: 1px solid var(--bad);
+            font-size: 13px;
+            > .fa { margin-top: 2px; color: var(--bad); }
+            > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+            .o_glass_login_reset { display: block; margin-top: 2px; font-weight: 500; text-decoration: underline; }
         }
+        .form-control[aria-invalid="true"] { border-color: var(--bad); }
         .alert-success {
             background: var(--ok-s);
             color: var(--ok);

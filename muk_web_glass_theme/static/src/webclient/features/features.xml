@@ -87,7 +87,7 @@
     <t t-name="muk_web_glass_theme.LangSwitch">
         <div t-if="visible" class="o_glass_lang">
             <Dropdown position="'bottom-end'" menuClass="'o_glass_lang_menu'">
-                <button type="button" class="o_glass_lang_btn" t-att-aria-label="label" t-att-title="label">
+                <button type="button" class="o_glass_lang_btn" t-att-aria-label="accessibleName" t-att-title="label">
                     <span t-esc="badge"/>
                 </button>
                 <t t-set-slot="content">

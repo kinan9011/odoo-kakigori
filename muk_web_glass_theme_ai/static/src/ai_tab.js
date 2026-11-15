@@ -10,8 +10,8 @@ import { AI_FLAGS, API_KEY } from './ai';
 export function aiRows() {
     return [
         ['ai_top', _t('AI button in the top bar'), _t('Opens the AI assistant from anywhere. Hidden while MuK AI shows its own button.')],
-        ['ai_search', _t('AI in the search bar'), _t('Describe a filter in plain words; AI builds the domain.')],
-        ['ai_chatter', _t('Summarise in the chatter'), _t('Summarise sends the record messages to the AI provider. Off by default.')],
+        ['ai_search', _t('AI in the search bar'), _t('Describe a filter in plain words; AI builds the filter.')],
+        ['ai_chatter', _t('Summarize in the chatter'), _t('Summarize sends the record messages to the AI provider. Off by default.')],
         ['ai_discuss', _t('Draft replies in Discuss'), _t('Suggests a reply you can edit before sending.')],
     ];
 }
@@ -119,7 +119,6 @@ registry.category('glass_drawer_tabs').add(
     'ai',
     {
         label: _t('AI'),
-        span: 4,
         component: GlassAiTab,
         keys: [...AI_FLAGS, 'ai_provider_id', 'ai_api_key'],
         valid: (values) => !keyInvalid(values.ai_api_key),

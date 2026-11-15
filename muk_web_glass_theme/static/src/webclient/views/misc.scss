@@ -69,4 +69,40 @@
             color: var(--muted);
         }
     }
+
+    // BL-103: the empty state of a search with a filter (the illustration is a token-coloured icon, not core's mauve image)
+    .o_glass_no_match {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-align: center;
+        pointer-events: auto;
+        color: var(--fg);
+        p { margin: 0; }
+    }
+    .o_glass_no_match_icon {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--acc-soft);
+        color: var(--acc);
+        font-size: calc(22px * var(--fz));
+    }
+    .o_glass_no_match_title { font-size: calc(15px * var(--fz)); font-weight: 600; }
+    .o_glass_no_match_hint { color: var(--muted); }
+    .o_glass_no_match_clear {
+        margin-top: 8px;
+        height: 34px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: var(--btn-r);
+        background: var(--glass-btn-bg);
+        color: var(--glass-btn-fg);
+        font-weight: 600;
+        cursor: pointer;
+        &:focus-visible { @include glass-focus-ring; }
+    }
 }

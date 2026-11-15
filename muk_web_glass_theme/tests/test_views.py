@@ -13,6 +13,8 @@ VIEW_FILES = {
     'bridge.scss', 'calendar.scss', 'chatter.scss', 'control_panel.scss', 'discuss.scss',
     'form.scss', 'kanban.scss', 'list.scss', 'misc.scss', 'settings.scss',
     'chatter_position.js', 'chatter_position.xml',  # W12 (BL-041): the one component of this folder
+    'form_errors.js',  # W14 (BL-084): the text of the invalid-fields toast
+    'empty_search.js', 'empty_search.xml',  # W14 (BL-103): the empty state of a search that matched nothing
 }
 # Blurred chrome surfaces per file (the performance budget: never on repeated rows / cards / messages).
 BLUR_LAYERS = {
@@ -48,7 +50,11 @@ class TestGlassViewSources(TransactionCase):
             text = strip_comments(path.read_text())
             for attr in re.findall(r'\[([a-zA-Z_:-]+)[~|^$*]?=', text):
                 with self.subTest(path=path.name, attr=attr):
-                    self.assertTrue(attr.startswith('data-glass-'), f'attribute selector [{attr}] in {path.name}')
+                    # W14 adds state attributes that are plain ARIA (set by the page's own templates, never by record data)
+                    self.assertTrue(
+                        attr.startswith('data-glass-') or attr in ('aria-busy', 'aria-invalid'),
+                        f'attribute selector [{attr}] in {path.name}',
+                    )
 
     def test_blur_layers_are_chrome_only(self):
         for path in VIEWS.glob('*.scss'):
@@ -113,7 +119,7 @@ class TestGlassViewBundles(HttpCase):
         '--bs-body-color:var(--fg)',
         '--bs-border-color:var(--border-strong)',
         '--mail-Composer-bg:var(--solid)',
-        '.o_data_row{height:46px',
+        '.o_data_row{height:40px',
         '--KanbanGroup-width:300px',
         'padding:28px32px',
         '.o-mail-Form-chatter.o-aside:not(.o-isInFormSheetBg)',

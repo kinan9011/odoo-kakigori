@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- BL-103: an empty result of a search names the filter and offers Clear filters; every other case renders core's helper
+         unchanged (the three branches below are core's, plus ours first). -->
+    <t t-name="muk_web_glass_theme.ActionHelper" t-inherit="web.ActionHelper" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_nocontent_help')]" position="replace">
+            <div class="o_nocontent_help">
+                <div t-if="glassNoMatch" class="o_glass_no_match">
+                    <span class="o_glass_no_match_icon" aria-hidden="true"><i class="fa fa-search"/></span>
+                    <p class="o_glass_no_match_title" t-esc="glassNoMatchText"/>
+                    <p class="o_glass_no_match_hint">Check the spelling or loosen the filter.</p>
+                    <button type="button" class="o_glass_no_match_clear" t-on-click="glassClearFilters">Clear filters</button>
+                </div>
+                <t t-elif="showDefaultHelper">
+                    <p class="o_view_nocontent_empty_folder">
+                        <t t-if="title" t-esc="title"/>
+                        <t t-else="">No data to display</t>
+                    </p>
+                    <p>
+                    <t t-if="description" t-esc="description"/>
+                    <t t-else="">Try to add some records, or make sure that there is no
+                        active filter in the search bar.</t>
+                    </p>
+                </t>
+                <t t-else="">
+                    <t t-out="props.noContentHelp"/>
+                </t>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

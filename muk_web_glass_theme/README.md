@@ -32,7 +32,7 @@ Performance | Security notes | Components, Shell | Tests | Extension point.
   `glass_topbar`, `glass_tabs`, `glass_buttons`, `glass_checkbox`, `glass_radio`,
   `glass_field`, `glass_popup_anim`, `glass_accent_template`, `glass_accent_custom_light/dark`,
   `glass_font_size`, `glass_rec_preview`, `glass_print_preview`, `glass_line_search`,
-  `glass_bookmarks`, `glass_lang_switch`), mirrored on `res.config.settings`
+  `glass_bookmarks`, `glass_lang_switch`), (the classic `glass_*` fields of `res.config.settings` stay for imports; the form shows the Frost theme block instead)
   (the drawer below is the settings UI). Only `base.group_system` can read/write them; every value is
   validated (`@api.constrains`) and re-validated before it is delivered.
 - **Delivery**: `data-glass-*` attributes on `<html>` (static CSS selectors do the rest) and
@@ -44,11 +44,13 @@ Performance | Security notes | Components, Shell | Tests | Extension point.
 
 ## Theme settings drawer
 
-Administrators (`base.group_system`) open a live-preview drawer from the top bar palette
-button, the user menu ("Theme settings") or the "Theme" block of Settings. Tabs: Style
-(layout presets, menu, top bar, tabs, buttons, checkboxes, radios, fields, popup
-animation, feature toggles), Colours (16 templates + custom light/dark hex), Fonts (size scale and 16 families), Branding and Login
-(below) and PWA (below).
+Administrators (`base.group_system`) open a live-preview drawer from the **Appearance** menu of the top bar (next to the
+personal dark mode switch), the user menu ("Theme settings") or the **Frost theme** block of Settings (one row per section,
+searchable by what it contains: Look, Colors, Fonts, Branding, Login page, App install; each opens the drawer on its section).
+Three tabs hold the options: **Look** (sections Shell: look, menu layout, top bar; Controls: tabs, buttons, checkboxes, radios,
+fields, popup animation; Colors: 16 templates, custom light/dark hex, dashboard color; Fonts: size scale and 16 families),
+**Features** (the five company-wide switches) and **Identity** (Branding, Login page and App install, below). The footer counts
+the unsaved changes and Save stays off while there are none. Below 768px the drawer is a bottom sheet.
 
 - **Preview** sets the `data-glass-*` attributes / custom accent on `<html>`; **Cancel**
   (button, close, Escape) restores the snapshot taken when the drawer opened.
@@ -159,7 +161,7 @@ same validated values. Installability was checked in Chrome (`Page.getInstallabi
 
 ## UX extras
 
-Five switches of the **Style** tab (company options, admin only) control the extras; each one appears
+Five switches of the **Features** tab (company options, admin only) control the extras; each one appears
 or disappears at once after *Save*, without a reload. Everything uses core routes and the user's own rights.
 
 | Switch | What it does |
@@ -211,7 +213,7 @@ by this module.
 | Where | What | Who |
 |---|---|---|
 | Theme drawer (palette button) | all options below, live preview, saved with *Save* | system administrators |
-| Settings > General Settings > Theme block | variant and appearance options mirrored on `res.config.settings` | system administrators |
+| Settings > General Settings > Frost theme block | six rows that open the theme drawer on a section | system administrators |
 | User menu | presence, dark mode toggle, sidebar width | every user (own preference) |
 
 Options are **per company** (`res.company.glass_*`, readable and writable only by `base.group_system`); they apply to every
@@ -224,9 +226,9 @@ attributes on `<html>`).
   (light/dark x Clear/Aurora/Graphite x the 16 accent templates x the page background and each blob x glass / card / popup
   surfaces): text and accent text 4.5:1 (also on the 12 % accent tint and on hover tints), accent indicators 3:1;
   `python3 muk_web_glass_theme/tests/contrast.py` prints the report and `tests/test_contrast.py` fails on a regression.
-  A **custom** accent colour (hex) is clamped: the drawer shows an error and disables Save below 4.5:1 and the server
+  A **custom** accent color (hex) is clamped: the drawer shows an error and disables Save below 4.5:1 and the server
   darkens (light mode) or lightens (dark mode) an accent that is too pale or too dark (`contrast_math.clamp_accent`), so a
-  typical mid-tone blue such as `#2f5bd3` is stored as `#284fba` in light mode. The accent text colour is pure black or white,
+  typical mid-tone blue such as `#2f5bd3` is stored as `#284fba` in light mode. The accent text color is pure black or white,
   whichever measures better.
 - **Keyboard**: every control of the shell, the drawer (tabs with arrow keys, `Esc` closes and returns the focus) and the
   login page is reachable and shows a focus ring; the drawer is a labelled modal dialog, switches and tiles expose
@@ -240,7 +242,7 @@ attributes on `<html>`).
   is repaired by `webclient/a11y/a11y.js` (attribute removal and constant labels only, one batch per frame). Not changed: core-owned
   `td-has-header` on list tables and `role=link` kanban cards.
 - **Preferences**: `prefers-reduced-motion` removes the popup animation and transitions, `prefers-reduced-transparency`
-  (and browsers without `backdrop-filter`) switch every glass surface to a solid colour and turn the blobs off.
+  (and browsers without `backdrop-filter`) switch every glass surface to a solid color and turn the blobs off.
 
 ## Performance
 
@@ -264,7 +266,7 @@ backend bundles, which shows as a cold first paint about 100-260 ms later on a l
   whitelist and strict types, all or nothing. Per-user preferences are only core's `sidebar_type` and `lang`. Bookmarks are
   owner-only (record rule and access rights); the dashboard and the AI addon run with the rights of the calling user (no
   `sudo` for data).
-- **Validation before anything reaches CSS, HTML or URLs**: selections are enums, colours `#rrggbb`/`#rgb`, the font size an
+- **Validation before anything reaches CSS, HTML or URLs**: selections are enums, colors `#rrggbb`/`#rgb`, the font size an
   integer 12-16, text options have length caps and no control characters, the help URL is `https://` only. Option values are
   never written into stylesheets: the accent, font and shape options select precompiled rules, the custom accent is set
   through `style.setProperty` after a regex check. Templates only use escaped output (`t-esc`).
@@ -274,10 +276,10 @@ backend bundles, which shows as a cold first paint about 100-260 ms later on a l
   (`/web/glass/login_background`, `/web/glass/pwa/<slot>`), mimetype from the magic bytes, `nosniff` and
   `Content-Security-Policy: default-src 'none'`; they are public by design (login page and app icons).
 - **Known limits** (documented, not code): the public picture routes are `auth=public`, so put a `limit_req` rule for
-  `/web/glass/` in front of them if the server is exposed; the colour editor of `muk_web_colors` is for system administrators
+  `/web/glass/` in front of them if the server is exposed; the color editor of `muk_web_colors` is for system administrators
   and a custom group with access rights on `res.config.settings` but without the Settings group would meet its `AccessError`.
-- The colour settings come from `muk_web_colors`, which validates every value server-side (`#rgb` / `#rrggbb`, else
-  `ValidationError`) and restricts reading, changing and resetting colour assets to `base.group_system`.
+- The color settings come from `muk_web_colors`, which validates every value server-side (`#rgb` / `#rrggbb`, else
+  `ValidationError`) and restricts reading, changing and resetting color assets to `base.group_system`.
 - The audit of the whole branch is in the project notes; the optional AI addon has its own section in its README.
 
 ## Components
@@ -333,13 +335,13 @@ in the answer marks a total that needed a conversion, and the cards then read "c
 answer depends on the user's rights, record rules, companies, language and time zone. `get_data` is `@api.readonly`, the client
 keeps an answer for 30 seconds per period and company set, and a failed call shows a Retry button.
 
-### Dashboard colour
+### Dashboard color
 
-**Colours** tab, section *Dashboard colour* (`glass_accent_custom_dash`, one hex value, empty = follow the accent). It sets the
+**Look > Colors** section, *Dashboard color* (`glass_accent_custom_dash`, one hex value, empty = follow the accent). It sets the
 token `--dash`, used for the date line, the last bar and its label. It is independent of the template and of the two
 custom accents, validated like them (`#rgb` / `#rrggbb`, system administrators only) and made readable per mode at the
 client with the same maths as the accent clamp (`clampAccent`, tests keep it equal to `contrast_math.clamp_accent`), so a
-pale colour shows darker in light mode. `tests/contrast.py` checks the token for every variant, mode and surface.
+pale color shows darker in light mode. `tests/contrast.py` checks the token for every variant, mode and surface.
 
 ## Chatter position
 

@@ -299,16 +299,17 @@ class TestBrandingRendering(HttpCase):
         self.assertIn('name="csrf_token"', html)
 
     def test_title_switch(self):
+        """W14 (BL-096): the tab title names the company instead of "Odoo"; the brand replaces it while the switch is on."""
         html = self._login_html()
-        self.assertEqual(title_of(html), 'Odoo')
+        self.assertEqual(title_of(html), self.company.name)
         self._save({'glass_brand_name': 'Acme', 'glass_debrand': True, 'glass_debrand_title': False})
-        self.assertEqual(title_of(self._login_html()), 'Odoo')
+        self.assertEqual(title_of(self._login_html()), self.company.name)
         self._save({'glass_debrand_title': True})
         self.assertEqual(title_of(self._login_html()), 'Acme')
         self._save({'glass_brand_name': ''})
         self.assertEqual(title_of(self._login_html()), self.company.name)
         self._save({'glass_debrand': False})
-        self.assertEqual(title_of(self._login_html()), 'Odoo')
+        self.assertEqual(title_of(self._login_html()), self.company.name)
 
     def test_brand_is_shown_next_to_the_logo_only_when_debranded(self):
         self._save({'glass_brand_name': 'Acme', 'glass_debrand': False})

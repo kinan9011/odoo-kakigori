@@ -86,11 +86,17 @@
         box-shadow: none;
     }
 
+    // BL-095: the app tiles wrap in centred rows (11 apps no longer leave a ragged second row on the left)
+    .o_glass_launcher_grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        > * { flex: 0 0 #{"min(120px, 30%)"}; }
+    }
     .o_glass_launcher_grid,
     .o_glass_launcher_hits {
         flex: 0 0 100%;
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        &.o_glass_launcher_hits { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
         gap: 6px;
         width: 100%;
         max-width: 980px;
@@ -207,7 +213,7 @@
             height: 32px;
             padding: 0 12px 0 6px;
             border: 1px solid var(--border);
-            border-radius: 999px;
+            border-radius: var(--r-pill);
             background: var(--glass-2);
             color: var(--fg);
             font-size: calc(12.5px * var(--fz));
@@ -215,7 +221,7 @@
             text-decoration: none;
         }
 
-        .o_glass_recent_icon { width: 20px; height: 20px; border-radius: 6px; }
+        .o_glass_recent_icon { width: 20px; height: 20px; border-radius: var(--r-sm); }
     }
 
     .o_glass_launcher_empty {

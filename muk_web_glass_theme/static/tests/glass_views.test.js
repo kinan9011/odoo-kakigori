@@ -80,7 +80,7 @@ defineModels([Item]);
 // ---------------------------------------------------------------------------
 
 test.tags('muk_web_glass_theme');
-test('list view: flat card, 46px rows, no blur on rows, blurred control panel', async () => {
+test('list view: flat card, 40px rows, no blur on rows, blurred control panel', async () => {
     setVariant();
     await mountView({
         type: 'list',
@@ -91,7 +91,7 @@ test('list view: flat card, 46px rows, no blur on rows, blurred control panel', 
     const renderer = queryFirst('.o_list_renderer');
     const rows = queryAll('.o_data_row');
     expect(rows).toHaveLength(3);
-    expect(Math.round(rows[0].getBoundingClientRect().height)).toBe(46);
+    expect(Math.round(rows[0].getBoundingClientRect().height)).toBe(40);
     for (const row of rows) {
         expect(blurOf(row)).toBe('none');
     }

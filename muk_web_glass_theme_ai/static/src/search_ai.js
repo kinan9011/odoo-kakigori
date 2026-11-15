@@ -6,7 +6,7 @@ import { patch } from '@web/core/utils/patch';
 import { useService } from '@web/core/utils/hooks';
 import { SearchBar } from '@web/search/search_bar/search_bar';
 
-import { MAX_SEARCH_TEXT, aiErrorMessage, notifyUnavailable, useGlassAi } from './ai';
+import { MAX_SEARCH_TEXT, notifyAiError, notifyUnavailable, useGlassAi } from './ai';
 
 /**
  * Plain-language search: the text of the search box goes to the server, which asks the model for a domain
@@ -63,7 +63,7 @@ patch(SearchBar.prototype, {
             ]);
             this.resetState();
         } catch (error) {
-            this.glassAiNotification.add(aiErrorMessage(error), { type: 'warning', title: _t('AI search') });
+            notifyAiError(this.glassAiNotification, error, () => this.glassAiSearch());
         } finally {
             this.glassAiState.busy = false;
         }

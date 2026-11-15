@@ -1,18 +1,26 @@
 ``Unreleased``
 --------------
 
+- Refinement (W14): the theme drawer has three tabs (Look, Features, Identity) with sections, an unsaved-changes
+  count and a bottom sheet on phones; Settings has a searchable "Frost theme" block with a row per section; the
+  dashboard has empty, loading and failure states, clickable tiles, one primary figure and a chart that fits its
+  container; AI failures say why (rate limit with seconds, budget, provider down, not set up) and offer Retry;
+  one vocabulary and US spelling in every label; content surfaces are near opaque and popovers solid; the chatter
+  External / Internal buttons are neutral with icons; seven login designs improved, labelled error state, a
+  company name in the tab title; the dark mode switch and theme settings share an Appearance menu; Odoo's
+  placeholder logo no longer shows in the sidebar of staff users; an empty search offers "Clear filters".
 - Accessibility (Lighthouse >= 90 on login, form, list and dashboard): ``<html lang>``
   on the web client and the login page; pinch zoom is allowed again (no
   ``user-scalable=no``) with 16 px fields on touch; one focus ring for every control
-  (also in Windows High Contrast / forced colours, which now has its own rules); the
+  (also in Windows High Contrast / forced colors, which now has its own rules); the
   boundaries of checkboxes, radios, switches and fields reach 3:1; dark login and
   facet chip contrast; Reset Password keeps the DOM tab order, the login has a skip
   target and a password toggle with a state; the revenue chart has a data table; icon
   buttons have names; touch targets are 44 px; the phone menu and the theme drawer
   handle Escape and focus. Adds ``auth_signup`` (core, auto-installed) as a dependency.
 - Added: a chatter position toggle in the chatter header (needs ``muk_web_chatter``;
-  it writes the user's own preference only) and a dashboard colour option in the
-  Colours tab (validated and made readable per mode). The chatter header no longer
+  it writes the user's own preference only) and a dashboard color option in the
+  Colors tab (validated and made readable per mode). The chatter header no longer
   scrolls: Followers, Attachments and Search stay reachable beside the form.
 - Fixed: the header fits at tablet width (the search is an icon below 1100 px),
   the record form keeps two columns, the dashboard groups its tiles as "Selected
@@ -22,7 +30,7 @@
   the record preview, reduced transparency applies to the login page, the preview
   scrim and the dashboard blur, arrow keys follow right-to-left languages, and
   background loads (bookmarks, languages) no longer raise error dialogs.
-- Security: custom accent colours are checked for contrast (drawer and server),
+- Security: custom accent colors are checked for contrast (drawer and server),
   pictures are validated on every write path (create, write, import), the public
   picture routes answer ``304`` before reading the file and no longer disclose a
   write time, the mail footer keeps core translations, the dashboard runs on a

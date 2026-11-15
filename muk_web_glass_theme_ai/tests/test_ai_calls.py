@@ -14,7 +14,8 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase, new_test_user
 
-from odoo.addons.muk_web_glass_theme_ai.models.glass_ai_call import MAX_INFLIGHT, MAX_INFLIGHT_USER, RATE_LIMIT
+from odoo.addons.muk_web_glass_theme_ai.models.glass_ai import GlassAiError
+from odoo.addons.muk_web_glass_theme_ai.models.glass_ai_call import MAX_INFLIGHT, MAX_INFLIGHT_USER, MIN_RETRY, RATE_LIMIT, RATE_WINDOW
 
 MODULE = Path(__file__).parents[1]
 CTX = {'no_reset_password': True, 'mail_notrack': True, 'mail_create_nosubscribe': True}
@@ -629,9 +630,63 @@ class TestGlassAICalls(TransactionCase):
         self.assertEqual(len(re.findall(r'\.sudo\(\)', text)), 2)  # the boolean switch of the active company and of the record's company
         self.assertNotRegex(text, r'with_user\(|SUPERUSER|\.su\b|\.execute\(|safe_eval|\beval\(')
         calls = (MODULE / 'models/glass_ai_call.py').read_text()
-        self.assertEqual(len(re.findall(r'SUPERUSER_ID', calls)), 3)  # import + the two private audit cursors
+        self.assertEqual(len(re.findall(r'SUPERUSER_ID', calls)), 4)  # import + the two private audit cursors + the retry-after read (own rows)
         self.assertNotIn('tools_schema', text)
 
 
 def models_magic() -> set:
     return {'id', 'create_uid', 'create_date', 'write_uid', 'write_date', 'display_name', '__last_update'}
+
+    # -------------------------------------------------------------- W14 (BL-090): typed failures
+
+    def kind(self, error):
+        self.assertIsInstance(error, GlassAiError)
+        return error.context['glass_ai_kind'], error.context['glass_ai_retry_after']
+
+    def test_the_rate_limit_names_its_cause_and_a_bounded_wait(self):
+        with self.provider_replies(reply('ok')):
+            for _n in range(RATE_LIMIT):
+                self.ai().summarise('res.partner', self.partner.id)
+            kind, wait = self.kind(self.refused(lambda: self.ai().summarise('res.partner', self.partner.id)))
+        self.assertEqual(kind, 'rate')
+        self.assertTrue(MIN_RETRY <= wait <= RATE_WINDOW, f'retry_after {wait} must be a bounded number of seconds')
+        # the call that already ran left the window almost whole: the wait is close to a minute, never zero
+        self.assertGreater(wait, 30)
+
+    def test_the_retry_wait_shrinks_as_the_window_moves_and_never_drops_below_the_minimum(self):
+        with self.provider_replies(reply('ok')):
+            for _n in range(RATE_LIMIT):
+                self.ai().summarise('res.partner', self.partner.id)
+        self.env.cr.execute(
+            "UPDATE glass_ai_call SET create_date = %s WHERE user_id = %s", (fields.Datetime.now() - timedelta(seconds=57), self.employee.id)
+        )
+        self.env.invalidate_all()
+        wait = self.env['glass.ai.call'].with_user(self.employee)._glass_retry_after()
+        self.assertEqual(wait, MIN_RETRY, '3 seconds left in the window still tells the person to wait the minimum')
+
+    def test_every_other_refusal_carries_its_own_kind(self):
+        self.set_company(glass_ai_chatter=False)
+        self.assertEqual(self.kind(self.refused(lambda: self.ai().summarise('res.partner', self.partner.id)))[0], 'off')
+        self.set_company(glass_ai_chatter=True)
+        with patch.object(type(self.provider), '_can_serve', return_value=False):
+            self.assertEqual(self.kind(self.refused(lambda: self.ai().summarise('res.partner', self.partner.id)))[0], 'unavailable')
+        with self.provider_replies(RuntimeError('boom ' + KEY)):
+            error = self.refused(lambda: self.ai().summarise('res.partner', self.partner.id))
+        self.assertEqual(self.kind(error), ('failed', 0))
+        self.assertNotIn(KEY, str(error), 'the vendor text never reaches the person')
+        with patch.object(
+            type(self.env['muk_ai.usage']), '_check_budget', autospec=True, side_effect=UserError('Your monthly AI budget of $12 is used up.')
+        ), self.provider_replies(reply('x')):
+            error = self.refused(lambda: self.ai().summarise('res.partner', self.partner.id))
+        self.assertEqual(self.kind(error)[0], 'budget')
+        self.assertNotIn('$12', str(error), 'ordinary users never see the amount')
+
+    def test_a_non_internal_user_still_gets_an_access_error_not_a_typed_one(self):
+        with self.assertRaises(AccessError):
+            self.ai(self.portal).summarise('res.partner', self.partner.id)
+
+    def test_the_typed_context_is_only_a_word_and_a_number(self):
+        error = GlassAiError('text', 'rate', 7)
+        self.assertEqual(error.context, {'glass_ai_kind': 'rate', 'glass_ai_retry_after': 7})
+        self.assertEqual(str(error), 'text')
+

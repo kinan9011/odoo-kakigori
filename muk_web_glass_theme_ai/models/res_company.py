@@ -20,10 +20,10 @@ class ResCompany(models.Model):
 
     _inherit = 'res.company'
 
-    glass_ai_top = fields.Boolean(default=AI_DEFAULTS['glass_ai_top'], string='AI Button in the Top Bar', groups='base.group_system')
-    glass_ai_search = fields.Boolean(default=AI_DEFAULTS['glass_ai_search'], string='AI in the Search Bar', groups='base.group_system')
-    glass_ai_chatter = fields.Boolean(default=AI_DEFAULTS['glass_ai_chatter'], string='Summarise in the Chatter', groups='base.group_system')
-    glass_ai_discuss = fields.Boolean(default=AI_DEFAULTS['glass_ai_discuss'], string='Draft Replies in Discuss', groups='base.group_system')
+    glass_ai_top = fields.Boolean(default=AI_DEFAULTS['glass_ai_top'], string='AI button in the top bar', help='Adds an AI button to the top bar. Hidden while MuK AI shows its own button.', groups='base.group_system')
+    glass_ai_search = fields.Boolean(default=AI_DEFAULTS['glass_ai_search'], string='AI in the search bar', help='Lets people describe a filter in plain words.', groups='base.group_system')
+    glass_ai_chatter = fields.Boolean(default=AI_DEFAULTS['glass_ai_chatter'], string='Summarize in the chatter', help='Adds a Summarize button to the chatter. It sends the record messages to the AI provider.', groups='base.group_system')
+    glass_ai_discuss = fields.Boolean(default=AI_DEFAULTS['glass_ai_discuss'], string='Draft replies in Discuss', help='Adds a button to Discuss that suggests a reply the person can edit before sending.', groups='base.group_system')
 
     # ----------------------------------------------------------
     # Helper

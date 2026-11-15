@@ -1,9 +1,12 @@
-import { Component } from '@odoo/owl';
+import { Component, onMounted, onWillUnmount, useRef, useState } from '@odoo/owl';
 
 import { _t } from '@web/core/l10n/translation';
 
 export const CHART_WIDTH = 400;
 export const CHART_HEIGHT = 200;
+const { DateTime } = luxon;
+export const MIN_WIDTH = 240;
+export const MAX_BAR = 24; // BL-088: the spec bar, not the 44px of the fixed 400px picture
 const LABEL_ROOM = 18; // room under the bars for the week label
 const VALUE_ROOM = 16; // room above the tallest bar for its value
 
@@ -16,6 +19,15 @@ export function compactValue(value) {
     return String(Math.round(number));
 }
 
+/** "Nov 9" from the week start the server sends (an ISO day), else the week number. */
+export function dateLabel(bar) {
+    const start = bar?.start;
+    if (typeof start === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(start)) {
+        return DateTime.fromISO(start).toLocaleString({ month: 'short', day: 'numeric' });
+    }
+    return `W${Number(bar?.week) || ''}`;
+}
+
 /**
  * Geometry of the bars (pure): one slot per bar, height relative to the tallest, the last bar is the
  * current week. Negative or non-numeric values count as 0.
@@ -25,7 +37,7 @@ export function chartLayout(bars, width = CHART_WIDTH, height = CHART_HEIGHT) {
     const values = list.map((bar) => Math.max(Number(bar?.value) || 0, 0));
     const max = Math.max(...values, 0);
     const slot = list.length ? width / list.length : width;
-    const barWidth = Math.min(slot * 0.62, 44);
+    const barWidth = Math.min(slot * 0.62, MAX_BAR);
     const room = height - LABEL_ROOM - VALUE_ROOM;
     return list.map((bar, index) => {
         const h = max ? Math.max(Math.round((values[index] / max) * room), values[index] ? 2 : 0) : 0;
@@ -39,6 +51,8 @@ export function chartLayout(bars, width = CHART_WIDTH, height = CHART_HEIGHT) {
             last: index === list.length - 1,
             value: compactValue(values[index]),
             label: `W${Number(bar?.week) || ''}`,
+            dateLabel: dateLabel(bar),
+            showLabel: slot >= 44 || (list.length - 1 - index) % 2 === 0, // crowded: every second label, the last one always
         };
     });
 }
@@ -55,8 +69,24 @@ export class GlassBarChart extends Component {
         formatValue: { type: Function, optional: true },
     };
 
+    setup() {
+        this.wrap = useRef('wrap');
+        this.size = useState({ width: 0 });
+        // the picture is drawn at the width of its container (1 unit = 1 px), so its text keeps the font size
+        onMounted(() => {
+            const el = this.wrap.el;
+            const measure = () => (this.size.width = Math.round(el?.clientWidth || 0));
+            measure();
+            if (el && typeof ResizeObserver !== 'undefined') {
+                this.observer = new ResizeObserver(measure);
+                this.observer.observe(el);
+            }
+        });
+        onWillUnmount(() => this.observer?.disconnect());
+    }
+
     get width() {
-        return CHART_WIDTH;
+        return this.size.width >= MIN_WIDTH ? this.size.width : CHART_WIDTH;
     }
 
     get height() {
@@ -64,7 +94,7 @@ export class GlassBarChart extends Component {
     }
 
     get layout() {
-        return chartLayout(this.props.bars);
+        return chartLayout(this.props.bars, this.width);
     }
 
     get labelY() {

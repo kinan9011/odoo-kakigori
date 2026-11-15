@@ -2,7 +2,7 @@ import { _t } from '@web/core/l10n/translation';
 import { useService } from '@web/core/utils/hooks';
 import { registerComposerAction } from '@mail/core/common/composer_actions';
 
-import { aiErrorMessage, appendText, glassAiOn } from './ai';
+import { appendText, glassAiOn, notifyAiError } from './ai';
 
 /**
  * Put `text` into the composer. A draft is only inserted (after what is already written): it is never
@@ -19,6 +19,28 @@ export function insertDraft(composer, textarea, text) {
     }
 }
 
+async function draftReply({ composer, owner }) {
+    const thread = composer.targetThread;
+    if (!thread || thread.model !== 'discuss.channel' || owner.glassAiBusy) {
+        return;
+    }
+    owner.glassAiBusy = true;
+    try {
+        const answer = await owner.glassAiOrm.call('glass.ai', 'draft_reply', [thread.id]);
+        if (typeof answer?.text !== 'string' || !answer.text) {
+            throw new Error('unexpected answer');
+        }
+        insertDraft(composer, owner.ref?.el, answer.text);
+        owner.glassAiNotification.add(_t('AI draft inserted. Read it and edit it before you send.'), {
+            type: 'info',
+        });
+    } catch (error) {
+        notifyAiError(owner.glassAiNotification, error, () => draftReply({ composer, owner }));
+    } finally {
+        owner.glassAiBusy = false;
+    }
+}
+
 registerComposerAction('glass-ai-draft', {
     condition: ({ composer }) =>
         !composer.message && composer.targetThread?.model === 'discuss.channel' && glassAiOn('ai_discuss'),
@@ -28,26 +50,6 @@ registerComposerAction('glass-ai-draft', {
         owner.glassAiOrm = useService('orm');
         owner.glassAiNotification = useService('notification');
     },
-    async onSelected({ composer, owner }) {
-        const thread = composer.targetThread;
-        if (!thread || thread.model !== 'discuss.channel' || owner.glassAiBusy) {
-            return;
-        }
-        owner.glassAiBusy = true;
-        try {
-            const answer = await owner.glassAiOrm.call('glass.ai', 'draft_reply', [thread.id]);
-            if (typeof answer?.text !== 'string' || !answer.text) {
-                throw new Error('unexpected answer');
-            }
-            insertDraft(composer, owner.ref?.el, answer.text);
-            owner.glassAiNotification.add(_t('AI draft inserted. Read it and edit it before you send.'), {
-                type: 'info',
-            });
-        } catch (error) {
-            owner.glassAiNotification.add(aiErrorMessage(error), { type: 'warning', title: _t('AI draft') });
-        } finally {
-            owner.glassAiBusy = false;
-        }
-    },
+    onSelected: draftReply,
     sequenceQuick: 26,
 });

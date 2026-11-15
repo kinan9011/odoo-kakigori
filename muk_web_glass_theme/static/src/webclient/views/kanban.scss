@@ -12,6 +12,20 @@
         --KanbanGroup-max-width: 300px;
         gap: 10px;
         padding-bottom: 6px;
+        padding-inline-end: 44px; // BL-099: room for the fade, so the last column is never under it
+
+        // BL-099: a fade on the end edge says the board scrolls (a thin scrollbar was the only hint)
+        &::after {
+            content: "";
+            position: sticky;
+            inset-inline-end: 0;
+            flex: none;
+            align-self: stretch;
+            width: 40px;
+            margin-inline-start: -50px;
+            background: linear-gradient(to left, var(--bg), transparent);
+            pointer-events: none;
+        }
 
         .o_kanban_group {
             flex: none;
@@ -21,8 +35,8 @@
             gap: 8px;
             border: 1px solid var(--border);
             border-radius: calc(var(--r) + 4px);
-            background: var(--glass-2);
-
+            // BL-080: a quiet tint behind solid cards (the cards carry the content)
+            background: color-mix(in oklch, var(--solid) 55%, transparent);
         }
     }
 
@@ -47,7 +61,7 @@
             display: grid;
             place-items: center;
             border: 0;
-            border-radius: 6px;
+            border-radius: var(--r-sm);
             background: transparent;
             color: var(--muted);
             &:hover {
@@ -62,7 +76,7 @@
     .o_column_progress {
         height: 6px;
         margin: 0 2px 4px;
-        border-radius: 3px;
+        border-radius: var(--r-xs);
         overflow: hidden;
         background: var(--hover);
         gap: 2px;

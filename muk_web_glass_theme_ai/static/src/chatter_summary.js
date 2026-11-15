@@ -12,7 +12,7 @@ import { noticeSeen, rememberNotice, SUMMARY_CHARS, SUMMARY_MESSAGES } from './p
 import { GlassAiResult } from './result_dialog';
 
 /**
- * "Summarise" of the chatter: the server summarises the messages the user can read; shown escaped, labelled AI. The
+ * "Summarize" of the chatter: the server summarises the messages the user can read; shown escaped, labelled AI. The
  * first use per person opens a notice (what leaves the instance, how much) and sends nothing until it is confirmed.
  */
 patch(Chatter.prototype, {
@@ -26,8 +26,8 @@ patch(Chatter.prototype, {
         this.glassAiAction = useService('action');
     },
 
-    /** Shown while the company switch is on, also without a provider (then as "unavailable", see `glassAiSummariseReady`). */
-    get glassAiSummariseVisible() {
+    /** Shown while the company switch is on, also without a provider (then as "unavailable", see `glassAiSummarizeReady`). */
+    get glassAiSummarizeVisible() {
         const thread = this.state.thread;
         return (
             this.glassAiOn.enabled('ai_chatter') &&
@@ -37,21 +37,21 @@ patch(Chatter.prototype, {
         );
     },
 
-    get glassAiSummariseReady() {
+    get glassAiSummarizeReady() {
         return this.glassAiOn.ready();
     },
 
-    get glassAiSummariseTitle() {
-        return this.glassAiSummariseReady
-            ? _t('Summarise with AI: sends the recent messages of this record to the AI provider')
+    get glassAiSummarizeTitle() {
+        return this.glassAiSummarizeReady
+            ? _t('Summarize with AI: sends the recent messages of this record to the AI provider')
             : _t('AI is not set up yet. Ask an administrator.');
     },
 
-    async glassAiSummarise() {
-        if (this.glassAiState.busy || this.glassAiNoticeOpen || !this.glassAiSummariseVisible) {
+    async glassAiSummarize() {
+        if (this.glassAiState.busy || this.glassAiNoticeOpen || !this.glassAiSummarizeVisible) {
             return;
         }
-        if (!this.glassAiSummariseReady) {
+        if (!this.glassAiSummarizeReady) {
             notifyUnavailable(this.glassAiNotification, this.glassAiAction, _t('AI summary'));
             return;
         }
@@ -65,10 +65,10 @@ patch(Chatter.prototype, {
             {
                 title: _t('Send the messages to the AI provider?'),
                 body: _t(
-                    'Summarise sends up to the last %(messages)s messages (%(chars)s characters) of this record that you can read to the AI provider your administrator set up. The theme stores nothing, and the call is logged without its content.',
+                    'Summarize sends up to the last %(messages)s messages (%(chars)s characters) of this record that you can read to the AI provider your administrator set up. The theme stores nothing, and the call is logged without its content.',
                     { messages: SUMMARY_MESSAGES, chars: SUMMARY_CHARS.toLocaleString('en-US') }
                 ),
-                confirmLabel: _t('Summarise'),
+                confirmLabel: _t('Summarize'),
                 confirm: () => {
                     rememberNotice(user.userId);
                     this.glassAiOpenResult();

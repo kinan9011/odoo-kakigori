@@ -40,7 +40,7 @@ Configuration
 =============
 
 System administrators open the theme drawer with the palette button of the top
-bar (or "Theme settings" in the user menu). The tabs are Style, Colours, Fonts,
+bar (or "Theme settings" in the user menu). The tabs are Style, Colors, Fonts,
 Branding, Login, PWA and (with the optional AI addon) AI. Changes are previewed
 live and saved per company.
 

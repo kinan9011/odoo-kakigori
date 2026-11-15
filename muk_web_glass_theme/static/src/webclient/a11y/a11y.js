@@ -136,6 +136,23 @@ export function repairAria(root = document) {
             el.setAttribute('aria-label', _t('Filter'));
         }
     }
+    // W14 (BL-084): an invalid field says so to assistive technology (the red border alone is colour); the description is a
+    // constant. `data-glass-invalid` marks what this repair set, so it can be taken back when the field becomes valid.
+    for (const el of all('.o_field_widget.o_field_invalid')) {
+        const input = el.matches('input, textarea, select') ? el : el.querySelector('input, textarea, select');
+        if (input) {
+            input.setAttribute('aria-invalid', 'true');
+            input.setAttribute('aria-description', el.classList.contains('o_required_modifier') ? _t('This field is required') : _t('This value is not valid'));
+            input.dataset.glassInvalid = '1';
+        }
+    }
+    for (const el of all('[data-glass-invalid]')) {
+        if (!el.closest('.o_field_invalid')) {
+            el.removeAttribute('aria-invalid');
+            el.removeAttribute('aria-description');
+            delete el.dataset.glassInvalid;
+        }
+    }
     // images without alt text are decorative here (the name is the text next to them)
     for (const el of all('.o_web_client img:not([alt])')) {
         el.setAttribute('alt', '');
@@ -173,7 +190,10 @@ registry.category('services').add('glass_a11y', {
         const observer = new MutationObserver((records) => {
             for (const record of records) {
                 if (record.type === 'attributes') {
-                    queue.add(record.target);
+                    // a class change matters only for the field validity marker (cheap test, classes change all the time)
+                    if (record.attributeName !== 'class' || record.target.matches?.('.o_field_widget')) {
+                        queue.add(record.target);
+                    }
                 } else {
                     for (const node of record.addedNodes) {
                         if (node.nodeType === Node.ELEMENT_NODE) {
@@ -188,7 +208,7 @@ registry.category('services').add('glass_a11y', {
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ['aria-selected', 'aria-label', 'aria-expanded', 'aria-autocomplete', 'role'],
+            attributeFilter: ['aria-selected', 'aria-label', 'aria-expanded', 'aria-autocomplete', 'role', 'class'],
         });
         queue.add(document.body);
         schedule();

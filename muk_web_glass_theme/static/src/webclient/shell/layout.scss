@@ -52,7 +52,7 @@
                     width: 22px;
                     height: 22px;
                     margin: 0;
-                    border-radius: 6px;
+                    border-radius: var(--r-sm);
                     object-fit: contain;
                 }
             }
@@ -253,7 +253,7 @@
     .o_glass_panel_icon {
         width: 20px;
         height: 20px;
-        border-radius: 5px;
+        border-radius: var(--r-xs);
         object-fit: contain;
     }
 

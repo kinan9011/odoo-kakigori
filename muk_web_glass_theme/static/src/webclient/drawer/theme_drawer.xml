@@ -13,22 +13,24 @@
     </t>
 
     <t t-name="muk_web_glass_theme.ThemeDrawer">
+        <!-- BL-102: on phones the drawer is a sheet; a tap outside it is Cancel (the same path as Esc) -->
+        <div class="o_glass_drawer_backdrop d-print-none" aria-hidden="true" t-on-click="cancel"/>
         <aside class="o_glass_drawer d-print-none" t-ref="root" role="dialog" t-att-aria-modal="isModal ? 'true' : false"
             aria-labelledby="o_glass_drawer_title" aria-describedby="o_glass_drawer_sub" tabindex="-1">
             <header class="o_glass_drawer_head">
                 <div class="o_glass_drawer_titles">
-                    <h2 id="o_glass_drawer_title" class="o_glass_drawer_title">Theme Settings</h2>
+                    <h2 id="o_glass_drawer_title" class="o_glass_drawer_title">Theme settings</h2>
                     <span id="o_glass_drawer_sub" class="o_glass_drawer_sub" t-esc="subtitle"/>
                 </div>
                 <button type="button" class="o_glass_drawer_close" aria-label="Close" title="Close" t-on-click="cancel">
                     <i class="oi oi-close" aria-hidden="true"/>
                 </button>
             </header>
+            <span class="o_glass_drawer_handle" aria-hidden="true"/>
 
             <div class="o_glass_drawer_tabs" role="tablist" aria-label="Theme settings sections" t-on-keydown="onTabKeydown">
                 <button t-foreach="tabs" t-as="tab" t-key="tab.id" type="button" role="tab"
                     class="o_glass_drawer_tab"
-                    t-attf-style="grid-column: span {{ tab.span }}"
                     t-att-id="'o_glass_tab_' + tab.id"
                     t-att-aria-selected="state.tab === tab.id ? 'true' : 'false'"
                     t-att-aria-controls="state.tab === tab.id ? 'o_glass_panel_' + tab.id : false"
@@ -37,16 +39,26 @@
                     <t t-esc="tab.label"/>
                 </button>
             </div>
+            <!-- second row: the sections of Look and Identity (BL-072) -->
+            <div t-if="subSections.length" class="o_glass_drawer_sections" role="group" aria-label="Section">
+                <button t-foreach="subSections" t-as="sub" t-key="sub[0]" type="button" class="o_glass_drawer_section_btn"
+                    t-att-data-section="sub[0]"
+                    t-att-aria-pressed="view === sub[0] ? 'true' : 'false'"
+                    t-on-click="() => this.setSection(sub[0])">
+                    <t t-esc="sub[1]"/>
+                </button>
+            </div>
 
             <div class="o_glass_drawer_body" role="tabpanel"
                 t-att-id="'o_glass_panel_' + state.tab" t-att-aria-labelledby="'o_glass_tab_' + state.tab">
 
-                <!-- Style -->
-                <t t-if="state.tab === 'style'">
-                    <section t-foreach="sections" t-as="section" t-key="section.key" class="o_glass_drawer_section"
+                <!-- Look > Shell and Controls -->
+                <t t-if="view === 'shell' or view === 'controls'">
+                    <section t-foreach="view === 'shell' ? shellSections : controlSections" t-as="section" t-key="section.key" class="o_glass_drawer_section"
                         t-att-aria-labelledby="'o_glass_sec_' + section.key">
                         <h3 class="o_glass_drawer_label" t-att-id="'o_glass_sec_' + section.key" t-esc="section.title"/>
-                        <div class="o_glass_tiles" role="group" t-attf-style="--glass-cols: {{ section.cols }}"
+                        <div class="o_glass_tiles" role="group" t-att-class="{ o_glass_tiles_5: section.cols === 5 }"
+                            t-attf-style="--glass-cols: {{ section.cols }}"
                             t-att-aria-labelledby="'o_glass_sec_' + section.key">
                             <button t-foreach="section.options" t-as="opt" t-key="opt[0]" type="button"
                                 class="o_glass_tile"
@@ -59,6 +71,11 @@
                             </button>
                         </div>
                     </section>
+                </t>
+
+                <!-- Features: company-wide switches (BL-072) -->
+                <t t-elif="view === 'features'">
+                    <p class="o_glass_drawer_hint">These switches apply to every user of <b t-esc="companyName"/>. Dark mode and bookmarks are personal: each person sets their own.</p>
                     <div class="o_glass_drawer_toggles">
                         <div t-foreach="toggles" t-as="toggle" t-key="toggle.key" class="o_glass_toggle">
                             <div class="form-check form-switch">
@@ -75,10 +92,10 @@
                     </div>
                 </t>
 
-                <!-- Colours -->
-                <t t-elif="state.tab === 'colours'">
+                <!-- Look > Colors -->
+                <t t-elif="view === 'colors'">
                     <section class="o_glass_drawer_section">
-                        <h3 class="o_glass_drawer_label" id="o_glass_sec_templates">Colour templates</h3>
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_templates">Color templates</h3>
                         <div class="o_glass_swatches" role="group" aria-labelledby="o_glass_sec_templates">
                             <button t-foreach="templates" t-as="tpl" t-key="tpl.id" type="button"
                                 class="o_glass_tile o_glass_swatch"
@@ -97,7 +114,7 @@
                     </section>
                     <section class="o_glass_drawer_section o_glass_custom">
                         <div class="o_glass_custom_head">
-                            <h3 class="o_glass_drawer_label">Custom colours</h3>
+                            <h3 class="o_glass_drawer_label">Custom colors</h3>
                             <span t-if="customOn" class="o_glass_chip">In use</span>
                         </div>
                         <div t-foreach="customRows" t-as="row" t-key="row.mode" class="o_glass_custom_row">
@@ -116,11 +133,11 @@
                             <span t-if="hexError(row.mode)" class="o_glass_hex_error" role="alert"
                                 t-att-id="'o_glass_hex_err_' + row.mode" t-esc="hexError(row.mode)"/>
                         </div>
-                        <p class="o_glass_drawer_hint">Picking a custom colour overrides the template. Click a template to go back.</p>
+                        <p class="o_glass_drawer_hint">Picking a custom color overrides the template. Click a template to go back.</p>
                     </section>
                     <section class="o_glass_drawer_section o_glass_custom o_glass_dash_colour">
                         <div class="o_glass_custom_head">
-                            <h3 class="o_glass_drawer_label" id="o_glass_sec_dash">Dashboard colour</h3>
+                            <h3 class="o_glass_drawer_label" id="o_glass_sec_dash">Dashboard color</h3>
                             <span t-if="state.draft.accent_custom_dash" class="o_glass_chip">In use</span>
                         </div>
                         <div class="o_glass_custom_row">
@@ -141,12 +158,12 @@
                             <span t-if="hexError('dash')" class="o_glass_hex_error" role="alert"
                                 id="o_glass_hex_err_dash" t-esc="hexError('dash')"/>
                         </div>
-                        <p class="o_glass_drawer_hint">Colours the date and the last bar on the dashboard. Empty follows the accent. It is adjusted per light and dark mode so it stays readable.</p>
+                        <p class="o_glass_drawer_hint">Sets the color of the date and of the current week on the dashboard. Empty follows the accent. It is adjusted per light and dark mode so it stays readable.</p>
                     </section>
                 </t>
 
                 <!-- Fonts (W7): bundled families + size scale -->
-                <t t-elif="state.tab === 'fonts'">
+                <t t-elif="view === 'fonts'">
                     <section class="o_glass_drawer_section">
                         <h3 class="o_glass_drawer_label" id="o_glass_sec_family">Font</h3>
                         <div class="o_glass_fonts" role="group" aria-labelledby="o_glass_sec_family">
@@ -179,7 +196,7 @@
                 </t>
 
                 <!-- Branding (W6) -->
-                <t t-elif="state.tab === 'branding'">
+                <t t-elif="view === 'branding'">
                     <p class="o_glass_drawer_hint">Applies to <b t-esc="companyName"/>. Switch company to brand another one. Debranding is cosmetic only: it does not hide anything security relevant.</p>
                     <div class="o_glass_toggle">
                         <div class="form-check form-switch">
@@ -245,8 +262,8 @@
                 </t>
 
                 <!-- Login (W6) -->
-                <t t-elif="state.tab === 'login'">
-                    <p class="o_glass_drawer_hint">Applies to the login, sign-up and password reset pages of the default company. The preview shows the saved settings.</p>
+                <t t-elif="view === 'login'">
+                    <p class="o_glass_drawer_hint">Applies to the login, sign-up and password reset pages of the default company. Preview opens the page as last saved, so save first to see your changes.</p>
                     <section class="o_glass_drawer_section">
                         <h3 class="o_glass_drawer_label" id="o_glass_sec_login_design">Design</h3>
                         <div class="o_glass_tiles" role="group" style="--glass-cols: 3" aria-labelledby="o_glass_sec_login_design">
@@ -275,7 +292,7 @@
                         </div>
                         <div t-if="state.draft.login_bg === 'picture'" class="o_glass_upload">
                             <div class="o_glass_upload_body">
-                                <span class="o_glass_drawer_hint">PNG, JPEG or WEBP, 2 MB at most (re-encoded on save, never SVG). Without a picture the login page uses Aurora. <t t-if="state.fileNames.login_bg_image">New: <b t-esc="state.fileNames.login_bg_image"/> (saved with Save)</t><t t-elif="hasPicture('login_bg_image')">A picture is set.</t></span>
+                                <span class="o_glass_drawer_hint">PNG, JPEG or WEBP, 2 MB at most (re-encoded on save, never SVG). Without a picture the login page shows soft blobs until you upload one. <t t-if="state.fileNames.login_bg_image">New: <b t-esc="state.fileNames.login_bg_image"/> (saved with Save)</t><t t-elif="hasPicture('login_bg_image')">A picture is set.</t></span>
                                 <div class="o_glass_upload_actions">
                                     <label class="o_glass_upload_btn" for="o_glass_file_login_bg_image">Upload picture</label>
                                     <input type="file" id="o_glass_file_login_bg_image" class="o_glass_file" accept="image/png,image/jpeg,image/webp"
@@ -302,7 +319,7 @@
                         <span class="o_glass_drawer_hint">Plain text; markup is shown as typed.</span>
                     </section>
                     <section class="o_glass_drawer_section">
-                        <h3 class="o_glass_drawer_label" id="o_glass_sec_login_mode">Colours</h3>
+                        <h3 class="o_glass_drawer_label" id="o_glass_sec_login_mode">Color mode</h3>
                         <div class="o_glass_chips" role="group" aria-labelledby="o_glass_sec_login_mode">
                             <button t-foreach="login.modes" t-as="opt" t-key="opt[0]" type="button"
                                 class="o_glass_tile o_glass_chip_btn"
@@ -330,7 +347,7 @@
                 </t>
 
                 <!-- Progressive Web App (W7) -->
-                <t t-elif="state.tab === 'pwa'">
+                <t t-elif="view === 'pwa'">
                     <p class="o_glass_drawer_hint">The app people install from their browser (Install App in the user menu). Applies to <b t-esc="companyName"/>.</p>
                     <section class="o_glass_drawer_section">
                         <label class="o_glass_drawer_label" for="o_glass_pwa_name">App name</label>
@@ -370,8 +387,8 @@
                         </div>
                     </section>
                     <section class="o_glass_drawer_section o_glass_custom">
-                        <h3 class="o_glass_drawer_label">Colours</h3>
-                        <div t-foreach="pwa.colours" t-as="row" t-key="row[0]" class="o_glass_custom_row">
+                        <h3 class="o_glass_drawer_label">Colors</h3>
+                        <div t-foreach="pwa.colors" t-as="row" t-key="row[0]" class="o_glass_custom_row">
                             <label class="o_glass_custom_label" t-att-for="'o_glass_color_' + row[0]" t-esc="row[1]"/>
                             <span class="o_glass_pwa_hex" t-esc="state.draft[row[0]]"/>
                             <input type="color" class="o_glass_color" t-att-id="'o_glass_color_' + row[0]"
@@ -415,38 +432,36 @@
             <div t-if="state.error" class="o_glass_drawer_error" role="alert" t-esc="state.error"/>
 
             <footer class="o_glass_drawer_foot">
-                <button type="button" class="o_glass_drawer_reset" t-on-click="reset">Reset to preset</button>
+                <button type="button" class="o_glass_drawer_reset" t-on-click="reset" t-att-title="resetHelp"><t t-esc="resetLabel"/></button>
                 <span class="o_glass_drawer_spacer"/>
-                <button type="button" class="o_glass_drawer_save" t-att-disabled="!canSave" t-on-click="save">Save</button>
+                <span class="o_glass_drawer_dirty" role="status" t-att-class="{ o_glass_dirty_on: dirtyCount > 0 }">
+                    <i class="o_glass_dirty_dot" aria-hidden="true"/><t t-esc="dirtyText"/>
+                </span>
+                <button type="button" class="o_glass_drawer_save" t-att-disabled="!canSave or dirtyCount === 0" t-on-click="save">Save</button>
                 <button type="button" class="o_glass_drawer_cancel" t-on-click="cancel">Cancel</button>
             </footer>
         </aside>
     </t>
 
-    <!-- Systray button (administrators only) -->
+    <!-- Row of the Appearance menu (administrators only) -->
     <t t-name="muk_web_glass_theme.ThemeButton">
         <div class="o_glass_theme_toggle">
-            <button type="button" class="o_glass_dark_btn o_glass_theme_btn" t-att-aria-label="label" t-att-title="label"
+            <button type="button" class="o_glass_theme_btn o_glass_appearance_row" t-att-aria-label="label" t-att-title="label"
                 aria-haspopup="dialog" t-on-click="onClick">
                 <i class="fa fa-paint-brush" aria-hidden="true"/>
+                <span class="o_glass_appearance_text">
+                    <span class="o_glass_appearance_name" aria-hidden="true">Theme settings</span>
+                    <span class="o_glass_appearance_scope" aria-hidden="true">For all users</span>
+                </span>
             </button>
         </div>
     </t>
 
-    <!-- Settings "Theme" card -->
+    <!-- Settings "Frost theme" rows: one button per drawer section (the label and help come from the <setting> of the view) -->
     <t t-name="muk_web_glass_theme.ThemeSettings">
-        <Setting addLabel="false">
-            <div class="o_glass_theme_card">
-                <span class="o_glass_theme_card_icon" aria-hidden="true"><i class="fa fa-paint-brush"/></span>
-                <div class="o_glass_theme_card_text">
-                    <div class="o_glass_theme_card_title">Theme</div>
-                    <div class="o_glass_theme_card_desc">Layout, colours, fonts, branding, login page and app install options for every user.</div>
-                </div>
-                <button type="button" class="btn btn-primary o_glass_theme_open" t-on-click="onOpen">
-                    <i class="fa fa-paint-brush me-1" aria-hidden="true"/>Open theme settings
-                </button>
-            </div>
-        </Setting>
+        <button type="button" class="btn btn-link o_glass_theme_open" t-on-click="onOpen">
+            <i class="fa fa-paint-brush me-1" aria-hidden="true"/><t t-esc="label"/>
+        </button>
     </t>
 
 </templates>

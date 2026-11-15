@@ -781,6 +781,7 @@ test('language switch: lists active languages, writes the own lang and reloads',
     await mountWithCleanup(GlassLangSwitch);
     await animationFrame();
     expect('.o_glass_lang_btn').toHaveText('EN');
+    expect('.o_glass_lang_btn').toHaveAttribute('aria-label', 'EN, Language'); // the visible text is part of the name
     await contains('.o_glass_lang_btn').click();
     expect('.o_glass_lang_menu .dropdown-item').toHaveCount(2);
     expect('.o_glass_lang_menu img').toHaveCount(0);

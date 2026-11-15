@@ -7,7 +7,7 @@ installing this addon adds the AI touch points of the design on top of **MuK AI 
 |---|---|
 | Top-bar AI button | Opens the MuK AI chat. It hides itself while MuK AI shows its own systray button, so the bar has one AI icon; the switch stays the manual off. |
 | AI chip in the search bar | Turns plain words into a filter. The model proposes a domain, the **server validates it** (allowed operators and fields, the user's own field access, size limits) and the client applies it as an ordinary filter. |
-| "Summarise" in the chatter | Summarises the messages of the record that the user can read. The first use asks once (per person and browser) before anything is sent. The answer offers Copy, Add as internal note (fills the note composer, never posts), Regenerate and Stop. |
+| "Summarize" in the chatter | Summarizes the messages of the record that the user can read. The first use asks once (per person and browser) before anything is sent. The answer offers Copy, Add as internal note (fills the note composer, never posts), Regenerate and Stop. |
 | Reply draft in Discuss | Drafts a reply into the composer. It is never sent automatically. |
 | **AI** tab of the theme drawer | The four switches (company level), the provider and a write-only API key field. |
 
@@ -26,7 +26,7 @@ provider of MuK AI) and a write-only API key field (**Remove the stored key** cl
 default because it sends the record messages (internal notes and incoming e-mails included) to the provider; the search
 sends only the typed request and the field names, so it stays on. Databases that already have the module keep the value
 they store: the default applies to new companies only. A feature works when its switch is on **and** a provider is ready. With a switch on and no provider ready the
-search chip and Summarise stay visible but muted and explain themselves ("AI is not set up yet. Ask an administrator."; an
+search chip and Summarize stay visible but muted and explain themselves ("AI is not set up yet. Ask an administrator."; an
 administrator also gets a button to the MuK AI providers), and the AI tab shows a banner at the top. Nothing is sent in that state.
 Usage and cost are limited by the MuK AI budget and by the rate limit below.
 

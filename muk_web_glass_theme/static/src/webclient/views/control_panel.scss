@@ -50,7 +50,7 @@
         .o_searchview_dropdown_toggler {
             border: 0;
             background: transparent;
-            border-radius: 6px;
+            border-radius: var(--r-sm);
             &:hover {
                 background: var(--hover);
                 color: var(--fg);

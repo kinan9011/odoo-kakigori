@@ -104,3 +104,30 @@ test('Discuss becomes the main landmark only when the page has none (BL-060)', (
     repairLandmarks();
     expect('#d2').not.toHaveAttribute('role');
 });
+
+test.tags('muk_web_glass_theme');
+test('an invalid field gets aria-invalid and a description, and loses them when it becomes valid (BL-084)', () => {
+    patchTranslations();
+    const fixture = mount(`
+        <div id="req" class="o_field_widget o_field_invalid o_required_modifier"><input id="a"/></div>
+        <div id="inv" class="o_field_widget o_field_invalid"><input id="b"/></div>
+        <div id="ok" class="o_field_widget"><input id="c"/></div>`);
+    repairAria(fixture);
+    expect('#a').toHaveAttribute('aria-invalid', 'true');
+    expect('#a').toHaveAttribute('aria-description', 'This field is required');
+    expect('#b').toHaveAttribute('aria-description', 'This value is not valid');
+    expect('#c').not.toHaveAttribute('aria-invalid');
+    // the field becomes valid: only what the repair set is taken back
+    queryFirst('#req').classList.remove('o_field_invalid');
+    repairAria(queryFirst('#req'));
+    expect('#a').not.toHaveAttribute('aria-invalid');
+    expect('#a').not.toHaveAttribute('aria-description');
+    expect('#b').toHaveAttribute('aria-invalid', 'true');
+});
+
+test.tags('muk_web_glass_theme');
+test('an input that was invalid in the page itself keeps its own aria-invalid (BL-084)', () => {
+    const fixture = mount(`<div class="o_field_widget"><input id="own" aria-invalid="true"/></div>`);
+    repairAria(fixture);
+    expect('#own').toHaveAttribute('aria-invalid', 'true');
+});

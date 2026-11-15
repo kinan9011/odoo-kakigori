@@ -14,7 +14,7 @@
         position: fixed;
         z-index: 1;
         top: 10px;
-        right: 10px;
+        inset-inline-end: 10px; // BL-092: logical, the drawer sits on the end side in RTL languages too
         bottom: 10px;
         width: 460px;
         max-width: calc(100vw - 20px);
@@ -77,8 +77,7 @@
     }
 
     .o_glass_drawer_tabs {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        display: flex;
         gap: 2px;
         margin: 12px 18px 0;
         padding: 3px;
@@ -87,6 +86,11 @@
         background: var(--hover);
     }
     .o_glass_drawer_tab {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0 6px;
+        overflow: hidden;
+        text-overflow: ellipsis;
         height: 30px;
         border: 0;
         border-radius: calc(var(--r) - 5px);
@@ -103,6 +107,39 @@
         }
         &:focus-visible { @include glass-focus-ring; }
     }
+
+    // Sections of Look / Identity: a quiet second row (BL-072)
+    .o_glass_drawer_sections {
+        display: flex;
+        gap: 6px;
+        margin: 10px 18px 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .o_glass_drawer_section_btn {
+        flex: none;
+        height: 28px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-pill, 999px);
+        background: transparent;
+        color: var(--muted);
+        font-size: calc(12px * var(--fz));
+        font-weight: 500;
+        cursor: pointer;
+        &:hover { color: var(--fg); background: var(--hover); }
+        &[aria-pressed="true"] {
+            border-color: var(--acc);
+            background: var(--acc-soft);
+            color: var(--acc);
+            font-weight: 600;
+        }
+        &:focus-visible { @include glass-focus-ring; }
+    }
+
+    // Phone sheet parts, hidden on the floating panel
+    .o_glass_drawer_backdrop,
+    .o_glass_drawer_handle { display: none; }
 
     // ------------------------------------------------------------------
     // Body
@@ -182,7 +219,7 @@
         width: 64px;
         height: 36px;
         overflow: hidden;
-        border-radius: 6px;
+        border-radius: var(--r-sm);
         background: var(--hover);
     }
     .o_glass_wire_rect { position: absolute; }
@@ -223,7 +260,7 @@
         display: flex;
         height: 26px;
         overflow: hidden;
-        border-radius: 6px;
+        border-radius: var(--r-sm);
     }
     .o_glass_custom_head { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; }
     .o_glass_chip {
@@ -231,7 +268,7 @@
         align-items: center;
         height: 20px;
         padding: 0 8px;
-        border-radius: 999px;
+        border-radius: var(--r-pill);
         background: var(--acc-soft);
         color: var(--acc);
         font-size: calc(11px * var(--fz));
@@ -333,7 +370,7 @@
         height: 44px;
         display: grid;
         place-items: center;
-        border-radius: 8px;
+        border-radius: var(--r-sm);
         background: var(--acc);
         color: var(--acc-fg);
         font-size: calc(18px * var(--fz));
@@ -427,6 +464,24 @@
         border-top: 1px solid var(--border);
     }
     .o_glass_drawer_spacer { flex: 1; }
+    // unsaved-change signal (BL-075): text + dot, never colour alone
+    .o_glass_drawer_dirty {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+        font-size: calc(12px * var(--fz));
+        white-space: nowrap;
+        &.o_glass_dirty_on { color: var(--fg); font-weight: 500; }
+    }
+    .o_glass_dirty_dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1.5px solid var(--muted);
+        transition: background-color .15s, border-color .15s;
+        .o_glass_dirty_on & { border-color: var(--acc); background: var(--acc); }
+    }
     .o_glass_drawer_reset {
         padding: 0;
         border: 0;
@@ -435,13 +490,13 @@
         font-size: calc(12.5px * var(--fz));
         cursor: pointer;
         &:hover { color: var(--fg); }
-        &:focus-visible { @include glass-focus-ring; border-radius: 3px; }
+        &:focus-visible { @include glass-focus-ring; border-radius: var(--r-xs); }
     }
     .o_glass_drawer_save,
     .o_glass_drawer_cancel {
         height: 34px;
         padding: 0 16px;
-        border-radius: 999px;
+        border-radius: var(--btn-r);
         font-size: calc(13px * var(--fz));
         cursor: pointer;
         &:focus-visible { @include glass-focus-ring; }
@@ -459,41 +514,46 @@
         color: var(--fg);
         font-weight: 500;
     }
-
-    // ------------------------------------------------------------------
-    // Settings "Theme" card (design L645-649)
-    // ------------------------------------------------------------------
-    .o_glass_theme_card {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 16px;
-    }
-    .o_glass_theme_card_icon {
-        display: grid;
-        place-items: center;
-        flex: none;
-        width: 44px;
-        height: 44px;
-        border-radius: var(--r-md);
-        background: var(--acc-soft);
-        color: var(--acc);
-        font-size: calc(20px * var(--fz));
-    }
-    .o_glass_theme_card_text { flex: 1; min-width: 220px; }
-    .o_glass_theme_card_title { font-weight: 600; font-size: calc(15px * var(--fz)); color: var(--fg); }
-    .o_glass_theme_card_desc { color: var(--muted); }
 }
 
+// 5-column tile rows (popup animation) wrap to 3 on the narrow floating panel too
+:root[data-glass-variant] .o_glass_drawer .o_glass_tiles_5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+@keyframes o_glass_sheet_in {
+    from { transform: translateY(32px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+// BL-102: below 768px the drawer is a bottom sheet (top inset, rounded top, handle, scrim behind it)
 @media (max-width: 767.98px) {
+    :root[data-glass-variant] .o_glass_drawer_backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background: var(--scrim);
+    }
+    :root[data-glass-variant] .o_glass_drawer_handle {
+        display: block;
+        position: absolute;
+        top: 8px;
+        inset-inline-start: 50%;
+        width: 36px;
+        height: 4px;
+        margin-inline-start: -18px;
+        border-radius: 2px;
+        background: var(--border-strong);
+    }
     :root[data-glass-variant] .o_glass_drawer {
-        top: 0;
-        right: 0;
+        top: 24px;
+        inset-inline: 0;
         bottom: 0;
         width: 100vw;
         max-width: 100vw;
-        border-radius: 0;
-        .o_glass_tiles[style*="--glass-cols: 5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        border-radius: var(--r-xl) var(--r-xl) 0 0;
+        animation-name: o_glass_sheet_in;
+        .o_glass_drawer_head { padding-top: 24px; }
+        .o_glass_tiles_5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .o_glass_swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .o_glass_fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }

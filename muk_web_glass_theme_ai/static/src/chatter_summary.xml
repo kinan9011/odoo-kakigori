@@ -3,12 +3,12 @@
 
     <t t-inherit="mail.Chatter" t-inherit-mode="extension">
         <xpath expr="//span[hasclass('o-mail-Chatter-topbarGrow')]" position="after">
-            <button t-if="glassAiSummariseVisible" type="button" class="o_glass_ai_summarise btn btn-link text-action text-nowrap"
-                t-att-class="{ o_glass_ai_unavailable: !glassAiSummariseReady }"
-                t-att-title="glassAiSummariseTitle" t-att-aria-label="glassAiSummariseTitle"
-                t-att-aria-disabled="glassAiSummariseReady ? null : 'true'"
-                t-att-disabled="glassAiState.busy" t-on-click="glassAiSummarise">
-                <i t-att-class="'fa ' + (glassAiState.busy ? 'fa-circle-o-notch fa-spin' : 'fa-magic')" aria-hidden="true"/> Summarise
+            <button t-if="glassAiSummarizeVisible" type="button" class="o_glass_ai_summarise btn btn-link text-action text-nowrap"
+                t-att-class="{ o_glass_ai_unavailable: !glassAiSummarizeReady }"
+                t-att-title="glassAiSummarizeTitle" t-att-aria-label="glassAiSummarizeTitle"
+                t-att-aria-disabled="glassAiSummarizeReady ? null : 'true'"
+                t-att-disabled="glassAiState.busy" t-on-click="glassAiSummarize">
+                <i t-att-class="'fa ' + (glassAiState.busy ? 'fa-circle-o-notch fa-spin' : 'fa-magic')" aria-hidden="true"/> Summarize
             </button>
         </xpath>
     </t>

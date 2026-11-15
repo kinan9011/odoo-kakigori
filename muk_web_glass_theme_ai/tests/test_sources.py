@@ -83,7 +83,7 @@ class TestGlassAISources(TransactionCase):
 
     def test_model_output_is_rendered_as_text_only(self):
         xml = (SRC / 'result_dialog.xml').read_text()
-        self.assertEqual(re.findall(r't-esc="([^"]+)"', xml), ['props.scope', 'state.error', 'state.text'])
+        self.assertEqual(re.findall(r't-esc="([^"]+)"', xml), ['props.scope', 'state.title', 'state.error', 'state.text', 'retryLabel'])
         for path in FILES:
             if path.suffix == '.xml':
                 self.assertNotRegex(path.read_text(), r't-(out|raw)=|t-att-inner|t-set-body')

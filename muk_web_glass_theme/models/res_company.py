@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import re
 
-from odoo import _, api, fields, models
+from odoo import _, api, fields, models, tools
 from odoo.exceptions import AccessError, ValidationError
+from odoo.tools import file_open
 
 from ..contrast_math import clamp_accent
 from ..tools import (
@@ -136,7 +138,7 @@ GLASS_SELECTIONS = {
         ('side', 'Side panel'),
     ),
     'glass_login_bg': (
-        ('aurora', 'Aurora'),
+        ('aurora', 'Soft blobs'),
         ('mesh', 'Mesh'),
         ('waves', 'Waves'),
         ('grid', 'Grid'),
@@ -204,7 +206,7 @@ PWA_COLOR_REGEX = re.compile(r'#[0-9a-fA-F]{6}')
 GLASS_HEX_FIELDS = (
     'glass_accent_custom_light',
     'glass_accent_custom_dark',
-    # W12 (design ``cDash``): one colour of the dashboard (eyebrow, last bar). Not clamped here (one value serves both
+    # W12 (design ``cDash``): one color of the dashboard (eyebrow, last bar). Not clamped here (one value serves both
     # modes); the client clamps it per mode with the accent maths (``glass_accent.js``).
     'glass_accent_custom_dash',
 )
@@ -311,7 +313,8 @@ class ResCompany(models.Model):
 
     glass_variant = fields.Selection(
         selection=GLASS_SELECTIONS['glass_variant'],
-        string='Glass Variant',
+        string='Look',
+        help='Overall look: Clear, Aurora or Graphite. Selecting one applies its preset of shell and control styles.',
         default=GLASS_DEFAULTS['glass_variant'],
         required=True,
         groups='base.group_system',
@@ -319,7 +322,8 @@ class ResCompany(models.Model):
 
     glass_menu = fields.Selection(
         selection=GLASS_SELECTIONS['glass_menu'],
-        string='Glass Menu',
+        string='Menu layout',
+        help='Where the app menu lives: sidebar, icon bar with panel, or top menu.',
         default=GLASS_DEFAULTS['glass_menu'],
         required=True,
         groups='base.group_system',
@@ -327,7 +331,8 @@ class ResCompany(models.Model):
 
     glass_topbar = fields.Selection(
         selection=GLASS_SELECTIONS['glass_topbar'],
-        string='Glass Top Bar',
+        string='Top bar style',
+        help='Style of the top bar: glass pill, one bar, or tiles.',
         default=GLASS_DEFAULTS['glass_topbar'],
         required=True,
         groups='base.group_system',
@@ -335,7 +340,8 @@ class ResCompany(models.Model):
 
     glass_tabs = fields.Selection(
         selection=GLASS_SELECTIONS['glass_tabs'],
-        string='Glass Tabs',
+        string='Tabs style',
+        help='Style of form and settings tabs.',
         default=GLASS_DEFAULTS['glass_tabs'],
         required=True,
         groups='base.group_system',
@@ -343,7 +349,8 @@ class ResCompany(models.Model):
 
     glass_buttons = fields.Selection(
         selection=GLASS_SELECTIONS['glass_buttons'],
-        string='Glass Buttons',
+        string='Button shape',
+        help='Corner shape of buttons.',
         default=GLASS_DEFAULTS['glass_buttons'],
         required=True,
         groups='base.group_system',
@@ -351,7 +358,8 @@ class ResCompany(models.Model):
 
     glass_checkbox = fields.Selection(
         selection=GLASS_SELECTIONS['glass_checkbox'],
-        string='Glass Checkboxes',
+        string='Checkbox style',
+        help='Shape of checkboxes.',
         default=GLASS_DEFAULTS['glass_checkbox'],
         required=True,
         groups='base.group_system',
@@ -359,7 +367,8 @@ class ResCompany(models.Model):
 
     glass_radio = fields.Selection(
         selection=GLASS_SELECTIONS['glass_radio'],
-        string='Glass Radio Buttons',
+        string='Radio button style',
+        help='Shape of radio buttons.',
         default=GLASS_DEFAULTS['glass_radio'],
         required=True,
         groups='base.group_system',
@@ -367,7 +376,8 @@ class ResCompany(models.Model):
 
     glass_field = fields.Selection(
         selection=GLASS_SELECTIONS['glass_field'],
-        string='Glass Fields',
+        string='Field style',
+        help='Look of input fields: filled, outlined or underline.',
         default=GLASS_DEFAULTS['glass_field'],
         required=True,
         groups='base.group_system',
@@ -375,7 +385,8 @@ class ResCompany(models.Model):
 
     glass_popup_anim = fields.Selection(
         selection=GLASS_SELECTIONS['glass_popup_anim'],
-        string='Glass Popup Animation',
+        string='Popup animation',
+        help='Animation of menus and dialogs. Ignored when the user asks for reduced motion.',
         default=GLASS_DEFAULTS['glass_popup_anim'],
         required=True,
         groups='base.group_system',
@@ -383,63 +394,69 @@ class ResCompany(models.Model):
 
     glass_accent_template = fields.Selection(
         selection=GLASS_SELECTIONS['glass_accent_template'],
-        string='Glass Accent Template',
+        string='Accent color template',
+        help='One of 16 accent colors. A custom accent overrides it.',
         default=GLASS_DEFAULTS['glass_accent_template'],
         required=True,
         groups='base.group_system',
     )
 
     glass_accent_custom_light = fields.Char(
-        string='Glass Custom Accent (Light)',
+        string='Custom accent (light mode)',
         help='Hex color (#rgb or #rrggbb). Empty uses the accent template.',
         groups='base.group_system',
     )
 
     glass_accent_custom_dark = fields.Char(
-        string='Glass Custom Accent (Dark)',
+        string='Custom accent (dark mode)',
         help='Hex color (#rgb or #rrggbb). Empty uses the accent template.',
         groups='base.group_system',
     )
 
     glass_accent_custom_dash = fields.Char(
-        string='Glass Dashboard Colour',
+        string='Dashboard color',
         help='Hex color (#rgb or #rrggbb) of the dashboard. Empty follows the accent.',
         groups='base.group_system',
     )
 
     glass_font_size = fields.Integer(
-        string='Glass Font Size',
+        string='Text size',
         default=GLASS_DEFAULTS['glass_font_size'],
         help='Base font size in px (12 to 16).',
         groups='base.group_system',
     )
 
     glass_rec_preview = fields.Boolean(
-        string='Glass Record Preview',
+        string='Record preview',
+        help='Adds a Preview button to each list row that opens the record beside the list.',
         default=GLASS_DEFAULTS['glass_rec_preview'],
         groups='base.group_system',
     )
 
     glass_print_preview = fields.Boolean(
-        string='Glass Print Preview',
+        string='Print preview',
+        help='Printing opens a preview with letterhead, text size, print, download and email.',
         default=GLASS_DEFAULTS['glass_print_preview'],
         groups='base.group_system',
     )
 
     glass_line_search = fields.Boolean(
-        string='Glass Line Search',
+        string='Line search',
+        help='Adds a search box above form lines (order lines, invoice lines).',
         default=GLASS_DEFAULTS['glass_line_search'],
         groups='base.group_system',
     )
 
     glass_bookmarks = fields.Boolean(
-        string='Glass Bookmarks',
+        string='Bookmarks',
+        help='Adds bookmarks to the top bar so users can save and reopen menus, lists and records.',
         default=GLASS_DEFAULTS['glass_bookmarks'],
         groups='base.group_system',
     )
 
     glass_lang_switch = fields.Boolean(
-        string='Glass Language Switch',
+        string='Language switcher',
+        help='Shows a language switcher in the top bar when more than one language is installed.',
         default=GLASS_DEFAULTS['glass_lang_switch'],
         groups='base.group_system',
     )
@@ -449,7 +466,7 @@ class ResCompany(models.Model):
     # ----------------------------------------------------------
 
     glass_brand_name = fields.Char(
-        string='Glass Brand Name',
+        string='Brand name',
         default=GLASS_DEFAULTS['glass_brand_name'],
         size=GLASS_TEXT_FIELDS['glass_brand_name'],
         help='Plain text, at most 40 characters. Replaces "Odoo" where debranding is on.',
@@ -457,55 +474,63 @@ class ResCompany(models.Model):
     )
 
     glass_help_url = fields.Char(
-        string='Glass Help Link',
+        string='Help link',
         help='https:// address the Help entry of the user menu points to. Empty keeps the default link, or hides it while "Remove Odoo branding" covers the user menu.',
         groups='base.group_system',
     )
 
     glass_debrand = fields.Boolean(
-        string='Glass Remove Odoo Branding',
+        string='Remove Odoo branding',
+        help='Master switch: the "Remove from" options below only apply while it is on. Cosmetic only, it hides nothing security relevant.',
         default=GLASS_DEFAULTS['glass_debrand'],
         groups='base.group_system',
     )
 
     glass_debrand_title = fields.Boolean(
-        string='Glass Debrand Tab Title',
+        string='Remove Odoo from the tab title',
+        help='Replaces "Odoo" in the browser tab title and icon with the brand name.',
         default=True,
         groups='base.group_system',
     )
 
     glass_debrand_powered = fields.Boolean(
-        string='Glass Debrand Powered By',
+        string='Remove "Powered by Odoo"',
+        help='Hides "Powered by Odoo" on the login, portal and website pages.',
         default=True,
         groups='base.group_system',
     )
 
     glass_debrand_email = fields.Boolean(
-        string='Glass Debrand Emails',
+        string='Remove "Powered by Odoo" in emails',
+        help='Hides "Powered by Odoo" in the footer of outgoing emails.',
         default=True,
         groups='base.group_system',
     )
 
     glass_debrand_menu = fields.Boolean(
-        string='Glass Debrand User Menu',
+        string='Remove Odoo links from menus',
+        help='Hides Odoo links (documentation, support, account) in the user menu and apps.',
         default=True,
         groups='base.group_system',
     )
 
     glass_debrand_errors = fields.Boolean(
-        string='Glass Debrand Error Titles',
+        string='Remove Odoo from error titles',
+        help='Replaces "Odoo" in error and warning dialog titles with the brand name.',
         default=True,
         groups='base.group_system',
     )
 
     glass_debrand_upgrade = fields.Boolean(
-        string='Glass Debrand Upgrade Prompts',
+        string='Remove upgrade prompts',
+        help='Hides Enterprise upgrade prompts.',
         default=True,
         groups='base.group_system',
     )
 
     glass_debrand_db = fields.Boolean(
-        string='Glass Debrand Manage Databases',
+        string='Hide "Manage databases"',
+        help='Hides the "Manage Databases" link on the login page. Set list_db = False in the server configuration to really disable the database manager.',
         default=True,
         groups='base.group_system',
     )
@@ -516,7 +541,8 @@ class ResCompany(models.Model):
 
     glass_login_design = fields.Selection(
         selection=GLASS_SELECTIONS['glass_login_design'],
-        string='Glass Login Design',
+        string='Login design',
+        help='Layout of the login, sign-up and password reset pages of the default company.',
         default=GLASS_DEFAULTS['glass_login_design'],
         required=True,
         groups='base.group_system',
@@ -524,7 +550,8 @@ class ResCompany(models.Model):
 
     glass_login_bg = fields.Selection(
         selection=GLASS_SELECTIONS['glass_login_bg'],
-        string='Glass Login Background',
+        string='Login background',
+        help='Background art of the login page. "My picture" needs an uploaded picture, otherwise soft blobs are shown.',
         default=GLASS_DEFAULTS['glass_login_bg'],
         required=True,
         groups='base.group_system',
@@ -532,34 +559,38 @@ class ResCompany(models.Model):
 
     glass_login_mode = fields.Selection(
         selection=GLASS_SELECTIONS['glass_login_mode'],
-        string='Glass Login Colours',
+        string='Login color mode',
+        help='Light, dark, or follow the visitor\'s device.',
         default=GLASS_DEFAULTS['glass_login_mode'],
         required=True,
         groups='base.group_system',
     )
 
     glass_login_headline = fields.Char(
-        string='Glass Login Headline',
+        string='Login headline',
+        help='Plain text, at most 120 characters. Shown above the login form.',
         default=GLASS_DEFAULTS['glass_login_headline'],
         size=GLASS_TEXT_FIELDS['glass_login_headline'],
         groups='base.group_system',
     )
 
     glass_login_subtext = fields.Char(
-        string='Glass Login Text',
+        string='Login text',
+        help='Plain text, at most 240 characters. Shown under the headline.',
         default=GLASS_DEFAULTS['glass_login_subtext'],
         size=GLASS_TEXT_FIELDS['glass_login_subtext'],
         groups='base.group_system',
     )
 
     glass_login_logo = fields.Boolean(
-        string='Glass Login Logo',
+        string='Show the company logo on the login page',
+        help='Shows the company logo above the login form.',
         default=GLASS_DEFAULTS['glass_login_logo'],
         groups='base.group_system',
     )
 
     glass_login_bg_image = fields.Binary(
-        string='Glass Login Background Picture',
+        string='Login background picture',
         attachment=True,
         help='Validated and re-encoded PNG or JPEG (see tools.glass_check_image). Never SVG.',
         groups='base.group_system',
@@ -571,7 +602,8 @@ class ResCompany(models.Model):
 
     glass_font_family = fields.Selection(
         selection=GLASS_SELECTIONS['glass_font_family'],
-        string='Glass Font Family',
+        string='Font family',
+        help='One of the 16 bundled font families. Nothing is loaded from other websites.',
         default=GLASS_DEFAULTS['glass_font_family'],
         required=True,
         groups='base.group_system',
@@ -582,28 +614,28 @@ class ResCompany(models.Model):
     # ----------------------------------------------------------
 
     glass_pwa_name = fields.Char(
-        string='Glass App Name',
+        string='App name',
         size=GLASS_TEXT_FIELDS['glass_pwa_name'],
         help='Plain text, at most 60 characters. Empty keeps the Odoo web app name.',
         groups='base.group_system',
     )
 
     glass_pwa_short_name = fields.Char(
-        string='Glass App Short Name',
+        string='App short name',
         size=GLASS_TEXT_FIELDS['glass_pwa_short_name'],
         help='Name under the home screen icon, at most 12 characters.',
         groups='base.group_system',
     )
 
     glass_pwa_theme_color = fields.Char(
-        string='Glass App Top Bar Color',
+        string='App top bar color',
         default=GLASS_DEFAULTS['glass_pwa_theme_color'],
         help='#rrggbb',
         groups='base.group_system',
     )
 
     glass_pwa_bg_color = fields.Char(
-        string='Glass App Start Screen Color',
+        string='App start screen color',
         default=GLASS_DEFAULTS['glass_pwa_bg_color'],
         help='#rrggbb',
         groups='base.group_system',
@@ -611,7 +643,8 @@ class ResCompany(models.Model):
 
     glass_pwa_start = fields.Selection(
         selection=GLASS_SELECTIONS['glass_pwa_start'],
-        string='Glass App Opens On',
+        string='App opens on',
+        help='Screen the installed app opens on. Falls back to Home when its app is not installed.',
         default=GLASS_DEFAULTS['glass_pwa_start'],
         required=True,
         groups='base.group_system',
@@ -619,35 +652,36 @@ class ResCompany(models.Model):
 
     glass_pwa_display = fields.Selection(
         selection=GLASS_SELECTIONS['glass_pwa_display'],
-        string='Glass App Window',
+        string='App window',
+        help='How the installed app is shown: app window, full screen, or with browser buttons.',
         default=GLASS_DEFAULTS['glass_pwa_display'],
         required=True,
         groups='base.group_system',
     )
 
     glass_pwa_icon = fields.Binary(
-        string='Glass Android Icon',
+        string='Android icon',
         attachment=True,
         help='Square 512 x 512 picture (PNG, JPEG or WEBP, re-encoded). Never SVG.',
         groups='base.group_system',
     )
 
     glass_pwa_icon_maskable = fields.Binary(
-        string='Glass Android Adaptive Icon',
+        string='Android adaptive icon',
         attachment=True,
         help='512 x 512 PNG with the logo inside the middle 80%.',
         groups='base.group_system',
     )
 
     glass_pwa_icon_ios = fields.Binary(
-        string='Glass iPhone and iPad Icon',
+        string='iPhone and iPad icon',
         attachment=True,
         help='Square picture, 180 x 180 up to 1024 x 1024.',
         groups='base.group_system',
     )
 
     glass_pwa_splash = fields.Binary(
-        string='Glass iPhone Start Screen',
+        string='iPhone start screen',
         attachment=True,
         help='Portrait 1170 x 2532 picture.',
         groups='base.group_system',
@@ -967,7 +1001,22 @@ class ResCompany(models.Model):
         values['has_login_bg'] = bool(company.glass_login_bg_image)
         for slot in PWA_IMAGE_RULES:
             values[f'has_pwa_{slot}'] = bool(company[f'glass_pwa_{slot}'])
+        values['has_default_sidebar_logo'] = self._glass_sidebar_logo_is_default()
         return values
+
+    @tools.ormcache()
+    def _glass_default_logo_checksum(self) -> str:
+        """SHA-1 of Odoo's placeholder logo (the picture MuK's appsbar copies into the main company on install)."""
+        with file_open('base/static/img/res_company_logo.png', 'rb') as file:
+            return hashlib.sha1(file.read()).hexdigest()
+
+    def _glass_sidebar_logo_is_default(self) -> bool:
+        """Whether the sidebar footer picture is still Odoo's \"Your logo\" placeholder (BL-089): one boolean, no image bytes."""
+        # sudo: the checksum of this company's own appbar picture attachment (a hash, never the image), compared to a constant
+        attachment = self.env['ir.attachment'].sudo().search(
+            [('res_model', '=', 'res.company'), ('res_id', '=', self.id), ('res_field', '=', 'appbar_image')], limit=1,
+        )
+        return bool(attachment) and attachment.checksum == self._glass_default_logo_checksum()
 
     def _glass_html_data(self) -> dict:
         """Return the ``data-glass-*`` attributes of the ``<html>`` element."""
@@ -1040,7 +1089,8 @@ class ResCompany(models.Model):
             'bg_image': f'/web/glass/login_background?v={version}' if background == 'picture' else False,
             'show_powered': not self._glass_debrand_on('powered'),
             'show_db': not self._glass_debrand_on('db'),
-            'title': brand if self._glass_debrand_on('title') else False,
+            # BL-096: the tab title names the company (the brand while Odoo's name is removed), not "Odoo" for everyone
+            'title': brand if self._glass_debrand_on('title') else (company.name or False),
         }
 
     # ----------------------------------------------------------
