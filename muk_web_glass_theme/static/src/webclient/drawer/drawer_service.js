@@ -6,7 +6,7 @@ import { user } from '@web/core/user';
 import { useService } from '@web/core/utils/hooks';
 import { standardWidgetProps } from '@web/views/widgets/standard_widget_props';
 
-import { glassLazy } from '@muk_web_glass_theme/core/lazy';
+import { glassLazy, loadGlassLazy } from '@muk_web_glass_theme/core/lazy';
 
 // The drawer itself (theme_drawer.js, options.js, its template and styles) is a lazy component (W15, BL-105):
 // the first paint only needs the entry points below.
@@ -17,11 +17,14 @@ const LazyThemeDrawer = glassLazy('muk_web_glass_theme.ThemeDrawer');
 // ----------------------------------------------------------------------
 
 export const glassThemeDrawerService = {
-    dependencies: ['overlay'],
-    start(env, { overlay }) {
+    dependencies: ['overlay', 'notification'],
+    start(env, { overlay, notification }) {
         let remove = null;
+        let loading = false;
+        let abort = false; // close() while the bundle is still coming: the drawer must not appear afterwards
 
         function close() {
+            abort = loading;
             const current = remove;
             remove = null;
             current?.();
@@ -33,11 +36,30 @@ export const glassThemeDrawerService = {
             },
             /** No-op for anyone but a system administrator (the server refuses the save as well). */
             open(options = {}) {
-                if (!user.isSystem || remove) {
+                if (!user.isSystem || remove || loading) {
                     return false;
                 }
-                // `section` only selects a panel: the drawer resolves it against the frozen list of section ids (resolveSection)
-                remove = overlay.add(LazyThemeDrawer, { close, section: typeof options.section === 'string' ? options.section : undefined }, { onRemove: () => (remove = null) });
+                // W17 (FF-5): the opener is read at the click, before the (possibly slow) fetch lets the focus wander; a failed
+                // fetch says so instead of leaving a dead button and a stack trace
+                const opener = document.activeElement;
+                const section = typeof options.section === 'string' ? options.section : undefined;
+                loading = true;
+                abort = false;
+                loadGlassLazy('muk_web_glass_theme.ThemeDrawer').then(
+                    () => {
+                        loading = false;
+                        if (abort) {
+                            abort = false;
+                            return;
+                        }
+                        // `section` only selects a panel: the drawer resolves it against the frozen list of section ids (resolveSection)
+                        remove = overlay.add(LazyThemeDrawer, { close, section, opener }, { onRemove: () => (remove = null) });
+                    },
+                    () => {
+                        loading = false;
+                        notification.add(_t('The theme settings could not be loaded. Check the connection and try again.'), { type: 'warning' });
+                    }
+                );
                 return true;
             },
             close,

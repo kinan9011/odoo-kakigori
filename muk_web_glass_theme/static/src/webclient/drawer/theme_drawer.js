@@ -2,6 +2,7 @@ import { Component, onWillDestroy, useState } from '@odoo/owl';
 
 import { browser } from '@web/core/browser/browser';
 import { _t } from '@web/core/l10n/translation';
+import { ConfirmationDialog } from '@web/core/confirmation_dialog/confirmation_dialog';
 import { useHotkey } from '@web/core/hotkeys/hotkey_hook';
 import { RPCError } from '@web/core/network/rpc';
 import { registry } from '@web/core/registry';
@@ -88,17 +89,18 @@ export class GlassWireframe extends Component {
 export class ThemeDrawer extends Component {
     static template = 'muk_web_glass_theme.ThemeDrawer';
     static components = { GlassWireframe };
-    static props = { close: Function, section: { type: String, optional: true } };
+    static props = { close: Function, section: { type: String, optional: true }, opener: { type: Object, optional: true } };
 
     setup() {
         this.orm = useService('orm');
         this.notification = useService('notification');
         useActiveElement('root');
-        useHotkey('escape', () => this.cancel(), { global: true });
+        this.dialog = useService('dialog');
+        useHotkey('escape', () => this.requestClose(), { global: true });
         this.ui = useService('ui');
         // W13 (BL-063): focus returns to the opener on every way out, also when it never took focus (a synthetic or
         // touch click), in which case the theme button / user menu is the fallback
-        this.opener = document.activeElement;
+        this.opener = this.props.opener || document.activeElement;
         if (!this.opener || this.opener === document.body) {
             this.opener = document.querySelector('.o_glass_theme_btn, .o_user_menu button');
         }
@@ -137,11 +139,13 @@ export class ThemeDrawer extends Component {
             this.tabs.push({ id: `ext_${ext.id}`, label: ext.label });
         }
         const section = resolveSection(this.props.section);
+        // the section may also name the tab of another addon (W17: the AI row of Settings); only ids the addons registered
+        const extTab = this.extensions.some((ext) => ext.id === this.props.section) ? `ext_${this.props.section}` : null;
         this.extInitial = Object.fromEntries(
             this.extensions.flatMap((ext) => ext.keys || []).map((key) => [key, this.company?.glass?.[key] ?? null])
         );
         this.state = useState({
-            tab: SECTION_TAB[section],
+            tab: extTab ?? SECTION_TAB[section],
             // the section shown inside Look / Identity (a section of another tab is remembered for when it is opened)
             section: { look: 'shell', identity: 'branding', [SECTION_TAB[section]]: section },
             draft: { ...this.snapshot },
@@ -217,7 +221,10 @@ export class ThemeDrawer extends Component {
 
     get dirtyText() {
         const count = this.dirtyCount;
-        return count ? _t('%s unsaved changes', count) : _t('No changes');
+        if (!count) {
+            return _t('No changes');
+        }
+        return count === 1 ? _t('1 unsaved change') : _t('%s unsaved changes', count);
     }
 
     /** "Reset look to Clear defaults": says what is reset (layout and control styles of the chosen look, not font, branding, login or app). */
@@ -500,6 +507,35 @@ export class ThemeDrawer extends Component {
         this.state.hex.dash = '';
         this.state.error = '';
         this.preview();
+    }
+
+    /**
+     * Escape, the close icon and the backdrop: with pending changes they ask first (W17: one stray key lost ten changes, and
+     * on a phone the backdrop is the whole screen around the sheet). The Cancel button stays immediate: it says what it does.
+     */
+    requestClose() {
+        if (this.state.saving || this.confirming) {
+            return;
+        }
+        const count = this.dirtyCount;
+        if (!count) {
+            this.cancel();
+            return;
+        }
+        this.confirming = true;
+        this.dialog.add(
+            ConfirmationDialog,
+            {
+                title: _t('Discard changes?'),
+                body: count === 1 ? _t('1 change has not been saved.') : _t('%s changes have not been saved.', count),
+                confirmLabel: _t('Discard changes'),
+                confirmClass: 'btn-danger',
+                confirm: () => this.cancel(),
+                cancelLabel: _t('Keep editing'),
+                cancel: () => {},
+            },
+            { onClose: () => (this.confirming = false) }
+        );
     }
 
     cancel() {

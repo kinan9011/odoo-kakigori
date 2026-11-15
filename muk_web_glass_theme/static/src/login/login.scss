@@ -230,7 +230,8 @@
     }
     // gradient: the second stop is the accent itself, lighter, so one hue speaks (One Voice rule)
     &[data-glass-login-design="gradient"] .o_glass_login_art {
-        background: linear-gradient(135deg, var(--acc), color-mix(in oklch, var(--acc) 55%, oklch(.82 .09 var(--acc-h))));
+        // W17: in dark mode the accent is a light colour: the field is a deep shade of the accent hue instead (--lg-grad-*)
+        background: linear-gradient(135deg, var(--lg-grad-a, var(--acc)), var(--lg-grad-b, color-mix(in oklch, var(--acc) 55%, oklch(.82 .09 var(--acc-h)))));
         &::before,
         &::after {
             content: none;
@@ -464,9 +465,9 @@
         }
         .list-group-item,
         .list-group-item-action {
-            background: var(--card);
+            background: var(--hover); // W17: lifted from the card (the dark bar was near black on near black)
             color: var(--acc);
-            border-color: var(--border);
+            border-color: var(--border-strong);
             &:hover,
             &:focus-visible {
                 background: var(--acc-soft);
@@ -506,6 +507,13 @@
     // the footer links stack. Phones and every coarse pointer.
     @media (max-width: 576px), (pointer: coarse) {
         .o_database_list {
+            // W17: one type scale in the column (labels 14, links and the passkey bar 15-16, small print 13) and the label row
+            // shares a baseline with "Reset Password"
+            label,
+            .form-label { font-size: 14px; align-items: baseline; }
+            .list-group-item { font-size: 15px; }
+            .small { font-size: 13px; }
+            .border-top a { gap: .25em; } // "Powered by" + "Odoo" lost their space in the flex row
             .form-control,
             .btn,
             .o_show_password {
@@ -542,5 +550,25 @@
                 border-right: 0 !important; // documented: Bootstrap border utility; the footer links are stacked
             }
         }
+    }
+}
+
+// W17: dark login. A deep gradient field (never lighter than the card it frames) and a light backing chip for a company logo
+// (a dark-ink logo vanished on the charcoal card). Same rules for an explicit dark page and for `auto` under a dark system theme.
+@mixin glass-login-dark-extras {
+    --lg-grad-a: oklch(.42 .1 var(--acc-h));
+    --lg-grad-b: oklch(.3 .07 calc(var(--acc-h) + 24));
+    .card-body > .text-center > img {
+        padding: 6px 12px;
+        border-radius: var(--r-sm);
+        background: oklch(.97 0 0);
+    }
+}
+:root[data-glass-login-mode="dark"][data-glass-variant] {
+    @include glass-login-dark-extras;
+}
+@media (prefers-color-scheme: dark) {
+    :root[data-glass-login-mode="auto"][data-glass-variant] {
+        @include glass-login-dark-extras;
     }
 }

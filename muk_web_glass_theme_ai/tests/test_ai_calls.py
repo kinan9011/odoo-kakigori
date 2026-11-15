@@ -381,7 +381,7 @@ class TestGlassAICalls(TransactionCase):
         ), self.provider_replies(reply('x')) as calls:
             self.refused(lambda: self.ai().summarise('res.partner', self.partner.id))
         self.assertEqual(calls, [])
-        self.assertEqual(self.rows().mapped('status'), ['error'], 'the refusal is audited and nothing was built or sent')
+        self.assertEqual(self.rows().mapped('status'), ['refused'], 'the refusal is audited and nothing was built or sent')
 
     def test_usage_is_booked_for_the_model_that_was_asked_even_without_a_default(self):
         self.provider.sudo().default_chat_model_id = False
@@ -534,7 +534,7 @@ class TestGlassAICalls(TransactionCase):
                 patch.object(type(ai), '_glass_field_catalogue', autospec=True) as catalogue, self.provider_replies(reply('x')) as calls:
             self.refused(lambda: self.ai().search_domain('res.partner', 'x'))
         self.assertFalse(catalogue.called or calls)
-        self.assertEqual(self.rows().mapped('status'), ['error'])
+        self.assertEqual(self.rows().mapped('status'), ['refused'])
 
     def test_the_budget_refusal_names_no_amount_to_ordinary_users(self):
         """BL-034: the global budget is an administrator's figure."""
@@ -648,7 +648,9 @@ class TestGlassAICalls(TransactionCase):
         self.assertEqual(len(re.findall(r'\.sudo\(\)', text)), 2)  # the boolean switch of the active company and of the record's company
         self.assertNotRegex(text, r'with_user\(|SUPERUSER|\.su\b|\.execute\(|safe_eval|\beval\(')
         calls = (MODULE / 'models/glass_ai_call.py').read_text()
-        self.assertEqual(len(re.findall(r'SUPERUSER_ID', calls)), 4)  # import + the two private audit cursors + the retry-after read (own rows)
+        # import + the two private audit cursors + the retry-after read (own rows) + the ledger row of a finished call (W17: booked in
+        # the audit cursor, `user=` the person who asked, the amount from the model's own price list)
+        self.assertEqual(len(re.findall(r'SUPERUSER_ID', calls)), 5)
         self.assertNotIn('tools_schema', text)
 
 
@@ -708,3 +710,75 @@ def models_magic() -> set:
         self.assertEqual(error.context, {'glass_ai_kind': 'rate', 'glass_ai_retry_after': 7})
         self.assertEqual(str(error), 'text')
 
+
+    # ------------------------------------------------------------ W17 (independent final review)
+
+    def priced_model(self):
+        technical = self.provider._get_client().model_for()
+        model = self.env['muk_ai.model'].sudo().search([('provider_id', '=', self.provider.id), ('technical_name', '=', technical)], limit=1)
+        model = model or self.env['muk_ai.model'].sudo().create({
+            'name': technical, 'provider_id': self.provider.id, 'technical_name': technical,
+            'context_window': 400000, 'input_rate': 1000.0, 'output_rate': 1000.0,
+        })
+        model.sudo().write({'input_rate': 1000.0, 'output_rate': 1000.0})
+        return model
+
+    def test_fb1_the_spend_is_booked_in_the_cursor_of_the_audit_row(self):
+        """FB-1: the ledger row used to be written in the request cursor, which Odoo rolls back when the RPC then raises
+        (an answer that is not JSON, a domain the validator refuses): the provider was paid, the budget never saw it."""
+        self.provider.sudo().default_chat_model_id = False
+        self.priced_model()
+        inside = []
+        state = {'audit': False}
+        usage_model = type(self.env['muk_ai.usage'])
+        original = usage_model._charge
+
+        @contextmanager
+        def audited(_model):
+            state['audit'] = True
+            try:
+                yield self.env.cr
+            finally:
+                state['audit'] = False
+
+        def charge(this, *args, **kwargs):
+            inside.append((state['audit'], kwargs.get('user')))
+            return original(this, *args, **kwargs)
+
+        self.patch(type(self.env['glass.ai.call']), '_glass_audit_cursor', audited)
+        with patch.object(usage_model, '_charge', autospec=True, side_effect=charge), \
+                self.provider_replies(reply('this is prose, not JSON', tokens=(1000, 1000))):
+            self.refused(lambda: self.ai().search_domain('res.partner', 'customers in Vienna'))
+        self.assertEqual(len(inside), 1, 'a refused answer is paid for all the same')
+        self.assertTrue(inside[0][0], 'the charge runs in the private audit cursor, not in the request cursor')
+        self.assertEqual(inside[0][1].id, self.employee.id, 'booked to the person who asked')
+        self.assertEqual(self.env['muk_ai.usage'].sudo().search_count([('user_id', '=', self.employee.id)]), 1)
+
+    def test_fb4_a_refusal_before_the_provider_is_not_a_provider_failure_and_burns_no_slot(self):
+        empty = self.env['res.partner'].create({'name': 'No messages yet'})
+        empty.message_ids.sudo().unlink()
+        with self.provider_replies(reply('x')) as calls:
+            for _n in range(RATE_LIMIT + 2):
+                self.refused(lambda: self.ai().summarise('res.partner', empty.id))
+        self.assertEqual(calls, [])
+        self.assertEqual(set(self.rows().mapped('status')), {'refused'})
+        with self.provider_replies(reply('Summary text.')):
+            self.assertEqual(self.ai().summarise('res.partner', self.partner.id)['text'], 'Summary text.')  # nothing was counted
+
+    def test_fb5_a_call_left_pending_by_a_killed_worker_is_closed(self):
+        call_id = self.env['glass.ai.call'].with_user(self.employee)._glass_reserve('search', self.company)
+        old = fields.Datetime.now() - timedelta(minutes=10)
+        self.env.cr.execute('UPDATE glass_ai_call SET create_date = %s WHERE id = %s', (old, call_id))
+        fresh = self.env['glass.ai.call'].with_user(self.employee)._glass_reserve('search', self.company)
+        self.env.invalidate_all()
+        self.env['glass.ai.call'].sudo()._gc_glass_ai_calls()
+        self.assertEqual(self.env['glass.ai.call'].sudo().browse(call_id).status, 'error')
+        self.assertEqual(self.env['glass.ai.call'].sudo().browse(fresh).status, 'pending', 'a running call keeps its slot')
+
+    def test_fb6_the_administrators_budget_refusal_is_typed_and_keeps_the_amount(self):
+        message = 'The monthly AI budget of 123.45 USD for all users is used up.'
+        with patch.object(type(self.env['muk_ai.usage']), '_check_budget', autospec=True, side_effect=UserError(message)), \
+                self.provider_replies(reply('x')):
+            error = self.refused(lambda: self.ai(self.admin).summarise('res.partner', self.partner.id))
+        self.assertEqual(self.kind(error)[0], 'budget', 'no Retry button for a refusal that retrying cannot change')
+        self.assertEqual(str(error), message)

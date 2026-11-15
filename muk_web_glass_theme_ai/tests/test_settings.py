@@ -221,3 +221,24 @@ class TestGlassAISettings(HttpCase):
         with self.assertRaises(ValidationError):
             self.save({'glass_ai_top': False, 'glass_variant': 'nope'})
         self.assertTrue(self.company.glass_ai_top)
+
+
+@tagged('post_install', '-at_install')
+class TestGlassAISettingsRow(HttpCase):
+    """W17: the Settings "Frost theme" block has a row for the AI tab of the drawer (a row of this add-on, so it exists only with it)."""
+
+    def test_ai_row_opens_the_ai_tab_of_the_drawer(self):
+        view = self.env.ref('muk_web_glass_theme_ai.view_res_config_settings_theme_drawer_ai')
+        self.assertEqual(view.inherit_id, self.env.ref('muk_web_glass_theme.view_res_config_settings_theme_drawer'))
+        self.assertIn('section="ai"', view.arch_db)
+        self.assertIn('id="glass_theme_ai"', view.arch_db)
+        self.assertIn('AI assistant', view.arch_db)
+        # the merged form carries the row after the app install row, inside the administrators' block
+        merged = self.env['res.config.settings'].get_view(view_type='form')['arch']
+        self.assertIn('glass_theme_ai', merged)
+        self.assertLess(merged.index('glass_theme_pwa'), merged.index('glass_theme_ai'))
+
+    def test_the_drawer_resolves_an_addon_tab_id_and_nothing_else(self):
+        js = (Path(__file__).parents[2] / 'muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js').read_text()
+        self.assertIn('this.extensions.some((ext) => ext.id === this.props.section)', js)
+        self.assertIn("registry.category('glass_drawer_tabs').add(\n    'ai',", (Path(__file__).parents[1] / 'static/src/ai_tab.js').read_text())

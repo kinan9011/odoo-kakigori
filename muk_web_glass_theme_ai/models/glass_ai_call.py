@@ -42,6 +42,7 @@ class GlassAICall(models.Model):
             ('pending', 'Pending'),
             ('ok', 'Done'),
             ('error', 'Failed'),
+            ('refused', 'Refused'),
             ('limited', 'Rate limited'),
         ],
         string='Status', required=True, default='pending', readonly=True, index=True,
@@ -124,8 +125,22 @@ class GlassAICall(models.Model):
             env = api.Environment(cr, SUPERUSER_ID, {})  # sudo scope: the audit row this request booked
             env[self._name].browse(call_id).write({'status': status, **allowed})
 
+    @api.model
+    def _glass_charge(self, model, usage: dict) -> None:
+        """Book the cost of a finished provider call to the *current user's* MuK AI ledger, in the cursor of the audit row.
+
+        The amount comes from the model's price list and the provider's token counts, nothing is taken from the client.
+        """
+        uid = self.env.uid
+        with self._glass_audit_cursor() as cr:
+            env = api.Environment(cr, SUPERUSER_ID, {})  # sudo scope: one usage row of the requesting user (`user=` below)
+            env['muk_ai.usage']._charge(model.with_env(env), usage, 'chat', user=env['res.users'].browse(uid))
+
     @api.autovacuum
     def _gc_glass_ai_calls(self) -> None:
-        """Delete the audit rows older than the retention."""
-        limit = fields.Datetime.now() - timedelta(days=RETENTION_DAYS)
+        """Delete the audit rows older than the retention; a booked call that never finished (a killed worker) is closed."""
+        now = fields.Datetime.now()
+        stale = self.sudo().search([('status', '=', 'pending'), ('create_date', '<', now - timedelta(seconds=INFLIGHT_WINDOW))])
+        stale.write({'status': 'error'})
+        limit = now - timedelta(days=RETENTION_DAYS)
         self.sudo().search([('create_date', '<', limit)]).unlink()

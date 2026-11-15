@@ -119,7 +119,8 @@ class TestGlassSettingsEntry(TransactionCase):
         self.assertEqual(arch.count('title="Frost theme"'), 1)
         sections = re.findall(r'<widget[^>]*name="glass_theme_settings"[^>]*>', arch)
         found = {re.search(r'section="(\w+)"', w).group(1) for w in sections if 'section=' in w}
-        self.assertEqual(found, {'shell', 'colors', 'fonts', 'branding', 'login', 'pwa'})
+        self.assertLessEqual({'shell', 'features', 'colors', 'fonts', 'branding', 'login', 'pwa'}, found)
+        self.assertLessEqual(found, {'shell', 'features', 'colors', 'fonts', 'branding', 'login', 'pwa', 'ai'})  # 'ai': the AI add-on's row
         for label in ('Look', 'Colors', 'Fonts', 'Branding', 'Login page', 'App install'):
             self.assertIn(f'string="{label}"', arch)
         # searchable by what the rows contain
@@ -160,6 +161,7 @@ class TestGlassLoginRefinement(HttpCase):
         self.assertNotIn('aria-invalid', html)
         self.assertIn('Email or username', html)
         self.assertIn('data-glass-busy', html)
+        self.assertRegex(html, r'data-glass-label="busy"[^>]*>Signing in…<')
 
     def test_the_tab_title_names_the_company_or_the_brand(self):
         company = self.env.company

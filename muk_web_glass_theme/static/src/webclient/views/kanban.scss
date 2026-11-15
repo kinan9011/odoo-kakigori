@@ -40,9 +40,16 @@
         }
     }
 
+    // W17: the header sticks over scrolling cards, so it is a solid data surface (the group keeps its quiet tint)
+    // core paints the header `background: inherit` (the group's tint) with a selector of its own: match its specificity
+    .o_kanban_renderer .o_kanban_group:not(.o_column_folded) .o_kanban_header,
     .o_kanban_header {
-        padding: 0 2px;
-        background: transparent;
+        background: var(--card);
+    }
+    .o_kanban_header {
+        padding: 6px 4px;
+        border-bottom: 1px solid var(--border);
+        border-radius: var(--r-sm);
         color: var(--fg);
 
         .o_column_title {

@@ -31,7 +31,7 @@
         // BL-083: 80 persistent pills were noise. The pill shows on row hover, focus within, selection and while its
         // preview is open; on touch screens (no hover) it stays visible.
         opacity: 0;
-        transition: opacity .12s;
+        transition: opacity var(--glass-dur, .12s);
     }
     .o_data_row:hover .o_glass_preview_pill,
     .o_data_row:focus-within .o_glass_preview_pill,

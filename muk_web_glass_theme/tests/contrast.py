@@ -154,6 +154,8 @@ def matrix():
                         soft = over(acc, ACC_SOFT_ALPHA, under)
                         yield variant, mode, key, f'acc text on {surface}', where, contrast(acc, under), AA_TEXT
                         yield variant, mode, key, f'acc text on acc-soft/{surface}', where, contrast(acc, soft), AA_TEXT
+                        # W17 (A2-8): the AI chip rests on --hover with accent text (and any accent link on a hovered row)
+                        yield variant, mode, key, f'acc text on hover/{surface}', where, contrast(acc, hovered), AA_TEXT
                         yield variant, mode, key, f'fg on acc-soft/{surface}', where, contrast(fg, soft), AA_TEXT
                         # focus ring / checkbox / tab underline / switch: --acc against the surface it sits on (1.4.11)
                         # W13 facet chip: the accent on a 12 % accent tint over the solid surface (control panel, light and dark)

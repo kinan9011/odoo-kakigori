@@ -5,7 +5,7 @@ import { registry } from '@web/core/registry';
  * Login accessibility (W13, BL-049 / BL-051).
  *
  * - The password visibility toggle (core `ShowPassword`) gets `aria-pressed` and a label that follows its state. The labels
- *   are rendered by the template (`data-glass-show` / `data-glass-hide`, translated server side); nothing is built from
+ *   are rendered by the template as hidden text nodes (`data-glass-label`, translated with the view); nothing is built from
  *   markup and nothing is fetched.
  * - On a coarse pointer (phones, tablets) no field keeps the autofocus: it would open the on-screen keyboard over the card
  *   before the person has read the form.
@@ -17,7 +17,7 @@ export class GlassLoginA11y extends Interaction {
         '.o_show_password': {
             't-on-click': () => (this.revealed = !this.revealed),
             't-att-aria-pressed': () => (this.revealed ? 'true' : 'false'),
-            't-att-aria-label': (el) => (this.revealed ? el.dataset.glassHide : el.dataset.glassShow) || null,
+            't-att-aria-label': (el) => this.label(el, this.revealed ? 'hide' : 'show'),
         },
     };
 
@@ -25,9 +25,14 @@ export class GlassLoginA11y extends Interaction {
         this.revealed = false;
     }
 
+    /** The translated text of one state, from the hidden node the template renders (null if the template has none). */
+    label(el, name) {
+        return (el.closest('form') ?? this.el).querySelector(`[data-glass-label="${name}"]`)?.textContent.trim() || null;
+    }
+
     /**
      * BL-097: once submitted, the button says "Signing in…" and the fields stop taking input (the page is about to be
-     * replaced). The labels come from the template (`data-glass-busy`); a back / forward cache restore puts everything back.
+     * replaced). The label comes from the template (`data-glass-label="busy"`); a back / forward cache restore puts everything back.
      */
     onSubmit() {
         const button = this.el.querySelector('button[type="submit"][data-glass-busy]');
@@ -36,7 +41,7 @@ export class GlassLoginA11y extends Interaction {
         }
         this.busy = true;
         this.idleLabel = button.textContent;
-        button.textContent = button.dataset.glassBusy;
+        button.textContent = this.label(button, 'busy') || button.textContent;
         this.el.setAttribute('aria-busy', 'true');
         for (const field of this.el.querySelectorAll('input[name="login"], input[name="password"]')) {
             field.readOnly = true;

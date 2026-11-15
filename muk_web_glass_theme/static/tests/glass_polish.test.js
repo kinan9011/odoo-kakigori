@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@odoo/hoot';
-import { click, queryAll, queryAllTexts } from '@odoo/hoot-dom';
+import { click, press, queryAll, queryAllTexts } from '@odoo/hoot-dom';
 import { animationFrame } from '@odoo/hoot-mock';
 
 import { user } from '@web/core/user';
@@ -107,4 +107,29 @@ test('facet names for the empty-search state skip group-bys and non-text values 
     expect(filterFacetNames([{ type: 'filter', values: ['Name: bob'] }, { type: 'groupBy', values: ['Country'] }])).toEqual(['Name: bob']);
     expect(filterFacetNames([{ type: 'field', values: ['a', 'b'] }])).toEqual(['a or b']);
     expect(filterFacetNames([{ type: 'filter', values: [1, null] }, null, { type: 'filter' }])).toEqual([]);
+});
+
+test.tags('muk_web_glass_theme');
+test('Appearance: the arrow keys reach both rows and Enter uses the focused one (W17, FF-1)', async () => {
+    patchTranslations();
+    patchWithCleanup(user, { isSystem: true, activeCompany: { id: 1, name: 'Acme', glass: {} } });
+    await mountWithCleanup(MainComponentsContainer);
+    await mountWithCleanup(GlassAppearance);
+    await click('.o_glass_appearance_btn');
+    await animationFrame();
+    expect(queryAll('.o_glass_appearance_row.o-navigable')).toHaveLength(2);
+    await press('ArrowDown');
+    const first = document.activeElement;
+    expect(first.classList.contains('o_glass_appearance_row')).toBe(true);
+    await press('ArrowDown');
+    const second = document.activeElement;
+    expect(second.classList.contains('o_glass_appearance_row')).toBe(true);
+    expect(second).not.toBe(first);
+    await press('ArrowUp');
+    expect(document.activeElement).toBe(first);
+    await press('ArrowDown');
+    await press('Enter'); // the theme row: closes the menu and opens the drawer
+    await animationFrame();
+    expect('.o_glass_appearance_menu').toHaveCount(0);
+    expect('.o_glass_drawer').toHaveCount(1);
 });

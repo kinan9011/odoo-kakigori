@@ -123,6 +123,25 @@
         }
     }
 
+    // W17: the lead "WON" ribbon was a traffic-light green; the ok token, as every other success tone
+    .ribbon span.text-bg-success,
+    .ribbon span.bg-success {
+        background-color: var(--ok) !important; // documented: the ribbon carries Bootstrap's !important utility
+        color: var(--primary-fg) !important;
+    }
+
+    // W17: the MuK AI chat window (robot in the top bar) takes the Frost tokens: its own variables point at core's brand purple
+    .mk_chat {
+        --mk-primary: var(--acc);
+        --mk-bg: var(--pop);
+        --mk-bg-muted: var(--card);
+        --mk-bg-soft: var(--hover);
+        --mk-border: var(--border);
+        --mk-border-strong: var(--border-strong);
+        --mk-text: var(--fg);
+        --mk-text-muted: var(--muted);
+    }
+
     // Danger / invalid cues stay visible (re-tinted with the contrast-tested token, never hidden).
     .text-danger,
     .o_field_invalid .o_input,

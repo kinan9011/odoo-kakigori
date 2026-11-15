@@ -356,3 +356,38 @@ test('once the preference is saved, a failing reload is not reported as a failed
     expect(notes[0]).toMatch(/^Saved\./);
     expect(fake.glassPosState.busy).toBe(false);
 });
+
+// ---------------------------------------------------------------------------
+// W17 (discuss P1): the toggle only exists where the preference changes the layout, and keyboard focus survives it
+// ---------------------------------------------------------------------------
+
+for (const position of ['side', 'bottom']) {
+    test.tags('muk_web_glass_theme');
+    test(`below the XXL breakpoint the chatter is under the form anyway: no toggle, preference ${position} (W17)`, async () => {
+        setVariant();
+        patchWithCleanup(session, { chatter_position: position });
+        await patchUiSize({ size: SIZES.XL });
+        const pyEnv = await startServer();
+        const partnerId = pyEnv['res.partner'].create({ name: `Narrow ${position}` });
+        await start();
+        await openFormView('res.partner', partnerId, { arch: chatterArch(`narrow-${position}`) });
+        await waitFor('.o-mail-Chatter-topbar');
+        expect('.o_glass_chatter_pos').toHaveCount(0);
+    });
+}
+
+test.tags('muk_web_glass_theme');
+test('after the toggle the new button holds the focus and a notification says where the chatter went (W17)', async () => {
+    setVariant();
+    onRpc('res.users', 'write', () => true);
+    await openChatter('side');
+    await waitFor('.o_glass_chatter_pos');
+    queryFirst('.o_glass_chatter_pos').focus();
+    await click('.o_glass_chatter_pos');
+    await animationFrame();
+    await animationFrame();
+    await waitFor('.o-isInFormSheetBg .o_glass_chatter_pos');
+    expect(document.activeElement).toBe(queryFirst('.o-isInFormSheetBg .o_glass_chatter_pos'));
+    expect('.o_notification').toHaveCount(1);
+    expect(queryFirst('.o_notification').textContent).toInclude('below the form');
+});

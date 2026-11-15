@@ -55,6 +55,23 @@
         letter-spacing: -.02em;
         color: var(--fg);
     }
+    // W17: typed values and the record title follow the chosen family (core falls back to the system stack on fields)
+    .o_form_view input,
+    .o_form_view select,
+    .o_form_view textarea,
+    .o_form_view .o_input,
+    .o_form_view .oe_title .o_input {
+        font-family: inherit;
+    }
+    .o_form_view .oe_title h1 .o_input,
+    .o_form_view .oe_title .h1 .o_input,
+    .o_form_view .oe_title h1 textarea,
+    .o_form_view .oe_title h1 input {
+        font-family: var(--glass-font-mono);
+        font-size: inherit;
+        font-weight: inherit;
+        letter-spacing: inherit;
+    }
 
     // Labels: 130px column, muted, 500
     .o_form_view .o_inner_group {

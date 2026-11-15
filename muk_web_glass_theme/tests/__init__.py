@@ -27,3 +27,4 @@ from . import test_session_info
 from . import test_shell
 from . import test_upload
 from . import test_views
+from . import test_w17

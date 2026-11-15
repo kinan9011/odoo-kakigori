@@ -2,18 +2,28 @@
 // (`muk_web_glass_theme.assets_lazy`): the pill of the list row stays in features.scss, the first paint needs nothing here.
 
 :root[data-glass-variant] {
-    // the content area becomes list + panel; the panel stays in view while the list scrolls
+    // W17: the panel lies over the right edge of the list instead of taking 330px from it. Core freezes the column widths
+    // to the room the list has: with the panel beside it every data column fell to its 88px minimum, the empty ones kept
+    // their fixed width and the select cell slid under the avatar. The list keeps the width it had; the panel stays in
+    // view while the list scrolls (sticky, same grid cell, anchored to the end edge).
     .o_content:has(> .o_glass_record_preview) {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 320px;
-        gap: 10px;
+        grid-template-columns: minmax(0, 1fr);
         align-items: start;
         overflow: auto;
 
-        > .o_list_renderer { min-width: 0; }
+        > .o_list_renderer {
+            grid-area: 1 / 1;
+            min-width: 0;
+        }
     }
 
     .o_glass_record_preview {
+        grid-area: 1 / 1;
+        justify-self: end;
+        z-index: 2;
+        width: #{"min(320px, 100%)"}; // interpolated: libsass cannot mix % and px in min()
+        box-sizing: border-box;
         position: sticky;
         top: 0;
         display: flex;
@@ -23,7 +33,7 @@
         border: 1px solid var(--border);
         border-radius: calc(var(--r) + 4px);
         background: var(--card); // BL-104: a data frame, no blur
-        box-shadow: var(--shadow), var(--hl);
+        box-shadow: var(--pop-shadow), var(--hl); // lies over the list: the popover shadow separates it
         color: var(--fg);
         animation: var(--glass-popup-anim, glass-fade) var(--glass-dur, .15s) ease-out;
 
@@ -98,9 +108,7 @@
     // Print preview (dialog)
     // ------------------------------------------------------------------
     .modal:has(.o_glass_print_dialog) {
-        background: var(--scrim);
-        -webkit-backdrop-filter: var(--scrim-bf);
-        backdrop-filter: var(--scrim-bf);
+        background: var(--scrim); // W17 (A2-2, FF-10): flat, like the launcher veil; a viewport blur over a live list was a ninth blur rule
 
         .modal-dialog { width: calc(100vw - 24px); max-width: 860px; height: calc(100vh - 40px); margin: 20px auto; }
     }

@@ -34,7 +34,18 @@ patch(SearchBar.prototype, {
     },
 
     get glassAiTitle() {
-        return this.glassAiReady ? _t('Describe a filter in plain words') : _t('AI is not set up yet. Ask an administrator.');
+        if (!this.glassAiReady) {
+            return _t('AI is not set up yet. Ask an administrator.');
+        }
+        // W17: "ready, nothing typed yet" says what to do instead of looking switched off
+        return (this.state.query || '').trim()
+            ? _t('Turn this text into a filter with AI')
+            : _t('Type what you are looking for, then press AI to turn it into a filter.');
+    },
+
+    /** Provider ready, search box empty: not off, waiting for words (styled apart from the muted "not set up" chip). */
+    get glassAiIdle() {
+        return this.glassAiReady && !(this.state.query || '').trim();
     },
 
     get glassAiDisabled() {

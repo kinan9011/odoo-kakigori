@@ -1,8 +1,9 @@
 import { Component, xml } from '@odoo/owl';
-import { afterEach, beforeEach, describe, expect, getFixture, test } from '@odoo/hoot';
+import { after, afterEach, beforeEach, describe, expect, getFixture, test } from '@odoo/hoot';
 import { click, edit, press, queryAll, queryAllTexts, queryFirst, setInputFiles, waitFor } from '@odoo/hoot-dom';
-import { advanceTime, animationFrame } from '@odoo/hoot-mock';
+import { Deferred, advanceTime, animationFrame } from '@odoo/hoot-mock';
 
+import { assets } from '@web/core/assets';
 import { browser } from '@web/core/browser/browser';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
@@ -303,6 +304,9 @@ test('the drawer is a modal dialog with the focus inside, Escape closes and reve
     expect(ROOT.dataset.glassVariant).toBe('graphite');
     await press('Escape');
     await animationFrame();
+    expect('.modal').toHaveCount(1); // W17: a pending change is asked about first
+    await tap('.modal-footer .btn-danger');
+    await animationFrame();
     expect('.o_glass_drawer').toHaveCount(0);
     expect(ROOT.dataset.glassVariant).toBe('clear');
     expect(saved).toHaveLength(0);
@@ -395,13 +399,13 @@ test('the footer counts unsaved changes; Save is off with none and Reset names w
     expect('.o_glass_drawer_save').toHaveProperty('disabled', true);
     expect('.o_glass_drawer_reset').toHaveText('Reset to Clear defaults');
     await tap(tile('menu:top'));
-    expect('.o_glass_drawer_dirty').toHaveText('1 unsaved changes');
+    expect('.o_glass_drawer_dirty').toHaveText('1 unsaved change');
     expect('.o_glass_drawer_save').toHaveProperty('disabled', false);
     await openSection('controls');
     await tap(tile('buttons:soft'));
     expect('.o_glass_drawer_dirty').toHaveText('2 unsaved changes');
     await tap(tile('buttons:rounded'));
-    expect('.o_glass_drawer_dirty').toHaveText('1 unsaved changes');
+    expect('.o_glass_drawer_dirty').toHaveText('1 unsaved change');
     await openSection('shell');
     await tap(tile('variant:aurora'));
     expect('.o_glass_drawer_reset').toHaveText('Reset to Aurora defaults');
@@ -719,14 +723,70 @@ test('Cancel restores the snapshot (attributes, custom accent, menu layout) with
 });
 
 test.tags('muk_web_glass_theme');
-test('the close button cancels too', async () => {
+test('the close button cancels too, after asking about the pending change (W17)', async () => {
     await openDrawer();
     await openSection('controls');
     await tap(tile('buttons:square'));
     await tap('.o_glass_drawer_close');
     await animationFrame();
+    expect('.o_glass_drawer').toHaveCount(1); // asked first
+    expect('.modal').toHaveCount(1);
+    await tap('.modal-footer .btn-danger'); // Discard changes
+    await animationFrame();
     expect('.o_glass_drawer').toHaveCount(0);
     expect(ROOT.dataset.glassButtons).toBe('rounded');
+});
+
+test.tags('muk_web_glass_theme');
+test('Escape closes an untouched drawer at once (W17)', async () => {
+    await openDrawer();
+    await press('escape');
+    await animationFrame();
+    expect('.o_glass_drawer').toHaveCount(0);
+    expect('.modal').toHaveCount(0);
+});
+
+test.tags('muk_web_glass_theme');
+test('Escape asks before it discards, a second Escape does not stack a second dialog and Keep editing keeps everything (W17)', async () => {
+    await openDrawer();
+    await openSection('controls');
+    await tap(tile('buttons:square'));
+    await press('escape');
+    await animationFrame();
+    expect('.o_glass_drawer').toHaveCount(1);
+    expect('.modal').toHaveCount(1);
+    expect(queryFirst('.modal-body').textContent).toInclude('1 change has not been saved.');
+    await press('escape'); // closes the question, not the drawer
+    await animationFrame();
+    expect('.o_glass_drawer').toHaveCount(1);
+    expect(ROOT.dataset.glassButtons).toBe('square');
+    await press('escape');
+    await animationFrame();
+    expect('.modal').toHaveCount(1);
+    await tap('.modal-footer .btn-secondary'); // Keep editing
+    await animationFrame();
+    expect('.modal').toHaveCount(0);
+    expect('.o_glass_drawer').toHaveCount(1);
+    expect(ROOT.dataset.glassButtons).toBe('square');
+});
+
+test.tags('muk_web_glass_theme');
+test('the Cancel button is explicit and immediate, with pending changes too (W17)', async () => {
+    await openDrawer();
+    await openSection('controls');
+    await tap(tile('buttons:square'));
+    await tap('.o_glass_drawer_cancel');
+    await animationFrame();
+    expect('.o_glass_drawer').toHaveCount(0);
+    expect('.modal').toHaveCount(0);
+    expect(ROOT.dataset.glassButtons).toBe('rounded');
+});
+
+test.tags('muk_web_glass_theme');
+test('a Look says it also sets the layout and top bar (W17)', async () => {
+    await openDrawer();
+    expect('.o_glass_look_hint').toHaveCount(1);
+    expect(queryFirst('.o_glass_look_hint').textContent).toInclude('also sets the menu layout and the top bar');
 });
 
 test.tags('muk_web_glass_theme');
@@ -1236,4 +1296,82 @@ test('without registered tabs the drawer keeps its three tabs and sends no extra
     await tap('.o_glass_drawer_save');
     expect(Object.keys(saved[0][1]).every((key) => SAVE_KEYS.includes(key.slice(6)) || key.startsWith('glass_'))).toBe(true);
     expect(Object.keys(saved[0][1]).length).toBe(SAVE_KEYS.length);
+});
+
+
+// ---------------------------------------------------------------------------
+// W17: the lazy bundle fails, the drawer opens on a section named by an addon tab
+// ---------------------------------------------------------------------------
+
+test.tags('muk_web_glass_theme');
+test('a drawer bundle that fails to load says so, leaves no dead overlay and can be tried again (W17, FF-5)', async () => {
+    setAdmin(true);
+    const lazy = registry.category('lazy_components');
+    const drawerClass = lazy.get('muk_web_glass_theme.ThemeDrawer');
+    lazy.remove('muk_web_glass_theme.ThemeDrawer');
+    after(() => lazy.add('muk_web_glass_theme.ThemeDrawer', drawerClass));
+    let attempts = 0;
+    patchWithCleanup(assets, {
+        loadBundle: async () => {
+            attempts++;
+            throw new Error('offline');
+        },
+    });
+    await mountWithCleanup(MainComponentsContainer);
+    expect(getService('glass_theme_drawer').open()).toBe(true);
+    await animationFrame();
+    expect('.o_glass_drawer').toHaveCount(0);
+    expect('.o_notification').toHaveCount(1);
+    expect(queryFirst('.o_notification').textContent).toInclude('could not be loaded');
+    expect(getService('glass_theme_drawer').isOpen).toBe(false);
+    expect(getService('glass_theme_drawer').open()).toBe(true); // not stuck in "loading"
+    await animationFrame();
+    expect(attempts).toBe(2);
+});
+
+test.tags('muk_web_glass_theme');
+test('the drawer opens on the tab of an addon when the section names it, and on Look for anything else (W17)', async () => {
+    setAdmin(true);
+    registry.category('glass_drawer_tabs').add('w17tab', { label: 'W17 tab', component: class extends Component {
+        static template = xml`<p class="o_w17_tab">tab body</p>`;
+        static props = ['*'];
+    }, keys: [] }, { sequence: 90 });
+    after(() => registry.category('glass_drawer_tabs').remove('w17tab'));
+    await mountWithCleanup(MainComponentsContainer);
+    expect(getService('glass_theme_drawer').open({ section: 'w17tab' })).toBe(true);
+    await animationFrame();
+    expect('.o_w17_tab').toHaveCount(1);
+    getService('glass_theme_drawer').close();
+    await animationFrame();
+    expect(getService('glass_theme_drawer').open({ section: 'not-a-tab' })).toBe(true);
+    await animationFrame();
+    expect('.o_w17_tab').toHaveCount(0);
+    expect('.o_glass_drawer_section_btn[data-section="shell"]').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme');
+test('closing the drawer while its code is still loading leaves no drawer behind (W17)', async () => {
+    setAdmin(true);
+    const lazy = registry.category('lazy_components');
+    const drawerClass = lazy.get('muk_web_glass_theme.ThemeDrawer');
+    lazy.remove('muk_web_glass_theme.ThemeDrawer');
+    after(() => lazy.contains('muk_web_glass_theme.ThemeDrawer') || lazy.add('muk_web_glass_theme.ThemeDrawer', drawerClass));
+    const gate = new Deferred();
+    patchWithCleanup(assets, {
+        loadBundle: async () => {
+            await gate;
+            lazy.add('muk_web_glass_theme.ThemeDrawer', drawerClass);
+        },
+    });
+    await mountWithCleanup(MainComponentsContainer);
+    expect(getService('glass_theme_drawer').open()).toBe(true);
+    expect(getService('glass_theme_drawer').open()).toBe(false); // one at a time while loading
+    getService('glass_theme_drawer').close();
+    gate.resolve();
+    await animationFrame();
+    await animationFrame();
+    expect('.o_glass_drawer').toHaveCount(0);
+    expect(getService('glass_theme_drawer').open()).toBe(true); // and it can be opened again
+    await animationFrame();
+    expect('.o_glass_drawer').toHaveCount(1);
 });

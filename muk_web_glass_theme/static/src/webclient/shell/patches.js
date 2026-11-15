@@ -209,6 +209,22 @@ patch(NavBar.prototype, {
                         ev.preventDefault();
                         ev.stopPropagation();
                         this._closeAppMenuSidebar();
+                    } else if (ev.key === 'Tab') {
+                        // W17 (FF-2): the panel declares aria-modal, so Tab stays inside it (the portal is the last node of the body)
+                        const panel = document.querySelector('.o_app_menu_sidebar');
+                        const items = panel
+                            ? [...panel.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length)
+                            : [];
+                        if (!items.length) {
+                            return;
+                        }
+                        const first = items[0];
+                        const last = items[items.length - 1];
+                        const active = document.activeElement;
+                        if (!panel.contains(active) || (ev.shiftKey && active === first) || (!ev.shiftKey && active === last)) {
+                            ev.preventDefault();
+                            (ev.shiftKey && panel.contains(active) ? last : first).focus();
+                        }
                     }
                 };
                 document.addEventListener('keydown', onKeydown, true);

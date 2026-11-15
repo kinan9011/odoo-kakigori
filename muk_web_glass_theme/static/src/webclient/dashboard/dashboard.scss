@@ -119,6 +119,7 @@
     }
 
     .o_glass_dash_chart_note { font-style: italic; }
+    .o_glass_dash_chart_empty { margin: 12px 0 4px; color: var(--muted); }
 
     .o_glass_dash_toolbar {
         display: flex;
@@ -161,8 +162,10 @@
         &:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
     }
 
+    // W17: below 576px every period is visible (the row scrolled sideways and "This year" was off screen), in two rows
     @media (max-width: 575px) {
-        .o_glass_dash_range { height: 44px; }
+        .o_glass_dash_ranges { flex-wrap: wrap; overflow: visible; }
+        .o_glass_dash_range { flex: 1 1 28%; height: 44px; }
     }
 
     .o_glass_dash_rangeline { color: var(--muted); font-size: calc(12.5px * var(--fz)); }
@@ -171,6 +174,18 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(#{"min(200px, 100%)"}, 1fr));
         gap: 10px;
+    }
+
+    // W17: no orphan tiles. Below 900px the figures sit in two equal columns (four counters make 2x2, the period group has a
+    // full-width Sales and, when it is alone in its row, a full-width Invoiced); from 900px the auto-fit grid has the room.
+    @media (max-width: 899px) {
+        .o_glass_dash_myday,
+        .o_glass_dash_period { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .o_glass_dash_period > .o_glass_dash_kpi:not(.o_glass_dash_kpi_primary):last-child:nth-child(even) { grid-column: 1 / -1; }
+    }
+    @media (max-width: 575px) {
+        .o_glass_dash_stat { padding: 10px 12px; gap: 8px; }
+        .o_glass_dash_stat_icon { width: 32px; height: 32px; }
     }
 
     .o_glass_dash_stat,
@@ -189,7 +204,7 @@
         color: var(--fg);
         text-align: start;
         cursor: pointer;
-        transition: border-color .15s, box-shadow .15s;
+        transition: border-color var(--glass-dur, .15s), box-shadow var(--glass-dur, .15s);
         &:hover { border-color: var(--border-strong); box-shadow: var(--shadow), 0 0 0 1px var(--border-strong); }
         &:focus-visible { @include glass-focus-ring; }
     }
@@ -367,12 +382,13 @@
         width: 44px;
         height: 44px;
         border-radius: 50%;
-        background: var(--ok-s);
-        color: var(--ok);
+        background: var(--acc-soft);
+        color: var(--acc);
         font-size: calc(20px * var(--fz));
     }
     .o_glass_dash_empty_title { margin: 4px 0 0; font-size: calc(16px * var(--fz)); font-weight: 600; }
     .o_glass_dash_empty_text { margin: 0; max-width: 46ch; color: var(--muted); }
+    .o_glass_dash_empty_actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     .o_glass_dash_empty_btn {
         display: inline-flex;
         align-items: center;

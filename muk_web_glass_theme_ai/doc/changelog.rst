@@ -9,6 +9,12 @@ Compatibility: Odoo 19.0 Community with MuK AI Assistant. Languages: en, de.
 - Existing databases keep the AI switches they already store; the new defaults (chatter summary
   and Discuss reply draft off) apply to new companies only.
 
+- Fixed: the cost of an answer is booked to the budget even when a refusal follows the provider call (an
+  answer that is not JSON, a filter that the validator rejects); a request refused before it reaches the provider
+  is not counted as a provider failure; a budget refusal shown to an administrator has no Retry button; the
+  waiting text and the answer of the result dialog are announced; the Discuss reply draft is shown muted
+  without a provider and shows a spinner while it waits; the AI search chip says what to do; errors of the
+  database or of Python are never shown to people.
 - Added: the top-bar button hides while MuK AI shows its own button; a switched-on
   feature without a provider is shown as unavailable (and the AI tab explains it)
   instead of being invisible; Summarize asks once before sending the messages and

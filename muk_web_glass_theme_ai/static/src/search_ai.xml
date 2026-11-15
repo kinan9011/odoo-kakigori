@@ -4,7 +4,7 @@
     <t t-inherit="web.SearchBar" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('o_searchview_input_container')]" position="after">
             <button t-if="glassAiVisible" type="button" class="o_glass_ai_chip d-print-none"
-                t-att-class="{ o_glass_ai_unavailable: !glassAiReady }"
+                t-att-class="{ o_glass_ai_unavailable: !glassAiReady, o_glass_ai_idle: glassAiIdle }"
                 t-att-title="glassAiTitle" aria-label="AI search"
                 t-att-aria-disabled="glassAiReady ? false : 'true'"
                 t-att-disabled="glassAiDisabled" t-on-click="glassAiSearch">

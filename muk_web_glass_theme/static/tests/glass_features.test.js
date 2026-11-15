@@ -575,6 +575,26 @@ test('print preview: when the lazy bundle cannot be loaded the handler leaves th
 });
 
 test.tags('muk_web_glass_theme');
+test('record preview: when the lazy bundle cannot be loaded nothing opens, the list stays usable and the person is told (W17, FF-3)', async () => {
+    await mountList();
+    const lazy = registry.category('lazy_components');
+    const saved = lazy.get('muk_web_glass_theme.RecordPreview');
+    lazy.remove('muk_web_glass_theme.RecordPreview');
+    patchWithCleanup(assets, { loadBundle: () => Promise.reject(new Error('offline')) });
+    await click('.o_data_row:eq(0) .o_glass_preview_pill');
+    await settle();
+    expect('.o_glass_record_preview').toHaveCount(0);
+    expect('.o_data_row:eq(0) .o_glass_preview_pill').toHaveAttribute('aria-pressed', 'false');
+    expect('.o_notification').toHaveCount(1);
+    expect(queryFirst('.o_notification').textContent).toInclude('could not be loaded');
+    // the list still renders and answers: back online, the same pill opens the panel
+    lazy.add('muk_web_glass_theme.RecordPreview', saved);
+    await click('.o_data_row:eq(0) .o_glass_preview_pill');
+    await settle();
+    expect('.o_glass_record_preview').toHaveCount(1);
+});
+
+test.tags('muk_web_glass_theme');
 test('print preview: handler leaves everything else to core', async () => {
     const env = getMockEnv();
     expect(glassPrintHandler({ ...REPORT, report_type: 'qweb-html' }, {}, env)).toBe(false);
@@ -805,6 +825,25 @@ test('language switch: lists active languages, writes the own lang and reloads',
     expect(writes[0][0]).toEqual([user.userId]);
     expect(writes[0][1]).toEqual({ lang: 'fr_FR' });
     expect(reloaded).toBe(1);
+});
+
+test.tags('muk_web_glass_theme');
+test('language switch: the arrow keys move through the languages (W17)', async () => {
+    mockLangs([
+        ['en_US', 'English (US)'],
+        ['fr_FR', 'French'],
+    ]);
+    await mountWithCleanup(GlassLangSwitch);
+    await animationFrame();
+    await contains('.o_glass_lang_btn').click();
+    const items = queryAll('.o_glass_lang_menu .dropdown-item');
+    expect(items).toHaveLength(2);
+    await press('ArrowDown');
+    expect(document.activeElement.closest('.o_glass_lang_menu')).not.toBe(null);
+    const first = document.activeElement;
+    await press('ArrowDown');
+    expect(document.activeElement).not.toBe(first);
+    expect(document.activeElement.closest('.o_glass_lang_menu')).not.toBe(null);
 });
 
 test.tags('muk_web_glass_theme');

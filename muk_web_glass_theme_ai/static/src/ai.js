@@ -119,15 +119,25 @@ export function aiErrorState(error) {
 /** Warning toast of a failed call: the cause as its title and, when waiting or asking again can help, a Retry button. */
 export function notifyAiError(notification, error, retry) {
     const state = aiErrorState(error);
-    const options = { type: 'warning', title: state.title };
+    // the body of a rate limit already starts with "Too many assistant requests": its title says something else, not the same words
+    const options = { type: 'warning', title: state.kind === 'rate' ? _t('Please wait') : state.title };
     if (state.canRetry && retry) {
         options.buttons = [{ name: _t('Retry'), primary: true, onClick: retry }];
     }
     notification.add(state.text, options);
 }
 
-/** Text shown for a failed call: the server's own (generic) message, else a fixed text. Never an object. */
+/**
+ * Server errors whose message is written for people: our own typed errors, Odoo's UserError / ValidationError and the domain
+ * validator's. Anything else (a database or Python error that reached the RPC layer) is never shown, whatever it says (W17).
+ */
+const PERSON_FACING = /^odoo\.exceptions\.(UserError|ValidationError)$|\.(GlassAiError|DomainError)$/;
+
+/** Text shown for a failed call: the server's own message when it is written for people, else a fixed text. Never an object. */
 export function aiErrorMessage(error) {
-    const text = error instanceof RPCError ? error.data?.message : '';
+    const data = error instanceof RPCError ? error.data : null;
+    const typed = AI_KINDS.includes(data?.context?.glass_ai_kind);
+    const named = typeof data?.name === 'string' && PERSON_FACING.test(data.name);
+    const text = typed || named ? data.message : '';
     return typeof text === 'string' && text ? text : _t('The assistant request failed. Try again later.');
 }

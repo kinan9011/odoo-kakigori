@@ -90,13 +90,16 @@
 
                 <!-- empty database or an empty period: one calm block instead of a wall of zeros -->
                 <section t-if="isEmpty" class="o_glass_dash_empty">
-                    <span class="o_glass_dash_empty_icon" aria-hidden="true"><i class="fa fa-check"/></span>
-                    <h2 class="o_glass_dash_empty_title">Nothing due</h2>
+                    <span class="o_glass_dash_empty_icon" aria-hidden="true"><i class="fa fa-line-chart"/></span>
+                    <h2 class="o_glass_dash_empty_title">No activity yet</h2>
                     <p class="o_glass_dash_empty_text">Nothing to show for this period yet. Figures and the weekly chart appear as soon as there are sales or invoices.</p>
-                    <button t-if="emptyAction" type="button" class="o_glass_dash_empty_btn" t-on-click="() => this.openQuick(emptyAction.key)">
-                        <i t-att-class="'fa ' + emptyAction.icon" aria-hidden="true"/>
-                        <span t-esc="emptyAction.label"/>
-                    </button>
+                    <div t-if="emptyActions.length" class="o_glass_dash_empty_actions">
+                        <button t-foreach="emptyActions" t-as="action" t-key="action.key" type="button" class="o_glass_dash_empty_btn"
+                            t-att-data-quick="action.key" t-on-click="() => this.openQuick(action.key)">
+                            <i t-att-class="'fa ' + action.icon" aria-hidden="true"/>
+                            <span t-esc="action.label"/>
+                        </button>
+                    </div>
                 </section>
 
                 <t t-else="">
@@ -141,7 +144,8 @@
                                 </div>
                                 <span class="o_glass_dash_panel_total" t-esc="chartTotal"/>
                             </div>
-                            <GlassBarChart bars="chart.bars" label="chartTitle" formatValue="formatExact"/>
+                            <p t-if="chartEmpty" class="o_glass_dash_chart_empty">Nothing was invoiced in these 8 weeks yet.</p>
+                            <GlassBarChart t-else="" bars="chart.bars" label="chartTitle" formatValue="formatExact"/>
                         </section>
                         <section t-if="state.data.overdue.length" class="o_glass_dash_panel" aria-label="Overdue invoices">
                             <div class="o_glass_dash_panel_head">

@@ -29,6 +29,7 @@
     'data': [
         'security/ir.model.access.csv',
         'views/glass_ai_call.xml',
+        'views/res_config_settings.xml',
     ],
     'assets': {
         'web.assets_backend': [

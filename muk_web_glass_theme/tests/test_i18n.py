@@ -72,7 +72,7 @@ class TestGlassI18n(TransactionCase):
         self.assertGreaterEqual(len(pot), 400)
         for term in ('Android icon', 'Android adaptive icon', 'iPhone and iPad icon', 'iPhone start screen',  # BL-124: slot labels
                      'Show password', 'Skip to content', 'Dark mode', 'Look', 'Features', 'Identity', 'Clear filters',
-                     'Frost overview', 'Nothing due', 'Check these fields: %s', 'Unfollow', 'Reset your password',
+                     'Frost overview', 'Nothing due: you are all caught up.', 'No activity yet', 'Hide password', 'Signing in…', 'Check these fields: %s', 'Unfollow', 'Reset your password',
                      'Email or username'):
             self.assertIn(term, by_id, term)
         places = ' '.join(f'{path}' for entry in pot for path, _line in entry.occurrences)
@@ -148,6 +148,18 @@ class TestGlassI18n(TransactionCase):
             self.assertNotIn('Powered by', view.arch_db, 'core owns that term')
             self.assertIn('Nicht mehr folgen', view.with_context(lang='de_DE').arch)
             self.assertIn('Unfollow', view.with_context(lang='en_US').arch)
+
+    def test_login_toggle_and_busy_texts_are_translated(self):
+        """W17 (FB-2): the hide label and the busy label used to sit in custom data-* attributes, which Odoo never translates."""
+        for term in ('Show password', 'Hide password', 'Signing in…'):
+            self.assertIn(term, self.de, term)
+        toggle = self.env.ref('muk_web_glass_theme.login_password_toggle')
+        refine = self.env.ref('muk_web_glass_theme.login_refine')
+        arch = toggle.with_context(lang='de_DE').arch
+        self.assertIn(self.de['Hide password'], arch)
+        self.assertIn(self.de['Show password'], arch)
+        self.assertIn(self.de['Signing in…'], refine.with_context(lang='de_DE').arch)
+        self.assertIn('Hide password', toggle.with_context(lang='en_US').arch)
 
     def test_the_drawer_saves_the_default_text_whatever_the_language_of_the_admin(self):
         """A German administrator typing a headline must not leave English visitors on the old one."""

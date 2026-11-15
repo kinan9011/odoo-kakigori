@@ -15,6 +15,7 @@ VIEW_FILES = {
     'chatter_position.js', 'chatter_position.xml',  # W12 (BL-041): the one component of this folder
     'form_errors.js',  # W14 (BL-084): the text of the invalid-fields toast
     'empty_search.js', 'empty_search.xml',  # W14 (BL-103): the empty state of a search that matched nothing
+    'dialogs.js', 'dialogs.xml',  # W17: the confirm button of a destructive confirmation is the danger button
 }
 # Blurred chrome surfaces per file (the performance budget: never on repeated rows / cards / messages).
 BLUR_LAYERS = {
@@ -79,7 +80,9 @@ class TestGlassViewSources(TransactionCase):
         # Bootstrap / mail / core utilities carry !important (and one inline style): every use is commented in the SCSS.
         # W12 (BL-038): +4 in chatter.scss, each against a core utility (.overflow-x-auto, .my-2, .me-1, .pe-2).
         # W13 (BL-048, BL-051): +3 in login.scss, each against a Bootstrap utility (.text-muted, .border-top, .border-end).
-        self.assertLessEqual(count, 31, count)
+        # W17: +4, each against an !important utility and commented in the SCSS: the lead ribbon (.bg-success, 2) and the chatter
+        # header tools (`.text-action`: colour and hover, 2).
+        self.assertLessEqual(count, 32, count)
 
     def test_focus_is_never_removed(self):
         for path in VIEWS.glob('*.scss'):

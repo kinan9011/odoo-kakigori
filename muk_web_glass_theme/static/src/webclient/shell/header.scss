@@ -271,10 +271,10 @@
             .dropdown-toggle,
             .o_glass_appearance_btn,
             .o_glass_search_btn {
+                // W17 (A2-2): a tile is flat translucent glass, no blur of its own (one live blur per systray icon repainted
+                // up to eight layers behind the page); the bar and the pill variants keep their single blur
                 border: 1px solid var(--border);
                 background: var(--glass);
-                -webkit-backdrop-filter: var(--glass-bf);
-                backdrop-filter: var(--glass-bf);
                 box-shadow: var(--shadow), var(--hl);
             }
 

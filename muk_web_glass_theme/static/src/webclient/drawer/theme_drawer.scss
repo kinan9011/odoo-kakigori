@@ -35,6 +35,12 @@
         button { font-family: inherit; }
     }
 
+    // W17: on a wide screen the drawer starts under the top bar, so the systray icons that a switch adds or removes (AI,
+    // bookmarks, language) stay in view while the page previews them. The 56px is the navbar height (header.scss).
+    @media (min-width: 1280px) {
+        .o_glass_drawer { top: 66px; }
+    }
+
     // ------------------------------------------------------------------
     // Header, tabs
     // ------------------------------------------------------------------
@@ -479,7 +485,7 @@
         height: 8px;
         border-radius: 50%;
         border: 1.5px solid var(--muted);
-        transition: background-color .15s, border-color .15s;
+        transition: background-color var(--glass-dur, .15s), border-color var(--glass-dur, .15s);
         .o_glass_dirty_on & { border-color: var(--acc); background: var(--acc); }
     }
     .o_glass_drawer_reset {

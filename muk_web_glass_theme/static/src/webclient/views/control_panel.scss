@@ -24,6 +24,32 @@
         }
     }
 
+    // W17: the search box is the shell (icon, facets, input) and the filter toggler beside it: one control, one ring. The ring
+    // used to sit on the shell and stopped short of the toggler (a sibling inside the input group). W13 (BL-047): the shared
+    // keyboard ring, only while something inside shows :focus-visible.
+    .o_cp_searchview {
+        border-radius: calc(var(--r) - 3px);
+        &:has(:focus-visible) {
+            @include glass-focus-ring(1px);
+        }
+        .o_searchview_dropdown_toggler {
+            border: 1px solid var(--border-strong);
+            border-inline-start: 0;
+            border-start-start-radius: 0;
+            border-end-start-radius: 0;
+            background: var(--glass-2);
+            color: var(--muted);
+            &:hover {
+                background: var(--hover);
+                color: var(--fg);
+            }
+        }
+        .o_searchview {
+            border-start-end-radius: 0;
+            border-end-end-radius: 0;
+        }
+    }
+
     // Search box
     .o_cp_searchview .o_searchview {
         min-height: 36px;
@@ -37,10 +63,6 @@
 
         &:focus-within {
             border-color: var(--acc);
-        }
-        // W13 (BL-047): the shared keyboard ring, only while the inner input shows :focus-visible
-        &:has(:focus-visible) {
-            @include glass-focus-ring(1px);
         }
 
         .o_searchview_icon,
@@ -84,10 +106,19 @@
         font-size: calc(12px * var(--fz));
         font-weight: 500;
         white-space: nowrap;
+        align-items: center;
 
+        // W17: the label is a flex child of the 24px pill; its own padding / line-height pushed the funnel and the name below it
         .o_searchview_facet_label,
         .o_facet_values,
         .o_facet_value {
+            display: inline-flex;
+            align-items: center;
+            height: 100%;
+            min-height: 0; // `.btn` has a 34px floor: the label (a .btn) hung out of the 24px pill
+            margin: 0;
+            padding-block: 0;
+            line-height: 1;
             background: transparent;
             color: inherit;
             border: 0;

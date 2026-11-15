@@ -259,7 +259,7 @@
 
     <t t-name="muk_web_glass_theme.DarkToggle">
         <div class="o_glass_dark_toggle">
-            <button type="button" class="o_glass_dark_btn o_glass_appearance_row" t-att-aria-label="label" t-att-title="title"
+            <button type="button" class="o_glass_dark_btn o_glass_appearance_row o-navigable" t-att-aria-label="label" t-att-title="title"
                 t-att-aria-pressed="isDark ? 'true' : 'false'" t-on-click="onClick">
                 <i t-attf-class="fa {{ isDark ? 'fa-sun-o' : 'fa-moon-o' }}" aria-hidden="true"/>
                 <span class="o_glass_appearance_text">

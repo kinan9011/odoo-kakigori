@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <!-- One more row in the "Frost theme" block of Settings: the AI tab of the theme drawer. The drawer opens on the tab named
+         by `section` (an id of the `glass_drawer_tabs` registry). -->
+    <record id="view_res_config_settings_theme_drawer_ai" model="ir.ui.view">
+        <field name="name">res.config.settings.form.glass.theme.ai</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="muk_web_glass_theme.view_res_config_settings_theme_drawer"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='glass_theme_pwa']" position="after">
+                <setting id="glass_theme_ai" string="AI assistant" help="AI button, AI search, chatter summaries and reply drafts: which of them are on, and which MuK AI provider answers.">
+                    <widget name="glass_theme_settings" section="ai" label="Open AI settings"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

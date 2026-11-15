@@ -1,11 +1,13 @@
 import { reactive, useEffect, useState, useSubEnv } from '@odoo/owl';
 
 import { getActiveHotkey } from '@web/core/hotkeys/hotkey_service';
+import { _t } from '@web/core/l10n/translation';
 import { patch } from '@web/core/utils/patch';
+import { useService } from '@web/core/utils/hooks';
 import { ListController } from '@web/views/list/list_controller';
 import { ListRenderer } from '@web/views/list/list_renderer';
 
-import { glassLazy } from '@muk_web_glass_theme/core/lazy';
+import { glassLazy, loadGlassLazy } from '@muk_web_glass_theme/core/lazy';
 import { useGlassFeatures } from './features';
 
 // the side panel (record_preview_panel.js, its template and styles) is fetched when a preview is first opened
@@ -19,6 +21,7 @@ patch(ListController.prototype, {
     setup() {
         super.setup(...arguments);
         this.glassFeatures = useGlassFeatures();
+        this.glassPreviewNotification = useService('notification');
         // one reactive holder per list; the renderer subscribes to it through the sub environment
         const preview = reactive({
             resId: null,
@@ -77,8 +80,20 @@ patch(ListController.prototype, {
         );
     },
 
-    glassTogglePreview(record) {
-        this.glassPreview.resId = this.glassPreview.resId === record.resId ? null : record.resId;
+    async glassTogglePreview(record) {
+        if (this.glassPreview.resId === record.resId) {
+            this.glassPreview.resId = null;
+            return;
+        }
+        // W17 (FF-3): load the panel first. A bundle that fails to load inside the mounted list left `resId` set, so every
+        // later render of the list mounted the failing panel again. Now nothing changes until the code is there.
+        try {
+            await loadGlassLazy('muk_web_glass_theme.RecordPreview');
+        } catch {
+            this.glassPreviewNotification.add(_t('The preview could not be loaded. Check the connection and try again.'), { type: 'warning' });
+            return;
+        }
+        this.glassPreview.resId = record.resId;
     },
 
     glassClosePreview() {

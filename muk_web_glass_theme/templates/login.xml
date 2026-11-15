@@ -76,8 +76,12 @@
         <xpath expr="//button[hasclass('o_show_password')]" position="attributes">
             <attribute name="aria-label">Show password</attribute>
             <attribute name="aria-pressed">false</attribute>
-            <attribute name="data-glass-show">Show password</attribute>
-            <attribute name="data-glass-hide">Hide password</attribute>
+        </xpath>
+        <!-- the two states: translatable text nodes (Odoo does not translate custom data-* attributes), one block element each so
+             each is its own term. Hidden from everyone; login_a11y.js copies the right one into aria-label. -->
+        <xpath expr="//button[hasclass('o_show_password')]" position="after">
+            <div class="d-none" data-glass-label="show">Show password</div>
+            <div class="d-none" data-glass-label="hide">Hide password</div>
         </xpath>
     </template>
 
@@ -106,7 +110,10 @@
             </p>
         </xpath>
         <xpath expr="//div[hasclass('oe_login_buttons')]/button[@type='submit'][not(@name)]" position="attributes">
-            <attribute name="data-glass-busy">Signing in…</attribute>
+            <attribute name="data-glass-busy">1</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('oe_login_buttons')]" position="inside">
+            <div class="d-none" data-glass-label="busy">Signing in…</div>
         </xpath>
     </template>
 

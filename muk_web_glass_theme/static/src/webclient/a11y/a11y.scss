@@ -73,12 +73,16 @@
         border-color: var(--acc);
         @include glass-focus-ring(1px);
     }
-    // facet chips: a tonal chip on the surface in both modes (a light chip stayed under the dark text colour)
-    .o_searchview .o_searchview_facet,
+    // facet chips: a tonal chip on the surface in both modes (a light chip stayed under the dark text colour). Only the chip
+    // carries the tint; its parts (label, values) are transparent, or the tint would stack to a darker block behind them.
+    .o_searchview .o_searchview_facet {
+        background-color: var(--acc-soft) !important; // documented: the facet carries the bg-200 utility (!important). W17: --acc-soft (mixed with transparent, so the hue stays the accent's) instead of a mix with --solid, which came out pink
+        color: var(--acc);
+    }
     .o_searchview .o_searchview_facet .o_facet_values,
     .o_searchview .o_searchview_facet .o_facet_value,
     .o_searchview .o_searchview_facet .o_searchview_facet_label {
-        background-color: color-mix(in oklch, var(--acc) 12%, var(--solid)) !important; // documented: the facet carries the bg-200 utility (!important)
+        background-color: transparent !important; // documented: core sets bg / btn utilities with !important
         color: var(--acc);
     }
     // BL-071: the sorted column header (aria-sort is set by a11y.js) is accent text and heavier
@@ -138,6 +142,13 @@
         .o_glass_link_btn,
         .o_glass_upload_btn,
         .o_glass_skip_link,
+        .o_form_statusbar .o_statusbar_buttons .btn,
+        .o_glass_panel_item,
+        .o_glass_strip_item,
+        .o_glass_presence_opt,
+        .o_glass_recent_app > a,
+        .o_kanban_header .o_kanban_config .btn,
+        .o_kanban_header .o_kanban_quick_add,
         .o_main_navbar .o_menu_systray > .dropdown > .dropdown-toggle,
         .o_main_navbar .o_menu_systray > button,
         .o_main_navbar .o_menu_systray .o_nav_entry,
@@ -158,7 +169,7 @@
         .o_main_navbar .o_menu_systray > a,
         .o_cp_searchview .o_searchview,
         .o_control_panel .o_control_panel_actions button,
-        .o_control_panel .btn {
+        .o_control_panel .btn:not(.o_searchview_facet_label) {
             // documented !important: these are floors that have to win over the per-control geometry of header.scss,
             // controls.scss and the core control panel (min-width: 0, fixed 34px heights), whatever their specificity
             min-height: 44px !important;

@@ -14,7 +14,7 @@
 
     <t t-name="muk_web_glass_theme.ThemeDrawer">
         <!-- on phones the drawer is a sheet; a tap outside it is Cancel (the same path as Esc) -->
-        <div class="o_glass_drawer_backdrop d-print-none" aria-hidden="true" t-on-click="cancel"/>
+        <div class="o_glass_drawer_backdrop d-print-none" aria-hidden="true" t-on-click="requestClose"/>
         <aside class="o_glass_drawer d-print-none" t-ref="root" role="dialog" t-att-aria-modal="isModal ? 'true' : false"
             aria-labelledby="o_glass_drawer_title" aria-describedby="o_glass_drawer_sub" tabindex="-1">
             <header class="o_glass_drawer_head">
@@ -22,7 +22,7 @@
                     <h2 id="o_glass_drawer_title" class="o_glass_drawer_title">Theme settings</h2>
                     <span id="o_glass_drawer_sub" class="o_glass_drawer_sub" t-esc="subtitle"/>
                 </div>
-                <button type="button" class="o_glass_drawer_close" aria-label="Close" title="Close" t-on-click="cancel">
+                <button type="button" class="o_glass_drawer_close" aria-label="Close" title="Close" t-on-click="requestClose">
                     <i class="oi oi-close" aria-hidden="true"/>
                 </button>
             </header>
@@ -57,6 +57,7 @@
                     <section t-foreach="view === 'shell' ? shellSections : controlSections" t-as="section" t-key="section.key" class="o_glass_drawer_section"
                         t-att-aria-labelledby="'o_glass_sec_' + section.key">
                         <h3 class="o_glass_drawer_label" t-att-id="'o_glass_sec_' + section.key" t-esc="section.title"/>
+                        <p t-if="section.key === 'variant'" class="o_glass_drawer_hint o_glass_look_hint">A look also sets the menu layout and the top bar. Pick the look first, then the layout.</p>
                         <div class="o_glass_tiles" role="group" t-att-class="{ o_glass_tiles_5: section.cols === 5 }"
                             t-attf-style="--glass-cols: {{ section.cols }}"
                             t-att-aria-labelledby="'o_glass_sec_' + section.key">
@@ -158,7 +159,7 @@
                             <span t-if="hexError('dash')" class="o_glass_hex_error" role="alert"
                                 id="o_glass_hex_err_dash" t-esc="hexError('dash')"/>
                         </div>
-                        <p class="o_glass_drawer_hint">Sets the color of the date and of the current week on the dashboard. Empty follows the accent. It is adjusted per light and dark mode so it stays readable.</p>
+                        <p class="o_glass_drawer_hint">Colors the date and the bars of the weekly chart on the dashboard. Empty follows the accent. It is adjusted per light and dark mode so it stays readable, so the dashboard can show a darker or lighter shade than the one you pick. Avoid red and green: the dashboard uses them for down and up.</p>
                     </section>
                 </t>
 

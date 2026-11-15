@@ -89,8 +89,11 @@ class TestGlassA11yDocument(HttpCase):
         button = re.search(r'<button[^>]*o_show_password[^>]*>', html).group(0)
         self.assertIn('aria-label="Show password"', button)
         self.assertIn('aria-pressed="false"', button)
-        self.assertIn('data-glass-show="Show password"', button)
-        self.assertIn('data-glass-hide="Hide password"', button)
+        # W17 (FB-2): the two states are translatable text nodes (custom data-* attributes are never translated)
+        self.assertRegex(html, r'data-glass-label="show"[^>]*>Show password<')
+        self.assertRegex(html, r'data-glass-label="hide"[^>]*>Hide password<')
+        self.assertNotIn('data-glass-show', html)
+        self.assertNotIn('data-glass-hide', html)
 
 
 class TestGlassA11ySources(BaseCase):
@@ -100,7 +103,8 @@ class TestGlassA11ySources(BaseCase):
         text = (SRC / 'login/login_a11y.js').read_text()
         for forbidden in ('innerHTML', 'outerHTML', 'insertAdjacentHTML', 'fetch(', 'XMLHttpRequest', 'rpc(', 'eval(', 'document.write'):
             self.assertNotIn(forbidden, text)
-        self.assertIn('dataset.glassHide', text)
+        self.assertIn('data-glass-label', text)
+        self.assertNotIn('dataset.glassHide', text)
 
     def test_login_assets_load_the_script_and_forced_colors_in_both_bundles(self):
         manifest = (Path(__file__).parents[1] / '__manifest__.py').read_text()
@@ -152,6 +156,18 @@ class TestGlassA11ySources(BaseCase):
         for selector in ('.o_glass_dash_range', '.o_glass_drawer_close', '.o_glass_ai_chip', '.o_main_navbar .o_menu_toggle', '.o_control_panel .btn'):
             self.assertIn(selector, block)
 
+    def test_touch_floor_reaches_every_primary_control_family(self):
+        """W17 (A2-1): status bar actions, shell panel / strip / presence items, launcher recents and kanban header buttons."""
+        scss = (SRC / 'webclient/a11y/a11y.scss').read_text()
+        block = scss.split('@media (pointer: coarse), (max-width: 767.98px) {', 1)[1]
+        floor = block.split('min-height: 44px !important;', 1)[0]
+        for selector in (
+            '.o_form_statusbar .o_statusbar_buttons .btn', '.o_glass_panel_item', '.o_glass_strip_item',
+            '.o_glass_presence_opt', '.o_glass_recent_app > a', '.o_kanban_header .o_kanban_config .btn',
+        ):
+            with self.subTest(selector=selector):
+                self.assertIn(selector, floor)
+
     def test_a11y_inherits_are_attribute_only_with_constant_strings(self):
         xml = re.sub(r'<!--.*?-->', '', (SRC / 'webclient/a11y/a11y.xml').read_text(), flags=re.S)
         self.assertNotIn('t-raw', xml)
@@ -182,7 +198,7 @@ class TestGlassA11ySources(BaseCase):
         """BL-052 / BL-053 / BL-057: link, muted-with-opacity, composer send, facet chip and star edge come from the tokens."""
         scss = (SRC / 'webclient/a11y/a11y.scss').read_text()
         for needle in ('--link-color: var(--acc);', '.o-mail-DateSection span', '.o-mail-Composer-send:not(:disabled)',
-                       'color-mix(in oklch, var(--acc) 12%, var(--solid))', 'color: var(--control-edge);', '.o_stat_value *'):
+                       'background-color: var(--acc-soft) !important', 'color: var(--control-edge);', '.o_stat_value *'):
             with self.subTest(needle=needle):
                 self.assertIn(needle, scss)
         self.assertNotRegex(re.sub(r'//.*', '', scss), r'#[0-9a-fA-F]{3,8}\b|rgba?\(')

@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260817\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-15 03:45+0000\n"
-"PO-Revision-Date: 2026-11-15 03:45+0000\n"
+"POT-Creation-Date: 2026-11-15 05:48+0000\n"
+"PO-Revision-Date: 2026-11-15 05:48+0000\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
 "Language: de\n"
@@ -46,6 +46,7 @@ msgstr "KI-Nutzung"
 #. module: muk_web_glass_theme_ai
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme_ai/static/src/systray.js:0
+#: model_terms:ir.ui.view,arch_db:muk_web_glass_theme_ai.view_res_config_settings_theme_drawer_ai
 msgid "AI assistant"
 msgstr "KI-Assistent"
 
@@ -61,6 +62,15 @@ msgstr "KI-Budget aufgebraucht"
 #: model:ir.model.fields,field_description:muk_web_glass_theme_ai.field_res_company__glass_ai_top
 msgid "AI button in the top bar"
 msgstr "KI-Schaltfläche in der Kopfleiste"
+
+#. module: muk_web_glass_theme_ai
+#: model_terms:ir.ui.view,arch_db:muk_web_glass_theme_ai.view_res_config_settings_theme_drawer_ai
+msgid ""
+"AI button, AI search, chatter summaries and reply drafts: which of them are "
+"on, and which MuK AI provider answers."
+msgstr ""
+"KI-Schaltfläche, KI-Suche, Chatter-Zusammenfassungen und Antwortentwürfe: "
+"welche eingeschaltet sind und welcher MuK-AI-Anbieter antwortet."
 
 #. module: muk_web_glass_theme_ai
 #. odoo-javascript
@@ -112,6 +122,12 @@ msgstr ""
 "KI ist eingeschaltet, aber es ist noch kein Anbieter eingerichtet. Wählen "
 "Sie einen Anbieter und tragen Sie dessen Schlüssel in den Frost-Theme-"
 "Einstellungen (Reiter KI) oder in MuK AI ein."
+
+#. module: muk_web_glass_theme_ai
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme_ai/static/src/discuss_draft.js:0
+msgid "AI reply draft"
+msgstr "KI-Antwortentwurf"
 
 #. module: muk_web_glass_theme_ai
 #. odoo-javascript
@@ -236,12 +252,6 @@ msgstr "Erstellt von"
 #: model:ir.model.fields,field_description:muk_web_glass_theme_ai.field_glass_ai_call__create_date
 msgid "Created on"
 msgstr "Erstellt am"
-
-#. module: muk_web_glass_theme_ai
-#. odoo-javascript
-#: code:addons/muk_web_glass_theme_ai/static/src/search_ai.js:0
-msgid "Describe a filter in plain words"
-msgstr "Beschreiben Sie einen Filter in einfachen Worten"
 
 #. module: muk_web_glass_theme_ai
 #. odoo-javascript
@@ -402,6 +412,11 @@ msgid "Only administrators can change the theme settings."
 msgstr "Nur Administratoren können die Theme-Einstellungen ändern."
 
 #. module: muk_web_glass_theme_ai
+#: model_terms:ir.ui.view,arch_db:muk_web_glass_theme_ai.view_res_config_settings_theme_drawer_ai
+msgid "Open AI settings"
+msgstr "KI-Einstellungen öffnen"
+
+#. module: muk_web_glass_theme_ai
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme_ai/static/src/ai.js:0
 msgid "Open MuK AI"
@@ -435,6 +450,12 @@ msgstr "Ausstehend"
 
 #. module: muk_web_glass_theme_ai
 #. odoo-javascript
+#: code:addons/muk_web_glass_theme_ai/static/src/ai.js:0
+msgid "Please wait"
+msgstr "Bitte warten"
+
+#. module: muk_web_glass_theme_ai
+#. odoo-javascript
 #: code:addons/muk_web_glass_theme_ai/static/src/ai_tab.xml:0
 #: model:ir.model.fields,field_description:muk_web_glass_theme_ai.field_glass_ai_call__provider
 msgid "Provider"
@@ -444,6 +465,11 @@ msgstr "Anbieter"
 #: model:ir.model.fields.selection,name:muk_web_glass_theme_ai.selection__glass_ai_call__status__limited
 msgid "Rate limited"
 msgstr "Begrenzt"
+
+#. module: muk_web_glass_theme_ai
+#: model:ir.model.fields.selection,name:muk_web_glass_theme_ai.selection__glass_ai_call__status__refused
+msgid "Refused"
+msgstr "Abgelehnt"
 
 #. module: muk_web_glass_theme_ai
 #. odoo-javascript
@@ -685,6 +711,14 @@ msgstr ""
 
 #. module: muk_web_glass_theme_ai
 #. odoo-javascript
+#: code:addons/muk_web_glass_theme_ai/static/src/chatter_summary.js:0
+msgid "The summary could not be loaded. Check the connection and try again."
+msgstr ""
+"Die Zusammenfassung konnte nicht geladen werden. Prüfen Sie die Verbindung "
+"und versuchen Sie es erneut."
+
+#. module: muk_web_glass_theme_ai
+#. odoo-javascript
 #: code:addons/muk_web_glass_theme_ai/static/src/result_dialog.js:0
 msgid "The text could not be copied."
 msgstr "Der Text konnte nicht kopiert werden."
@@ -737,6 +771,20 @@ msgstr "Zu viele Anfragen"
 #: model_terms:ir.ui.view,arch_db:muk_web_glass_theme_ai.view_glass_ai_call_list
 msgid "Total"
 msgstr "Gesamt"
+
+#. module: muk_web_glass_theme_ai
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme_ai/static/src/search_ai.js:0
+msgid "Turn this text into a filter with AI"
+msgstr "Diesen Text mit KI in einen Filter umwandeln"
+
+#. module: muk_web_glass_theme_ai
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme_ai/static/src/search_ai.js:0
+msgid "Type what you are looking for, then press AI to turn it into a filter."
+msgstr ""
+"Geben Sie ein, wonach Sie suchen, und drücken Sie dann KI, um daraus einen "
+"Filter zu machen."
 
 #. module: muk_web_glass_theme_ai
 #: model:ir.model.fields,field_description:muk_web_glass_theme_ai.field_glass_ai_call__user_id

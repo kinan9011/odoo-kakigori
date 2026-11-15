@@ -27,6 +27,14 @@ Compatibility: Odoo 19.0 Community (``web_enterprise`` is excluded). Languages: 
   target and a password toggle with a state; the revenue chart has a data table; icon
   buttons have names; touch targets are 44 px; the phone menu and the theme drawer
   handle Escape and focus. Adds ``auth_signup`` (core, auto-installed) as a dependency.
+- Review fixes: the Appearance menu (dark mode, theme settings) works with the keyboard; menu search results
+  in the launcher are a readable list; the chatter position toggle appears only where the chatter can sit beside
+  the form (wide screens), keeps the keyboard focus and says what it did; the Schedule Activity dialog has its
+  padding; the kanban column header is solid; the search facet chip and its focus ring fit; the record preview
+  lies over the list instead of squeezing its columns; dashboard tiles open lists named after the period (and
+  explain an empty one); Settings has a row for every area of the theme drawer and a pointer at the top of
+  MuK's block; a failed download of the drawer or the preview says so; the notebook tabs follow the tab pattern;
+  the drawer asks before it discards changes; the login hide-password and signing-in texts are translated.
 - Added: a chatter position toggle in the chatter header (needs ``muk_web_chatter``;
   it writes the user's own preference only) and a dashboard color option in the
   Colors tab (validated and made readable per mode). The chatter header no longer

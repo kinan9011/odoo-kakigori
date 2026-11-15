@@ -95,7 +95,7 @@
         // chart bars are graphics: system colours, the last week stays distinct through the fill
         .o_glass_chart_rect {
             forced-color-adjust: none;
-            fill: GrayText;
+            fill: CanvasText; // not GrayText: that is the colour of disabled text
             stroke: CanvasText;
         }
         .o_glass_chart_last .o_glass_chart_rect {

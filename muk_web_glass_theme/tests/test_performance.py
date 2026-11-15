@@ -33,7 +33,7 @@ LAZY_MODULES = (
 )
 # the chrome (navigation, header, strip, control panel, statusbar, launcher, login card) may blur, data frames may not
 CHROME_BACKDROP_FILES = {
-    'webclient/shell/header.scss', 'webclient/shell/launcher.scss', 'webclient/features/preview_panels.scss',
+    'webclient/shell/header.scss', 'webclient/shell/launcher.scss',
     'webclient/features/features.scss', 'scss/primary_variables.scss', 'login/login.scss',
 }
 DATA_FRAME_FILES = (
@@ -70,6 +70,16 @@ class TestGlassBlurScope(BaseCase):
         block = re.search(r'\.o_glass_record_preview\s*\{(.*?)\n    \}', text, re.S).group(1)
         self.assertNotIn('backdrop-filter', block)
         self.assertIn('background: var(--card)', block)
+
+    def test_print_scrim_and_tiles_do_not_blur(self):
+        """W17 (A2-2, FF-10): the print dialog scrim is flat (the launcher's is), and a Tiles systray button has no blur of its own."""
+        self.assertEqual(active_blur(SRC / 'webclient/features/preview_panels.scss'), [])
+        header = strip_comments((SRC / 'webclient/shell/header.scss').read_text())
+        tiles = header.split(':root[data-glass-topbar="tiles"]', 1)[1].split(':root[data-glass-variant]', 1)[0]
+        self.assertNotRegex(tiles, r'(?<!-webkit-)backdrop-filter:\s*var\(')
+        # the bar and pill variants keep exactly the blur they had: navbar plain, one blur on the pill container
+        pill = header.split(':root[data-glass-topbar="pill"]', 1)[1].split(':root[data-glass-topbar="tiles"]', 1)[0]
+        self.assertEqual(len(re.findall(r'(?<!-webkit-)backdrop-filter\s*:\s*var\(--glass-bf\)', pill)), 1)
 
     def test_statusbar_blur_is_declared_once(self):
         """Core's sticky statusbar got a blur from the mixin (form.scss) and a copy (navigation.scss): one is enough."""

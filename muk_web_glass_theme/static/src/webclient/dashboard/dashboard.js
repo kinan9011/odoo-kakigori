@@ -3,7 +3,9 @@ import { Component, onWillDestroy, useState } from '@odoo/owl';
 import { _t } from '@web/core/l10n/translation';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
+import { formatDate } from '@web/core/l10n/dates';
 import { useService } from '@web/core/utils/hooks';
+import { escape } from '@web/core/utils/strings';
 import { formatMonetary } from '@web/views/fields/formatters';
 
 import { dayPart } from '../shell/utils';
@@ -127,24 +129,39 @@ function dayStart(iso, end = false) {
     return (end ? day.plus({ days: 1 }) : day).toUTC().toFormat('yyyy-MM-dd HH:mm:ss');
 }
 
+/** The list says what it is filtered by (the domain itself is invisible): the period goes into its name and its empty text. */
+function periodTexts(range) {
+    const from = formatDate(DateTime.fromISO(range.start));
+    const to = formatDate(DateTime.fromISO(range.end));
+    return { from, to };
+}
+
+/** `help` is shown by core when the list is empty; the text is a constant plus two formatted dates, escaped anyway. */
+function emptyHelp(text) {
+    return `<p class="o_view_nocontent_smiling_face">${escape(text)}</p>`;
+}
+
 export function kpiAction(key, range = {}) {
     const dated = ISO_DAY.test(range.start) && ISO_DAY.test(range.end);
+    const { from, to } = dated ? periodTexts(range) : {};
     const open = [['move_type', '=', 'out_invoice'], ['state', '=', 'posted'], ['payment_state', 'in', ['not_paid', 'partial']]];
     const specs = {
         sales: dated && {
-            name: _t('Sales'),
+            name: _t('Sales: %(from)s to %(to)s', { from, to }),
+            help: emptyHelp(_t('No confirmed sales between %(from)s and %(to)s.', { from, to })),
             res_model: 'sale.order',
             domain: [['state', '=', 'sale'], ['date_order', '>=', dayStart(range.start)], ['date_order', '<', dayStart(range.end, true)]],
         },
         invoiced: dated && {
-            name: _t('Invoiced'),
+            name: _t('Invoiced: %(from)s to %(to)s', { from, to }),
+            help: emptyHelp(_t('No posted invoices between %(from)s and %(to)s.', { from, to })),
             res_model: 'account.move',
             domain: [['move_type', 'in', ['out_invoice', 'out_refund']], ['state', '=', 'posted'], ['invoice_date', '>=', range.start], ['invoice_date', '<=', range.end]],
             context: { default_move_type: 'out_invoice' },
         },
-        collect: { name: _t('To collect'), res_model: 'account.move', domain: open, context: { default_move_type: 'out_invoice' } },
-        quotations: { name: _t('Open quotations'), res_model: 'sale.order', domain: [['state', 'in', ['draft', 'sent']]] },
-        pipeline: { name: _t('Pipeline'), res_model: 'crm.lead', domain: [['type', '=', 'opportunity'], ['probability', '<', 100]], context: { default_type: 'opportunity' } },
+        collect: { name: _t('To collect'), help: emptyHelp(_t('No open invoice. Everything is paid.')), res_model: 'account.move', domain: open, context: { default_move_type: 'out_invoice' } },
+        quotations: { name: _t('Open quotations'), help: emptyHelp(_t('No open quotation.')), res_model: 'sale.order', domain: [['state', 'in', ['draft', 'sent']]] },
+        pipeline: { name: _t('Pipeline'), help: emptyHelp(_t('No open opportunity.')), res_model: 'crm.lead', domain: [['type', '=', 'opportunity'], ['probability', '<', 100]], context: { default_type: 'opportunity' } },
     };
     return specs[key] || null;
 }
@@ -297,7 +314,7 @@ export class GlassDashboard extends Component {
 
     get heroSub() {
         return this.isEmpty
-            ? _t('You are all caught up. Nothing needs your attention.')
+            ? _t('Nothing to look at yet. Start with a quotation or an invoice.')
             : _t('Here is what needs your attention today.');
     }
 
@@ -311,11 +328,10 @@ export class GlassDashboard extends Component {
         return this.myDay.filter((card) => card.value > 0);
     }
 
-    /** The one quick action offered on an empty dashboard: first invoice, else first quotation, else the first allowed. */
-    get emptyAction() {
-        const keys = this.quick.map((item) => item.key);
-        const key = ['invoice', 'quotation'].find((candidate) => keys.includes(candidate)) || keys[0];
-        return this.quick.find((item) => item.key === key) || null;
+    /** The first steps offered on an empty dashboard: a quotation and an invoice (those the user may create), else the first allowed. */
+    get emptyActions() {
+        const wanted = this.quick.filter((item) => ['quotation', 'invoice'].includes(item.key));
+        return wanted.length ? wanted : this.quick.slice(0, 1);
     }
 
     /** The pressed tab: the requested one while its answer is on the way. */
@@ -378,6 +394,11 @@ export class GlassDashboard extends Component {
 
     get chart() {
         return this.state.data?.chart || null;
+    }
+
+    /** Eight weeks of zero: one line instead of eight "0" labels over a blank plot (W17). */
+    get chartEmpty() {
+        return Boolean(this.chart) && (this.chart.bars || []).every((bar) => !Number(bar.value));
     }
 
     get chartTotal() {

@@ -4,7 +4,10 @@ import { browser } from '@web/core/browser/browser';
 import { _t } from '@web/core/l10n/translation';
 import { registry } from '@web/core/registry';
 import { patch } from '@web/core/utils/patch';
+import { Notebook } from '@web/core/notebook/notebook';
 import { ListRenderer } from '@web/views/list/list_renderer';
+
+import { rovingFocus } from '../shell/utils';
 
 /**
  * Names for the controls core renders without one (W13, BL-062 / BL-065). The labels are constants (or the control's own
@@ -38,6 +41,22 @@ patch(ListRenderer.prototype, {
                 }
             }
         });
+    },
+});
+
+/** Keys of the notebook tablist (W17, FF-4): the arrows move the focus, Space opens the tab like Enter does. */
+patch(Notebook.prototype, {
+    onGlassTabKeydown(ev) {
+        const tab = ev.target.closest('a[role="tab"]');
+        if (!tab) {
+            return;
+        }
+        if (ev.key === ' ' && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
+            ev.preventDefault();
+            tab.click();
+            return;
+        }
+        rovingFocus(ev, ev.currentTarget, 'a[role="tab"]', { horizontal: this.props.orientation !== 'vertical' });
     },
 });
 
@@ -104,6 +123,13 @@ export function repairAria(root = document) {
     for (const el of all('.o-mail-Message-actions button:not([aria-label]):not([aria-labelledby]):not([title])')) {
         if (!el.textContent.trim()) {
             el.setAttribute('aria-label', _t('Message actions'));
+        }
+    }
+    // an icon-only button of the top bar that has a title and no name (MuK's AI robot): the title is its name
+    for (const el of all('.o_main_navbar .o_menu_systray button[title]:not([aria-label]):not([aria-labelledby])')) {
+        const name = el.getAttribute('title');
+        if (name && !el.textContent.trim()) {
+            el.setAttribute('aria-label', name);
         }
     }
     // an icon-only button of the control panel with a title: the title is its name

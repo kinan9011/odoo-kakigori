@@ -3,12 +3,14 @@ import { click, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
 import { advanceTime, animationFrame, Deferred } from '@odoo/hoot-mock';
 
 import { currencies } from '@web/core/currency';
+import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 
-import { mockService, mountWithCleanup, onRpc, patchWithCleanup } from '@web/../tests/web_test_helpers';
+import { mockService, mountWithCleanup, onRpc, patchTranslations, patchWithCleanup } from '@web/../tests/web_test_helpers';
 
 import { defineMailModels } from '@mail/../tests/mail_test_helpers';
 
+import '@muk_web_glass_theme/webclient/dashboard/dashboard_action';
 import {
     CHART_HEIGHT,
     chartLayout,
@@ -380,13 +382,12 @@ test('an empty dashboard is one calm block with one action, not a wall of zeros 
     await open(EMPTY());
     expect(isEmptyData(EMPTY())).toBe(true);
     expect('.o_glass_dash_empty').toHaveCount(1);
-    expect('.o_glass_dash_empty_title').toHaveText('Nothing due');
+    expect('.o_glass_dash_empty_title').toHaveText('No activity yet'); // W17: "Nothing due" congratulated a new admin
     expect('.o_glass_dash_kpi').toHaveCount(0);
     expect('.o_glass_dash_stat').toHaveCount(0);
     expect('.o_glass_chart').toHaveCount(0);
-    expect('.o_glass_dash_sub').toHaveText('You are all caught up. Nothing needs your attention.');
-    expect('.o_glass_dash_empty_btn').toHaveCount(1);
-    expect('.o_glass_dash_empty_btn').toHaveText('New Invoice');
+    expect('.o_glass_dash_sub').toHaveText('Nothing to look at yet. Start with a quotation or an invoice.');
+    expect(queryAllTexts('.o_glass_dash_empty_btn')).toEqual(['New Quotation', 'New Invoice']);
     expect('.o_glass_dash_range').toHaveCount(6); // the period can still be changed
 });
 
@@ -475,6 +476,7 @@ test('tiles are buttons that open the filtered list; unread opens the inbox (BL-
 
 test.tags('muk_web_glass_theme');
 test('tile actions are constants; a forged range or key opens nothing (BL-087)', () => {
+    patchTranslations();
     expect(kpiAction('evil', { start: '2026-11-01', end: '2026-11-14' })).toBe(null);
     expect(kpiAction('sales', { start: 'x" OR 1=1', end: '2026-11-14' })).toBe(null);
     expect(kpiAction('invoiced', {})).toBe(null);
@@ -531,4 +533,29 @@ test('chart: date labels from the week start, bars capped at 24px, the partial w
     expect(queryAll('.o_glass_chart_rect').every((rect) => Number(rect.getAttribute('width')) <= 24)).toBe(true);
     expect('.o_glass_chart_last .o_glass_chart_rect').toHaveCount(1); // drawn unfilled with a dashed edge (CSS)
     expect(queryAll('.o_glass_chart image, .o_glass_chart pattern').length).toBe(0);
+});
+
+test.tags('muk_web_glass_theme');
+test('a tile list is named after its period and explains itself when empty; a restored breadcrumb has a name (W17)', () => {
+    patchTranslations();
+    const sales = kpiAction('sales', { start: '2026-11-01', end: '2026-11-14' });
+    expect(String(sales.name)).toMatch(/^Sales: .+ to .+$/);
+    expect(String(sales.name)).not.toInclude('undefined');
+    expect(sales.help).toInclude('o_view_nocontent_smiling_face');
+    expect(sales.help).toMatch(/No confirmed sales between/);
+    expect(String(kpiAction('invoiced', { start: '2026-11-01', end: '2026-11-14' }).name)).toMatch(/^Invoiced: /);
+    for (const key of ['collect', 'quotations', 'pipeline']) {
+        expect(kpiAction(key).help).toInclude('<p class="o_view_nocontent_smiling_face">');
+    }
+    // core takes the breadcrumb of a restored stack from the registered class: "Unnamed" without it
+    const action = registry.category('actions').get('glass_dashboard');
+    expect(String(action.displayName)).toBe('Frost overview');
+});
+
+test.tags('muk_web_glass_theme');
+test('eight weeks of zero are one line, not eight labels over a blank plot (W17)', async () => {
+    await open(payload({ chart: { source: 'invoiced', bars: [1, 2, 3, 4, 5, 6, 7, 8].map((week) => ({ week, value: 0 })) } }));
+    expect('.o_glass_chart_wrap').toHaveCount(0);
+    expect('.o_glass_dash_chart_empty').toHaveCount(1);
+    expect('.o_glass_dash_chartpanel').toHaveCount(1);
 });

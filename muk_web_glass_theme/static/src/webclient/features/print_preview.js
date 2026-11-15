@@ -10,7 +10,6 @@ import { downloadReport, getReportUrl } from '@web/webclient/actions/reports/uti
 
 export const ZOOM_MIN = 80;
 export const ZOOM_MAX = 130;
-export const ZOOM_STEP = 10;
 
 // Only these capabilities are granted to the report page: it may be printed, and nothing else
 // (no scripts, forms, popups, top navigation, downloads, pointer lock). `allow-same-origin` lets the

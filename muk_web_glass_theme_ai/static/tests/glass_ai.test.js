@@ -6,6 +6,7 @@ import { Chatter } from '@mail/chatter/web_portal/chatter';
 
 import { browser } from '@web/core/browser/browser';
 import { RPCError } from '@web/core/network/rpc';
+import { SearchBar } from '@web/search/search_bar/search_bar';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 import { MainComponentsContainer } from '@web/core/main_components_container';
@@ -137,8 +138,18 @@ test.tags('muk_web_glass_theme_ai');
 test('error texts are the server message or a fixed text, never an object', () => {
     patchTranslations();
     const error = new RPCError('x');
-    error.data = { message: 'Too many assistant requests. Wait a minute and try again.' };
+    error.data = { name: 'odoo.exceptions.UserError', message: 'Too many assistant requests. Wait a minute and try again.' };
     expect(aiErrorMessage(error)).toBe('Too many assistant requests. Wait a minute and try again.');
+    // W17: an error of the database or of Python that reached the RPC layer is never shown, whatever it says
+    const raw = new RPCError('x');
+    raw.data = { name: 'psycopg2.errors.UndefinedColumn', message: 'column res_partner.x does not exist' };
+    expect(String(aiErrorMessage(raw))).toBe('The assistant request failed. Try again later.');
+    const anonymous = new RPCError('x');
+    anonymous.data = { message: 'Traceback (most recent call last): ...' };
+    expect(String(aiErrorMessage(anonymous))).toBe('The assistant request failed. Try again later.');
+    const typed = new RPCError('x');
+    typed.data = { name: 'odoo.addons.muk_web_glass_theme_ai.models.glass_ai.GlassAiError', message: 'Fixed.', context: { glass_ai_kind: 'budget' } };
+    expect(aiErrorMessage(typed)).toBe('Fixed.');
     const weird = new RPCError('x');
     weird.data = { message: { a: 1 } };
     expect(String(aiErrorMessage(weird))).toBe('The assistant request failed. Try again later.');
@@ -286,7 +297,7 @@ test('a failed request is shown in the dialog as the server message', async () =
         title: 'Summary',
         run: async () => {
             const error = new RPCError('x');
-            error.data = { message: 'The assistant is not set up yet. Ask an administrator.' };
+            error.data = { name: 'odoo.exceptions.UserError', message: 'The assistant is not set up yet. Ask an administrator.' };
             throw error;
         },
     });
@@ -843,4 +854,53 @@ test('the AI tab marks a ready provider and says the key belongs to the MuK AI p
     expect('.o_glass_ai_tab .o_glass_drawer_hint:first').toHaveText(/MuK AI's own provider record/);
     expect('.o_glass_chip_btn .fa-check').not.toHaveCount(0);
     expect(queryAllTexts('.o_glass_toggle_text .o_glass_drawer_hint')[1]).toBe('Describe a filter in plain words; AI builds the filter.');
+});
+
+// ----------------------------------------------------------------------
+// W17: AI states that read ambiguously, the reply draft, the live region
+// ----------------------------------------------------------------------
+
+test.tags('muk_web_glass_theme_ai');
+test('the search chip tells "not set up", "type first" and "ready" apart (W17)', () => {
+    patchTranslations();
+    const title = (fake) => String(Object.getOwnPropertyDescriptor(SearchBar.prototype, 'glassAiTitle').get.call(fake));
+    const idle = (fake) => Object.getOwnPropertyDescriptor(SearchBar.prototype, 'glassAiIdle').get.call(fake);
+    const none = { glassAiReady: false, state: { query: '' } };
+    const empty = { glassAiReady: true, state: { query: '  ' } };
+    const typed = { glassAiReady: true, state: { query: 'customers in Vienna' } };
+    expect(title(none)).toMatch(/not set up yet/);
+    expect(title(empty)).toMatch(/Type what you are looking for/);
+    expect(title(typed)).toMatch(/Turn this text into a filter/);
+    expect([idle(none), idle(empty), idle(typed)]).toEqual([false, true, false]);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('the Discuss reply draft is shown muted without a provider, spins while it waits and cannot be clicked twice (W17)', () => {
+    const action = registry.category('mail.composer/actions').get('glass-ai-draft');
+    const composer = { message: null, targetThread: { model: 'discuss.channel' } };
+    setGlass({ ai_ready: false });
+    expect(action.condition({ composer })).toBe(true); // used to vanish without a provider
+    expect(action.btnClass()).toBe('o_glass_ai_unavailable');
+    setGlass();
+    expect(action.btnClass()).toBe('');
+    setGlass({ ai_discuss: false });
+    expect(action.condition({ composer })).toBe(false);
+    const idleOwner = { glassAiState: { busy: false } };
+    const busyOwner = { glassAiState: { busy: true } };
+    expect(action.icon({ owner: idleOwner })).toBe('fa fa-magic');
+    expect(action.icon({ owner: busyOwner })).toInclude('fa-spin');
+    expect(action.disabledCondition({ owner: idleOwner })).toBe(false);
+    expect(action.disabledCondition({ owner: busyOwner })).toBe(true);
+});
+
+test.tags('muk_web_glass_theme_ai');
+test('the answer arrives in the live region that announced the waiting text (W17)', async () => {
+    await mountWithCleanup(MainComponentsContainer);
+    getService('dialog').add(GlassAiResult, { title: 'Summary', run: async () => 'The answer.' });
+    await animationFrame();
+    await animationFrame();
+    expect('.o_glass_ai_live').toHaveCount(1);
+    expect('.o_glass_ai_live').toHaveAttribute('role', 'status');
+    expect('.o_glass_ai_live .o_glass_ai_text').toHaveText('The answer.');
+    expect('.o_glass_ai_fail').toHaveCount(0);
 });

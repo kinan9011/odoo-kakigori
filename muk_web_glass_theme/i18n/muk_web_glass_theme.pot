@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20260817\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-15 03:45+0000\n"
-"PO-Revision-Date: 2026-11-15 03:45+0000\n"
+"POT-Creation-Date: 2026-11-15 05:48+0000\n"
+"PO-Revision-Date: 2026-11-15 05:48+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -51,6 +51,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/bar_chart.js:0
 msgid "%s by week, last %s weeks"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "%s changes have not been saved."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -154,6 +160,18 @@ msgstr ""
 
 #. module: muk_web_glass_theme
 #. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "1 change has not been saved."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "1 unsaved change"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/options.js:0
 msgid "12 px"
 msgstr ""
@@ -199,6 +217,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/muk_web_glass_theme/models/glass_bookmark.py:0
 msgid "A bookmark cannot be handed over to another user."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"A look also sets the menu layout and the top bar. Pick the look first, then "
+"the layout."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -481,7 +507,8 @@ msgstr ""
 #. module: muk_web_glass_theme
 #: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.view_res_config_settings_theme_drawer
 msgid ""
-"Brand name, browser tab icon, and what to remove from Odoo's own branding."
+"Brand name, logo, browser tab icon, and what to remove from Odoo's own "
+"branding."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -550,6 +577,18 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js:0
 msgid "Changes show live. Save applies them for all users of %s."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/views/chatter_position.js:0
+msgid "Chatter moved below the form."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/views/chatter_position.js:0
+msgid "Chatter moved beside the form."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -637,6 +676,16 @@ msgstr ""
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.xml:0
 #: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.view_res_config_settings_theme_drawer
 msgid "Colors"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"Colors the date and the bars of the weekly chart on the dashboard. Empty "
+"follows the accent. It is adjusted per light and dark mode so it stays "
+"readable, so the dashboard can show a darker or lighter shade than the one "
+"you pick. Avoid red and green: the dashboard uses them for down and up."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -732,6 +781,12 @@ msgstr ""
 
 #. module: muk_web_glass_theme
 #. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/views/dialogs.js:0
+msgid "Delete"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.xml:0
 msgid "Design"
 msgstr ""
@@ -741,6 +796,18 @@ msgstr ""
 msgid ""
 "Design, background, headline and colors of the login, sign-up and password "
 "reset pages."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Discard changes"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Discard changes?"
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -826,6 +893,7 @@ msgstr ""
 #. module: muk_web_glass_theme
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js:0
+#: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.view_res_config_settings_theme_drawer
 msgid "Features"
 msgstr ""
 
@@ -899,6 +967,8 @@ msgid "Frost Dashboard"
 msgstr ""
 
 #. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard_action.js:0
 #: model:ir.actions.client,name:muk_web_glass_theme.action_glass_dashboard
 #: model:ir.ui.menu,name:muk_web_glass_theme.menu_glass_dashboard
 msgid "Frost overview"
@@ -1035,6 +1105,11 @@ msgid "Hide \"Manage databases\""
 msgstr ""
 
 #. module: muk_web_glass_theme
+#: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.login_password_toggle
+msgid "Hide password"
+msgstr ""
+
+#. module: muk_web_glass_theme
 #: model:ir.model.fields,help:muk_web_glass_theme.field_res_company__glass_debrand_email
 msgid "Hides \"Powered by Odoo\" in the footer of outgoing emails."
 msgstr ""
@@ -1135,8 +1210,20 @@ msgid "Invoiced revenue"
 msgstr ""
 
 #. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Invoiced: %(from)s to %(to)s"
+msgstr ""
+
+#. module: muk_web_glass_theme
 #: model:ir.model.fields.selection,name:muk_web_glass_theme.selection__glass_bookmark__view_type__kanban
 msgid "Kanban"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Keep editing"
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -1386,8 +1473,8 @@ msgstr ""
 #. module: muk_web_glass_theme
 #: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.view_res_config_settings_theme_drawer
 msgid ""
-"Name, icons, colors and start screen of the installable app (Progressive Web"
-" App)."
+"Name, icons, colors and start screen of the installable app (PWA, "
+"Progressive Web App)."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -1428,6 +1515,12 @@ msgstr ""
 
 #. module: muk_web_glass_theme
 #. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "No activity yet"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/features/features.xml:0
 msgid "No bookmarks yet"
 msgstr ""
@@ -1436,6 +1529,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js:0
 msgid "No changes"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No confirmed sales between %(from)s and %(to)s."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -1459,6 +1558,30 @@ msgstr ""
 #. module: muk_web_glass_theme
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No open invoice. Everything is paid."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No open opportunity."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No open quotation."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No posted invoices between %(from)s and %(to)s."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
 msgid "No previous period"
 msgstr ""
 
@@ -1466,12 +1589,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/options.js:0
 msgid "None"
-msgstr ""
-
-#. module: muk_web_glass_theme
-#. odoo-javascript
-#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.xml:0
-msgid "Nothing due"
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -1494,10 +1611,22 @@ msgstr ""
 
 #. module: muk_web_glass_theme
 #. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Nothing to look at yet. Start with a quotation or an invoice."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.xml:0
 msgid ""
 "Nothing to show for this period yet. Figures and the weekly chart appear as "
 "soon as there are sales or invoices."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Nothing was invoiced in these 8 weeks yet."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -1588,6 +1717,11 @@ msgstr ""
 
 #. module: muk_web_glass_theme
 #: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.view_res_config_settings_theme_drawer
+msgid "Open feature settings"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.view_res_config_settings_theme_drawer
 msgid "Open font settings"
 msgstr ""
 
@@ -1654,8 +1788,9 @@ msgstr ""
 #. module: muk_web_glass_theme
 #: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.view_res_config_settings_theme_drawer
 msgid ""
-"Overall look, menu layout, top bar, tabs, buttons, checkboxes and fields for"
-" every user."
+"Overall look (Clear, Aurora, Graphite), menu layout, top bar, tabs, buttons,"
+" checkboxes and fields for every user. Light or dark mode is each user's own"
+" choice, in the Appearance menu."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -1888,6 +2023,13 @@ msgid "Record preview"
 msgstr ""
 
 #. module: muk_web_glass_theme
+#: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.view_res_config_settings_theme_drawer
+msgid ""
+"Record preview, print preview, line search, bookmarks and the language "
+"switcher in the top bar."
+msgstr ""
+
+#. module: muk_web_glass_theme
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.xml:0
 msgid "Remove"
@@ -2025,6 +2167,12 @@ msgstr ""
 
 #. module: muk_web_glass_theme
 #. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Sales: %(from)s to %(to)s"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.xml:0
 msgid "Save"
 msgstr ""
@@ -2133,15 +2281,6 @@ msgid "Send SMS"
 msgstr ""
 
 #. module: muk_web_glass_theme
-#. odoo-javascript
-#: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.xml:0
-msgid ""
-"Sets the color of the date and of the current week on the dashboard. Empty "
-"follows the accent. It is adjusted per light and dark mode so it stays "
-"readable."
-msgstr ""
-
-#. module: muk_web_glass_theme
 #: model:ir.model.fields,help:muk_web_glass_theme.field_res_company__glass_checkbox
 #: model:ir.model.fields,help:muk_web_glass_theme.field_res_config_settings__glass_checkbox
 msgid "Shape of checkboxes."
@@ -2230,6 +2369,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/options.js:0
 msgid "Sidebar"
+msgstr ""
+
+#. module: muk_web_glass_theme
+#: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.login_refine
+msgid "Signing in…"
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -2379,8 +2523,9 @@ msgstr ""
 #. module: muk_web_glass_theme
 #: model_terms:ir.ui.view,arch_db:muk_web_glass_theme.view_res_config_settings_muk_theme_pointer
 msgid ""
-"The Frost glass theme has its own colors, fonts and branding. They are in "
-"the Frost theme block."
+"The Frost look takes its accent color and fonts from the Frost theme block, "
+"not from the MuK colors below. The browser tab icon is the same field in "
+"both places."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -2436,6 +2581,7 @@ msgstr ""
 #. module: muk_web_glass_theme
 #. odoo-python
 #: code:addons/muk_web_glass_theme/models/res_company.py:0
+#: code:addons/muk_web_glass_theme/tests/test_i18n.py:0
 #: code:addons/muk_web_glass_theme/tools.py:0
 msgid "The image is too large (maximum %s MB)."
 msgstr ""
@@ -2472,8 +2618,21 @@ msgstr ""
 
 #. module: muk_web_glass_theme
 #. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/features/record_preview.js:0
+msgid "The preview could not be loaded. Check the connection and try again."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/drawer/theme_drawer.js:0
 msgid "The theme could not be saved."
+msgstr ""
+
+#. module: muk_web_glass_theme
+#. odoo-javascript
+#: code:addons/muk_web_glass_theme/static/src/webclient/drawer/drawer_service.js:0
+msgid ""
+"The theme settings could not be loaded. Check the connection and try again."
 msgstr ""
 
 #. module: muk_web_glass_theme
@@ -2744,12 +2903,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
 msgid "Yesterday"
-msgstr ""
-
-#. module: muk_web_glass_theme
-#. odoo-javascript
-#: code:addons/muk_web_glass_theme/static/src/webclient/dashboard/dashboard.js:0
-msgid "You are all caught up. Nothing needs your attention."
 msgstr ""
 
 #. module: muk_web_glass_theme

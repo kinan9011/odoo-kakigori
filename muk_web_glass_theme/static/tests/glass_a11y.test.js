@@ -1,11 +1,17 @@
+import { Component, xml } from '@odoo/owl';
 import { describe, expect, getFixture, test } from '@odoo/hoot';
-import { queryAll, queryFirst } from '@odoo/hoot-dom';
+import { click, press, queryAll, queryFirst } from '@odoo/hoot-dom';
+import { animationFrame } from '@odoo/hoot-mock';
 
-import { patchTranslations } from '@web/../tests/web_test_helpers';
+import { Notebook } from '@web/core/notebook/notebook';
+import { mountWithCleanup, patchTranslations } from '@web/../tests/web_test_helpers';
+
+import { defineMailModels } from '@mail/../tests/mail_test_helpers';
 
 import { repairAria, repairLandmarks } from '@muk_web_glass_theme/webclient/a11y/a11y';
 
 describe.current.tags('desktop');
+defineMailModels();
 
 /** Parse a constant markup string of the test into the fixture (never data from the page). */
 function mount(html) {
@@ -130,4 +136,72 @@ test('an input that was invalid in the page itself keeps its own aria-invalid (B
     const fixture = mount(`<div class="o_field_widget"><input id="own" aria-invalid="true"/></div>`);
     repairAria(fixture);
     expect('#own').toHaveAttribute('aria-invalid', 'true');
+});
+
+// ---------------------------------------------------------------------------
+// W17 (FF-4): a notebook that says it is a tablist behaves like one
+// ---------------------------------------------------------------------------
+
+class PageOne extends Component {
+    static template = xml`<p class="o_w17_page">one</p>`;
+    static props = ['*'];
+}
+class PageTwo extends Component {
+    static template = xml`<p class="o_w17_page">two</p>`;
+    static props = ['*'];
+}
+class PageThree extends Component {
+    static template = xml`<p class="o_w17_page">three</p>`;
+    static props = ['*'];
+}
+
+test.tags('muk_web_glass_theme');
+test('notebook tabs: aria-selected, one tab stop, arrows and Home / End move the focus, Space opens (W17, FF-4)', async () => {
+    await mountWithCleanup(Notebook, {
+        props: {
+            pages: [
+                { Component: PageOne, title: 'One', name: 'one' },
+                { Component: PageTwo, title: 'Two', name: 'two' },
+                { Component: PageThree, title: 'Three', name: 'three' },
+            ],
+        },
+    });
+    expect('ul[role="tablist"] a[role="tab"]').toHaveCount(3);
+    expect('a[role="tab"]:eq(0)').toHaveAttribute('aria-selected', 'true');
+    expect('a[role="tab"]:eq(1)').toHaveAttribute('aria-selected', 'false');
+    expect(queryAll('a[role="tab"]').map((tab) => tab.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
+    expect('.tab-pane').toHaveAttribute('role', 'tabpanel');
+    queryFirst('a[role="tab"]').focus();
+    await press('ArrowRight');
+    expect(document.activeElement).toBe(queryAll('a[role="tab"]')[1]);
+    await press('End');
+    expect(document.activeElement).toBe(queryAll('a[role="tab"]')[2]);
+    await press('ArrowRight');
+    expect(document.activeElement).toBe(queryAll('a[role="tab"]')[0]); // wraps
+    await press('ArrowRight');
+    await press(' ');
+    await animationFrame();
+    await animationFrame();
+    expect('.o_w17_page').toHaveText('two');
+    expect('a[role="tab"]:eq(1)').toHaveAttribute('aria-selected', 'true');
+    expect('a[role="tab"]:eq(0)').toHaveAttribute('aria-selected', 'false');
+    expect(queryAll('a[role="tab"]').map((tab) => tab.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
+    await click('a[role="tab"]:eq(2)');
+    await animationFrame();
+    await animationFrame();
+    expect('a[role="tab"]:eq(2)').toHaveAttribute('aria-selected', 'true');
+});
+
+test.tags('muk_web_glass_theme');
+test('repairAria names an icon-only top bar button by its title and keeps a name it has (W17)', () => {
+    const fixture = mount(`
+        <nav class="o_main_navbar"><div class="o_menu_systray">
+            <button id="robot" title="MuK AI"><i class="fa fa-android"></i></button>
+            <button id="named" title="Clock" aria-label="Activities"><i class="fa fa-clock-o"></i></button>
+            <button id="texty" title="Hint">Visible text</button>
+        </div></nav>`);
+    repairAria(fixture);
+    expect('#robot').toHaveAttribute('aria-label', 'MuK AI');
+    expect('#named').toHaveAttribute('aria-label', 'Activities');
+    expect('#texty').not.toHaveAttribute('aria-label');
 });

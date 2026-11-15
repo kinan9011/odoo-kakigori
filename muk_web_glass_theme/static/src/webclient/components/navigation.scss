@@ -228,6 +228,10 @@
             font-size: calc(12.5px * var(--fz));
             font-weight: 500;
             box-shadow: none;
+            // W17: label vertically centred in its pill (the button was a block box with the text on top)
+            display: inline-flex;
+            align-items: center;
+            line-height: 1;
 
             &::before {
                 content: none;
@@ -269,6 +273,12 @@
                 background: var(--acc);
                 color: var(--acc-fg);
                 font-weight: 600;
+                // W17: the time in stage ("21m") is `text-muted` in core: on the accent pill it read 1.19:1
+                .text-muted,
+                .small {
+                    color: inherit !important; // documented: bridge.scss repoints `.text-muted` with !important
+                    opacity: .85;
+                }
             }
         }
     }

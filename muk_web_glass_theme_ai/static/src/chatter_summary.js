@@ -89,9 +89,10 @@ patch(Chatter.prototype, {
         try {
             // the dialog is a lazy component (W15, BL-105): its code is fetched the first time a summary is opened
             GlassAiResult = await loadGlassLazy('muk_web_glass_theme_ai.Result');
-        } catch (error) {
+        } catch {
             this.glassAiState.busy = false;
-            throw error;
+            this.glassAiNotification.add(_t('The summary could not be loaded. Check the connection and try again.'), { type: 'warning' });
+            return;
         }
         this.glassAiDialog.add(
             GlassAiResult,

@@ -442,7 +442,6 @@ export const PWA_KEYS = Object.freeze([
     'pwa_start',
     'pwa_display',
 ]);
-export const PWA_COLOR_KEYS = Object.freeze(['pwa_theme_color', 'pwa_bg_color']);
 /** Kept by layout presets / reset: everything that is not part of a layout. */
 export const NON_PRESET_KEYS = Object.freeze(['font_family', 'accent_custom_dash', ...BRANDING_KEYS, ...LOGIN_KEYS, ...PWA_KEYS]);
 /** Upload key (draft) -> server key. Sent only when the admin picked or removed a file. */

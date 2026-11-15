@@ -159,9 +159,9 @@ class GlassAI(models.AbstractModel):
         """MuK AI budget check; the amount of the global budget is shown to administrators only."""
         try:
             self.env['muk_ai.usage']._check_budget()
-        except UserError:
+        except UserError as error:
             if self.env.user._is_system():
-                raise  # administrators see MuK AI's own text, with the amount
+                raise GlassAiError(str(error), 'budget') from None  # administrators see MuK AI's own text, with the amount
             raise GlassAiError(_('The monthly AI budget is used up. Ask an administrator.'), 'budget') from None
 
     @api.model
@@ -184,8 +184,13 @@ class GlassAI(models.AbstractModel):
         try:
             self._glass_check_budget()
             content = build_content()
+        except UserError:
+            # a booked row never stays pending. The request never reached the provider (budget used up, nothing to
+            # summarize yet): `refused` does not read as a provider failure and is not counted by the rate limit.
+            calls._glass_finish(call_id, 'refused', **names)
+            raise
         except Exception:
-            calls._glass_finish(call_id, 'error', **names)  # a booked row never stays pending
+            calls._glass_finish(call_id, 'error', **names)
             raise
         try:
             result = provider._request_responses(
@@ -205,7 +210,9 @@ class GlassAI(models.AbstractModel):
         tokens = {'input_tokens': _token_count(usage.get('input_tokens')), 'output_tokens': _token_count(usage.get('output_tokens'))}
         calls._glass_finish(call_id, 'ok', **tokens, **names)
         if model:
-            self.env['muk_ai.usage']._charge(model, {**usage, **tokens}, 'chat')
+            # the provider has been paid: the ledger row is committed like the audit row, so a refusal that follows
+            # (an answer that is not JSON, a domain the validator rejects) rolls back the request but not the spend
+            calls._glass_charge(model, {**usage, **tokens})
 
         answer = _clean_answer(result.get('text'), MAX_ANSWER[feature])
         if not answer:

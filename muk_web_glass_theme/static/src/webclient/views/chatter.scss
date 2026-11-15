@@ -95,8 +95,13 @@
         color: var(--muted);
         font-size: calc(12px * var(--fz));
     }
-    .o-mail-Followers-button {
-        color: var(--ok);
+    // W17: the tools of the header (search, notifications, attach, followers, position) are quiet tokens, not Bootstrap grey
+    // (4.67:1) and MuK's steel blue (3.6:1); the hit area is 28px wide. `.text-action` is an !important utility.
+    .o-mail-Chatter-topbar .btn.text-action,
+    .o-mail-Followers-button.text-action {
+        color: var(--muted) !important; // documented: core / MuK utility with !important
+        min-width: 28px;
+        &:hover:not(:disabled) { color: var(--acc) !important; } // documented: same utility
     }
 
     // Composer

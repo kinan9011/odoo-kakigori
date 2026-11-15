@@ -6,17 +6,20 @@
             <div class="o_glass_ai_result" t-att-aria-busy="state.loading ? 'true' : 'false'">
                 <span class="o_glass_ai_badge"><i class="fa fa-magic" aria-hidden="true"/> AI-generated</span>
                 <p t-if="props.scope" class="o_glass_ai_scope" t-esc="props.scope"/>
-                <p t-if="state.loading" class="o_glass_ai_loading" role="status">
-                    <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Writing…
-                </p>
-                <div t-elif="state.error" t-att-class="'o_glass_ai_fail o_glass_ai_fail_' + state.kind" role="alert">
+                <!-- one live region that stays in the page: the waiting text and then the answer are both announced -->
+                <div class="o_glass_ai_live" role="status" aria-live="polite">
+                    <p t-if="state.loading" class="o_glass_ai_loading">
+                        <i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Writing…
+                    </p>
+                    <p t-elif="!state.error" class="o_glass_ai_text" t-esc="state.text"/>
+                </div>
+                <div t-if="state.error and !state.loading" t-att-class="'o_glass_ai_fail o_glass_ai_fail_' + state.kind" role="alert">
                     <i t-att-class="'fa ' + state.icon" aria-hidden="true"/>
                     <div class="o_glass_ai_fail_body">
                         <strong t-if="state.title" class="o_glass_ai_fail_title" t-esc="state.title"/>
                         <p class="o_glass_ai_error" t-esc="state.error"/>
                     </div>
                 </div>
-                <p t-else="" class="o_glass_ai_text" t-esc="state.text"/>
                 <p class="o_glass_ai_note">Written by an AI assistant from the messages you can read. Check it before you rely on it.</p>
             </div>
             <t t-set-slot="footer">

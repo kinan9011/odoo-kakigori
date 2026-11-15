@@ -496,7 +496,7 @@ class TestValidationNits(TransactionCase):
     def test_bookmark_record_id_overflow_gets_the_generic_error(self):
         user = new_test_user(self.env, login='glass_w11_bm', groups='base.group_user')
         generic = 'This bookmark points to something that is not available.'
-        for res_id in (99999999999, 2 ** 31, -1):
+        for res_id in (99999999999, 2 ** 31, -1, 1e12, '99999999999', 99999999999.0, True, 'x', [1], 1.5, float('inf')):  # W17 (FB-3): float, numeric string, bool
             with self.subTest(res_id=res_id):
                 with self.assertRaises(ValidationError) as caught:
                     self.env['glass.bookmark'].with_user(user).create({
@@ -521,6 +521,16 @@ class TestDashboardHardening(TransactionCase):
     def test_get_data_runs_on_a_read_only_cursor(self):
         method = type(self.env['glass.dashboard']).get_data
         self.assertTrue(getattr(method, '_readonly', False))
+        # W17 (FB-7): and it really does only read: PostgreSQL refuses any write in a read-only transaction
+        self.env.flush_all()
+        cr = self.env.cr
+        cr.execute('SAVEPOINT glass_w17_readonly')
+        try:
+            cr.execute('SET LOCAL transaction_read_only = on')
+            data = self.env['glass.dashboard'].get_data('this_month')
+        finally:
+            cr.execute('ROLLBACK TO SAVEPOINT glass_w17_readonly')  # also undoes the SET
+        self.assertIn('kpis', data)
 
     def test_query_budget_with_the_three_apps(self):
         """Roughly 16-20 queries per call with sale + account + crm: no server cache by design (answers depend on rights)."""

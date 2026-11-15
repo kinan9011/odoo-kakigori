@@ -89,8 +89,19 @@ class GlassBookmark(models.Model):
     @api.model
     def _glass_check_res_id(self, vals: dict) -> None:
         """Refuse an out of range record id before the INSERT / UPDATE: an int4 overflow would reach the user as a raw database error."""
-        res_id = vals.get('res_id')
-        if isinstance(res_id, int) and not 0 <= res_id <= INT4_MAX:
+        if 'res_id' not in vals:
+            return
+        res_id = vals['res_id']
+        if res_id is None or res_id is False:
+            return  # no record: the ORM stores 0
+        # the ORM converts with int(): a float (1e12) or a numeric string would pass an `isinstance(int)` guard and overflow
+        if isinstance(res_id, bool):
+            raise self._glass_invalid_target()
+        try:
+            number = int(res_id)
+        except (TypeError, ValueError, OverflowError):
+            raise self._glass_invalid_target() from None
+        if (isinstance(res_id, float) and number != res_id) or not 0 <= number <= INT4_MAX:
             raise self._glass_invalid_target()
 
     def _glass_check_target(self) -> None:
