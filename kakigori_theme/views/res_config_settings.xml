@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <!-- "Kakigori theme" block. One row per drawer section: each has a
+         label and a help text, so the Settings search finds it by what it contains ("font", "login", "branding"), and
+         each opens the theme drawer on its own tab. It follows the Users, Languages and Companies blocks. The classic
+         glass_* fields stay on res.config.settings only for imports; they are not shown in the form. -->
+    <record id="view_res_config_settings_theme_drawer" model="ir.ui.view">
+        <field name="name">res.config.settings.form.glass.theme</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='companies']" position="after">
+                <!-- same wrapper shape as the core sections: one div per block (the glass CSS draws one card per div) -->
+                <div id="glass_theme">
+                    <block title="Kakigori theme" name="glass_theme_settings_container" groups="base.group_system">
+                        <setting id="glass_theme_look" string="Look" help="Overall look (Clear, Aurora, Graphite), menu layout, top bar, tabs, buttons, checkboxes and fields for every user. Light or dark mode is each user's own choice, in the Appearance menu.">
+                            <widget name="glass_theme_settings" section="shell" label="Open look settings"/>
+                        </setting>
+                        <setting id="glass_theme_features" string="Features" help="Record preview, print preview, line search, bookmarks and the language switcher in the top bar.">
+                            <widget name="glass_theme_settings" section="features" label="Open feature settings"/>
+                        </setting>
+                        <setting id="glass_theme_colors" string="Colors" help="Accent color templates, custom accent colors and the dashboard color.">
+                            <widget name="glass_theme_settings" section="colors" label="Open color settings"/>
+                        </setting>
+                        <setting id="glass_theme_fonts" string="Fonts" help="Pick one of the 16 bundled fonts and the text size.">
+                            <widget name="glass_theme_settings" section="fonts" label="Open font settings"/>
+                        </setting>
+                        <setting id="glass_theme_branding" string="Branding" help="Brand name, logo, browser tab icon, and what to remove from Odoo's own branding.">
+                            <widget name="glass_theme_settings" section="branding" label="Open branding settings"/>
+                        </setting>
+                        <setting id="glass_theme_login" string="Login page" help="Design, background, headline and colors of the login, sign-up and password reset pages.">
+                            <widget name="glass_theme_settings" section="login" label="Open login page settings"/>
+                        </setting>
+                        <setting id="glass_theme_pwa" string="App install" help="Name, icons, colors and start screen of the installable app (PWA, Progressive Web App).">
+                            <widget name="glass_theme_settings" section="pwa" label="Open app install settings"/>
+                        </setting>
+                    </block>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- A pointer at the top of MuK's own "Backend Theme" block: it never mentions Kakigori, and its Colors / Background / Favicon rows
+         overlap Kakigori's. The pointer says which one the Kakigori look follows. muk_web_theme itself is not edited. -->
+    <record id="view_res_config_settings_muk_theme_pointer" model="ir.ui.view">
+        <field name="name">res.config.settings.form.glass.theme.pointer</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="muk_web_theme.view_res_config_settings_colors_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='theme_settings']/setting[1]" position="before">
+                <setting id="glass_theme_pointer" string="Kakigori theme" help="The Kakigori look takes its accent color and fonts from the Kakigori theme block, not from the MuK colors below. The browser tab icon is the same field in both places." groups="base.group_system">
+                    <widget name="glass_theme_settings" section="shell" label="Open Kakigori theme settings"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

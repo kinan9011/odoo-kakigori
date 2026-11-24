@@ -1,0 +1,123 @@
+// Kakigori glass theme (W4): settings view. Design: GlassTheme L631-704.
+// Sticky 220px glass nav (one blur layer); each block is a flat --card.
+
+:root[data-glass-variant] {
+    .o_base_settings_view .o_form_renderer {
+        .o_setting_container {
+            gap: 10px;
+            overflow: auto;
+            align-items: flex-start;
+            background: transparent;
+        }
+
+        .settings_tab {
+            position: sticky;
+            top: 0;
+            width: 220px;
+            max-width: 100%; // BL-091: never wider than the screen
+            padding: 10px;
+            gap: 2px;
+            border: 1px solid var(--border);
+            border-radius: calc(var(--r) + 4px);
+            background: var(--card); // BL-104
+            box-shadow: var(--shadow), var(--hl);
+
+            .tab {
+                height: 34px;
+                line-height: 34px;
+                padding: 0 10px;
+                border-radius: calc(var(--r) - 4px);
+                color: var(--muted);
+                font-weight: 500;
+                font-size: calc(13px * var(--fz));
+                &:hover {
+                    color: var(--fg);
+                }
+                .icon {
+                    margin-right: 10px;
+                }
+            }
+            .selected {
+                background: var(--acc-soft);
+                box-shadow: none;
+                .tab,
+                &.tab {
+                    color: var(--acc);
+                }
+            }
+        }
+
+        .settings {
+            flex: 1 1 0;
+            min-width: 0;
+            background: transparent;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+
+            .settingSearchHeader {
+                border-radius: calc(var(--r) + 4px);
+                background: var(--glass);
+            }
+
+            // Odoo 19: .app_settings_block > div (one per section) > h2 + .row.o_settings_container
+            .app_settings_block {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin: 0;
+                padding: 0;
+                color: var(--fg);
+
+                > div {
+                    padding: 20px 24px;
+                    border: 1px solid var(--border);
+                    border-radius: calc(var(--r) + 4px);
+                    background: var(--card);
+                    box-shadow: var(--shadow);
+                }
+                h2 {
+                    margin: 0 0 12px !important; // core sets "margin: 0 0 !important"
+                    padding: 0;
+                    background: transparent;
+                    color: var(--fg);
+                    font-size: calc(15px * var(--fz));
+                    font-weight: 600;
+                }
+                h3 {
+                    padding: 8px 0;
+                    color: var(--fg);
+                    font-weight: 600;
+                }
+                .o_settings_container {
+                    --bs-gutter-x: 40px;
+                    --bs-gutter-y: 20px;
+                    max-width: none;
+                    margin-top: 0;
+                    margin-bottom: 0;
+                    padding: 0;
+                }
+                .o_setting_box {
+                    padding-top: 0;
+                    padding-bottom: 0;
+                }
+            }
+            .app_settings_header {
+                padding: 0;
+            }
+            .o_setting_box,
+            .o_setting_container {
+                color: var(--fg);
+            }
+            .o_setting_box .text-muted,
+            .o_setting_box .o_form_label + .text-muted {
+                color: var(--muted);
+            }
+            .highlighter {
+                background: var(--acc-soft);
+                color: var(--acc);
+                border-radius: var(--r-xs);
+            }
+        }
+    }
+}

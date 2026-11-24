@@ -1,0 +1,199 @@
+// Kakigori glass theme (W4): runtime bridge from Odoo / Bootstrap fixed colors to the glass tokens.
+//
+// Odoo Community compiles its view colors ($o-view-background-color, $o-gray-*, $body-bg) once, so the
+// native dark mode cannot recolor them. Bootstrap 5.3 reads most colors from --bs-* custom properties, which
+// we repoint to the tokens (they follow light/dark/variants/accent). Only tokens are used, never literals.
+// CSS only: no attr(), no url(), nothing is hidden (danger / required / invalid cues keep their color).
+
+:root[data-glass-variant] {
+    --bs-body-color: var(--fg);
+    --bs-emphasis-color: var(--fg);
+    --bs-heading-color: var(--fg);
+    --bs-secondary-color: var(--muted);
+    --bs-tertiary-color: var(--muted);
+    --bs-border-color: var(--border-strong);
+    --bs-border-color-translucent: var(--border);
+    --bs-secondary-bg: var(--hover);
+    --bs-tertiary-bg: var(--hover);
+    --bs-link-color: var(--acc);
+    --bs-link-hover-color: var(--acc);
+
+    // Mail exposes its fixed surfaces as custom properties with hex fallbacks: point them at the tokens.
+    --mail-Composer-bg: var(--solid);
+    --mail-MessagingMenu-bg: var(--pop);
+    --mail-MessagingMenu-listBorderColor: var(--border);
+    --mail-NavigableList-activeBgColor: var(--acc-soft);
+    --mail-NavigableList-hoverBgColor: var(--hover);
+    --mail-MessageCardList-cardBodyBg: var(--card);
+    --mail-DiscussSidebar-itemActiveBgColor: var(--acc-soft);
+    --mail-DiscussSidebar-itemActiveOutlineColor: var(--border-strong);
+    --mail-DiscussSidebarChannel-borderedBgColor: var(--hover);
+    --mail-DiscussSidebarChannel-floatingNameBgColor: var(--solid);
+    --mail-DiscussSidebarChannelActions-activeBgColor: var(--hover);
+    --mail-DiscussNotificationSettings-btnSelectedBg: var(--hover);
+    --mail-NotificationSettings-btnHoverBg: var(--hover);
+    --mail-DiscussSidebarSubchannel-svgColor: var(--border-strong);
+    --mail-Message-actionIconHoveredColor: var(--fg);
+    --mail-Composer-actionHoverColor: var(--fg);
+
+    // Core settings view reads its own variables.
+    .o_base_settings_view .o_form_renderer {
+        --settings__tab-bg: transparent;
+        --settings__tab-bg--active: var(--acc-soft);
+        --settings__tab-color: var(--muted);
+        --settings__title-bg: transparent;
+    }
+
+    // List / kanban variables used by core.
+    .o_list_renderer {
+        --ListRenderer-thead-bg-color: var(--hover);
+        --ListRenderer-thead-border-end-color: transparent;
+        --ListRenderer-tfoot-bg-color: transparent;
+    }
+    .o_list_table {
+        --table-bg: transparent;
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--fg);
+        --bs-table-border-color: var(--border);
+        --bs-table-hover-bg: var(--hover);
+        --bs-table-hover-color: var(--fg);
+        --bs-table-striped-bg: transparent;
+    }
+    .o_kanban_renderer {
+        --Kanban-background: transparent;
+    }
+
+    // The action area paints the (fixed) view background: let the page + blobs show through.
+    .o_action_manager,
+    .o_view_controller,
+    .o_content,
+    .o_renderer,
+    .o_form_sheet_bg,
+    .o_form_renderer,
+    .o_search_panel,
+    .o_calendar_renderer {
+        background-color: transparent;
+    }
+
+    .o_action_manager {
+        color: var(--fg);
+
+        // Fixed Bootstrap/Odoo utilities, re-pointed inside the content only (documented !important:
+        // the utilities themselves are !important). .border* is not touched: Bootstrap 5.3 reads --bs-border-color
+        // (bridged above) and contextual borders (.border-danger, ...) keep their state color.
+        .bg-view,
+        .bg-white,
+        .bg-100,
+        .bg-light {
+            background-color: var(--card) !important;
+        }
+        .text-900,
+        .text-body,
+        .text-dark {
+            color: var(--fg) !important;
+        }
+        .text-muted,
+        .text-500,
+        .text-600,
+        .text-700 {
+            color: var(--muted) !important;
+        }
+        .table {
+            color: var(--fg);
+        }
+        hr {
+            border-color: var(--border-strong);
+            opacity: 1;
+        }
+    }
+
+    // Dialog bodies: same repointing, and no card in a card.
+    .modal-content {
+        color: var(--fg);
+        .modal-body .o_form_sheet_bg,
+        .modal-body .o_form_renderer {
+            background-color: transparent;
+        }
+        .modal-body .o_form_sheet {
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            padding: 0;
+            margin: 0;
+        }
+    }
+
+    // W17: the lead "WON" ribbon was a traffic-light green; the ok token, as every other success tone
+    .ribbon span.text-bg-success,
+    .ribbon span.bg-success {
+        background-color: var(--ok) !important; // documented: the ribbon carries Bootstrap's !important utility
+        color: var(--primary-fg) !important;
+    }
+
+    // W17: the MuK AI chat window (robot in the top bar) takes the Kakigori tokens: its own variables point at core's brand purple
+    .mk_chat {
+        --mk-primary: var(--acc);
+        --mk-bg: var(--pop);
+        --mk-bg-muted: var(--card);
+        --mk-bg-soft: var(--hover);
+        --mk-border: var(--border);
+        --mk-border-strong: var(--border-strong);
+        --mk-text: var(--fg);
+        --mk-text-muted: var(--muted);
+    }
+
+    // Danger / invalid cues stay visible (re-tinted with the contrast-tested token, never hidden).
+    .text-danger,
+    .o_field_invalid .o_input,
+    .o_field_invalid.o_input {
+        color: var(--bad);
+    }
+    .o_field_invalid .o_input,
+    .o_field_invalid.o_input,
+    .o_field_widget.o_field_invalid input {
+        border-color: var(--bad);
+        box-shadow: inset 0 0 0 1px var(--bad);
+    }
+
+    // Mail / Discuss ship fixed-color utilities (hex + !important, no dark variant on Community).
+    // Re-pointed to tokens; every !important below only beats the utility it replaces.
+    .o-bg-body {
+        background-color: var(--card) !important;
+    }
+    .o-mail-discussSidebarBgColor {
+        background-color: var(--glass) !important;
+    }
+    .o-bordered {
+        background-color: var(--hover) !important;
+    }
+    .o-discuss-text-body {
+        color: var(--fg) !important;
+    }
+    .o-mail-AutoresizeInput,
+    .o-mail-Composer-input {
+        color: var(--fg);
+    }
+    .o-mail-Composer-bg {
+        background-color: var(--solid);
+    }
+    .o-discuss-mention {
+        color: var(--acc) !important;
+        background-color: var(--acc-soft);
+    }
+    .o-mail-Message-bubble,
+    .o-mail-Message-bubbleTail {
+        --o-message-bubble-bg: var(--card);
+        --o-message-bubble-border-color: var(--border);
+    }
+    // bubble variants (o-blue / o-green / o-orange) carry hex colors with !important
+    .o-mail-Message-bubble {
+        background-color: var(--card) !important;
+        border-color: var(--border) !important;
+    }
+    .o-mail-Message-bubbleTailBg {
+        color: var(--card) !important;
+    }
+    .o-mail-Message-bubbleTailBorder {
+        color: var(--border) !important;
+    }
+}

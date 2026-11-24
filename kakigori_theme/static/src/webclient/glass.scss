@@ -1,0 +1,47 @@
+// Kakigori glass theme: fonts, keyframes, page background and blob layer (backend bundle).
+// Component/screen styling: W2 components, W3 shell, W4 views. Fonts live in scss/fonts.scss.
+
+@keyframes glass-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes glass-zoom { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes glass-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes glass-right { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+@keyframes glass-drawer { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+
+html[data-glass-variant] {
+    background: var(--bg);
+
+    body.o_web_client {
+        background: transparent; // the page color is on <html>, so the blob layer shows above it
+        color: var(--fg);
+        font-family: var(--glass-font);
+        font-size: var(--glass-font-size, 13px);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    // One fixed pseudo-element carries the three background blobs (no extra DOM).
+    // Gradients fade to the same hue at alpha 0 so no gray fringe appears.
+    body.o_web_client::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: var(--blob-o);
+        background:
+            radial-gradient(circle 420px at 200px 100px, oklch(var(--b-l) .14 var(--b1h)), oklch(var(--b-l) .14 var(--b1h) / 0)),
+            radial-gradient(circle 380px at calc(100% - 190px) calc(100% - 70px), oklch(var(--b-l) .12 var(--b2h)), oklch(var(--b-l) .12 var(--b2h) / 0)),
+            radial-gradient(circle 300px at calc(45% + 240px) calc(30% + 240px), oklch(var(--b-l) .12 var(--b3h)), oklch(var(--b-l) .12 var(--b3h) / 0));
+    }
+
+    // Minimal W1 surfaces so the blobs are visible on any view; W2 restyles the components.
+    .o_action_manager,
+    .o_content,
+    .o_form_view,
+    .o_form_view_container,
+    .o-mail-ChatterContainer,
+    .o-mail-Chatter,
+    .o-mail-Chatter-content,
+    .o-mail-Thread {
+        background: transparent;
+    }
+}

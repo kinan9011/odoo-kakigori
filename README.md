@@ -1,7 +1,7 @@
 # Odoo Kakigori
 
 [![License LGPL v3](https://img.shields.io/badge/License-LGPL_v3-blue?style=flat-square)](LICENSE)
-[![Odoo 19.0](https://img.shields.io/badge/Odoo-19.0-714B67?style=flat-square)](https://github.com/muk-it/odoo-modules/tree/19.0)
+[![Odoo 19.0](https://img.shields.io/badge/Odoo-19.0-714B67?style=flat-square)](https://github.com/kinan9011/odoo-kakigori/tree/19.0)
 [![Website mukit.at](https://img.shields.io/badge/Website-mukit.at-243742?style=flat-square)](https://www.mukit.at)
 [![Apps Store](https://img.shields.io/badge/Apps-Store-243742?style=flat-square)](https://apps.odoo.com/apps/modules/browse?price=Paid&series=19.0&author=MuK+IT)
 [![YouTube](https://img.shields.io/badge/YouTube-Follow-243742?style=flat-square)](https://www.youtube.com/@mukitgmbh)
@@ -9,18 +9,26 @@
 [![Facebook](https://img.shields.io/badge/Facebook-Follow-243742?style=flat-square)](https://www.facebook.com/mukitgmbh)
 [![X](https://img.shields.io/badge/X-Follow-243742?style=flat-square)](https://x.com/mukitgmbh)
 
-> **Fork notice.** This repository is a fork of
-> [muk-it/odoo-modules](https://github.com/muk-it/odoo-modules) with changes for the
-> Frost glass theme (`frost_glass_theme`, `frost_glass_theme_ai`, Odoo 19.0).
-> All credit for the original MuK modules goes to the MuK IT GmbH team; their code,
-> copyright notices and LGPL-3 license are kept unchanged. This fork is not affiliated
-> with or endorsed by MuK IT. Upstream changes are tracked: a scheduled workflow opens an
-> issue when muk-it pushes new commits to 19.0 or 20.0.
+> **About this repository.** Odoo Kakigori is a fork of
+> [muk-it/odoo-modules](https://github.com/muk-it/odoo-modules). It contains the original
+> MuK IT modules plus our own additions: the **Kakigori** glass theme (`kakigori_theme`,
+> `kakigori_theme_ai`, Odoo 19.0), built on top of MuK Backend Theme (`muk_web_theme`).
+>
+> **Credits.** All credit for the original MuK modules goes to the MuK IT GmbH team. Their
+> code, copyright notices and the LGPL-3 license are kept unchanged. This project is not
+> affiliated with or endorsed by MuK IT.
+>
+> **License.** Everything here, including the Kakigori modules, is licensed under
+> [LGPL-3](LICENSE), the same license as upstream.
+>
+> **Upstream.** The original repository is kept as the `upstream` remote. A scheduled
+> workflow opens an issue here when muk-it pushes new commits to 19.0 or 20.0, so we can
+> review and merge them.
 
-Free and open source modules for Odoo 19.0 by MuK IT, an Austrian Odoo partner
-in Vienna. Each folder is one module, with its own README.
+Free and open source modules for Odoo 19.0: the original modules by MuK IT, an Austrian
+Odoo partner in Vienna, plus the Kakigori theme. Each folder is one module, with its own README.
 
-More modules, with 30 days of support from the date of purchase, are on the
+More MuK modules, with 30 days of support from the date of purchase, are on the
 [Odoo Apps Store](https://apps.odoo.com/apps/modules/browse?price=Paid&series=19.0&author=MuK+IT).
 
 ## Installation
@@ -45,6 +53,6 @@ the module by clicking on the upgrade button.
 Issues and pull requests are welcome. The original modules are maintained by
 [MuK IT GmbH](https://www.mukit.at), Vienna (paid work and support: sale@mukit.at).
 
-Issues about the Frost glass theme and this fork go in this repository. Issues about
+Issues about the Kakigori glass theme and this fork go in this repository. Issues about
 the original MuK modules belong upstream at
 [muk-it/odoo-modules](https://github.com/muk-it/odoo-modules).

@@ -1,0 +1,574 @@
+// Kakigori glass theme (W4 base card, W6 designer): login page (shared `web.login_layout`). Design: GlassTheme L48-89, L1374-1399.
+// Frontend bundle: every rule is scoped to :root[data-glass-variant], which only templates/login.xml sets on
+// web.login_layout, so website / portal pages are untouched.
+// Everything the designer varies arrives as a whitelisted enum attribute on <html> (login design,
+// login background, login mode): no inline style, no value from the database is ever interpolated into CSS. The backgrounds
+// (aurora, mesh, waves, grid) are static CSS authored here; "picture" is an <img> from a same-origin route.
+
+@include glass-tokens("light");
+// Colours: light (default), dark, auto (follows the device).
+@include glass-tokens("dark", '[data-glass-login-mode="dark"]');
+@media (prefers-color-scheme: dark) {
+    @include glass-tokens("dark", '[data-glass-login-mode="auto"]');
+}
+
+// Accent templates (backend: tokens.scss; the hex custom accent is backend only)
+@each $key, $hc in $glass-accent-templates {
+    :root[data-glass-accent="#{$key}"] {
+        --acc-h: #{nth($hc, 1)};
+        --acc-c: #{nth($hc, 2)};
+    }
+}
+
+// The two soft blobs of the Aurora background, shared with the default design (W14, BL-085). `$o` = intensity.
+// W15 (BL-106): a radial gradient with a soft edge instead of a disc under a 100px / 110px blur filter: the same look
+// without a 100px blur pass on a full-height layer (that cost every paint of the login page and the layer is static).
+// The box is 2 x 180px larger than the old disc on every side, the stops reproduce the Gaussian edge of the blur:
+// solid up to 330px before the box edge, half at the old disc edge (180px before), 16 % at one sigma out, 0 at the edge.
+@mixin glass-login-blobs($o: .9) {
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        aspect-ratio: 1;
+        opacity: $o;
+    }
+    &::before {
+        --glass-blob: oklch(var(--b-l) .14 var(--acc-h));
+        width: calc(70% + 360px);
+        top: calc(-30% - 180px);
+        left: calc(-15% - 180px);
+        background: radial-gradient(circle closest-side,
+            var(--glass-blob) calc(100% - 330px),
+            color-mix(in oklch, var(--glass-blob) 50%, transparent) calc(100% - 180px),
+            color-mix(in oklch, var(--glass-blob) 16%, transparent) calc(100% - 80px),
+            transparent 100%);
+    }
+    &::after {
+        --glass-blob: oklch(var(--b-l) .12 calc(var(--acc-h) + 70));
+        width: calc(60% + 360px);
+        bottom: calc(-30% - 180px);
+        right: calc(-10% - 180px);
+        background: radial-gradient(circle closest-side,
+            var(--glass-blob) calc(100% - 330px),
+            color-mix(in oklch, var(--glass-blob) 50%, transparent) calc(100% - 180px),
+            color-mix(in oklch, var(--glass-blob) 16%, transparent) calc(100% - 80px),
+            transparent 100%);
+    }
+}
+
+// Design recipes (design `lgMap`): the card box + where it sits. Defaults = "card".
+:root[data-glass-variant] {
+    --lg-cw: 400px;
+    --lg-cr: calc(var(--r) + 8px);
+    --lg-cp: 32px;
+    --lg-card-bg: var(--glass-2);
+    --lg-card-bf: var(--glass-bf);
+    --lg-card-bd: 1px solid var(--border);
+    --lg-card-sh: var(--shadow), var(--hl);
+    --lg-jc: center;
+    --lg-ai: center;
+    --lg-pad: 24px;
+    --lg-art-w: 100%;
+    --lg-hero-l: 6%;
+    --lg-hero-w: 40%;
+    --lg-hero-out: none;
+    --lg-hero-in: block;
+}
+:root[data-glass-login-design="default"] {
+    --lg-cw: 360px;
+    --lg-cr: calc(var(--r) + 2px);
+    --lg-cp: 28px;
+    // glass over the soft blobs, as the card design does (the card stays legible: --glass-2 is .8 white)
+    --lg-card-bg: var(--glass-2);
+}
+:root[data-glass-login-design="split"] {
+    --lg-art-w: 50%;
+    --lg-jc: flex-end;
+    --lg-ai: stretch;
+    --lg-pad: 0;
+    --lg-cw: 50%;
+    --lg-cr: 0;
+    --lg-cp: 0 9%;
+    --lg-card-bg: var(--solid);
+    --lg-card-bf: none;
+    --lg-card-bd: 0;
+    --lg-card-sh: none;
+    --lg-hero-l: 5%;
+    --lg-hero-w: 38%;
+    --lg-hero-out: flex;
+    --lg-hero-in: none;
+}
+:root[data-glass-login-design="picture"] {
+    --lg-jc: flex-end;
+    --lg-pad: 24px 8%;
+    --lg-hero-l: 7%;
+    --lg-hero-out: flex;
+    --lg-hero-in: none;
+}
+:root[data-glass-login-design="gradient"] {
+    --lg-card-bg: var(--solid);
+    --lg-card-bf: none;
+}
+:root[data-glass-login-design="minimal"] {
+    --lg-cw: 340px;
+    --lg-cr: 0;
+    --lg-cp: 0;
+    --lg-card-bg: transparent;
+    --lg-card-bf: none;
+    --lg-card-bd: 0;
+    --lg-card-sh: none;
+}
+:root[data-glass-login-design="side"] {
+    --lg-jc: flex-end;
+    --lg-ai: stretch;
+    --lg-pad: 0;
+    --lg-cw: 440px;
+    --lg-cr: 0;
+    --lg-cp: 0 48px;
+    --lg-card-bd: 0;
+    --lg-card-sh: -20px 0 60px -30px oklch(0 0 0 / .3);
+    --lg-hero-l: 6%;
+    --lg-hero-w: 42%;
+    --lg-hero-out: flex;
+    --lg-hero-in: none;
+}
+// The in-card headline of the split design is replaced by the side panel text on narrow screens.
+@media (max-width: 767.98px) {
+    :root[data-glass-variant] {
+        --lg-art-w: 100%;
+        --lg-jc: center;
+        --lg-ai: center;
+        --lg-pad: 16px;
+        --lg-cw: 100%;
+        --lg-cr: calc(var(--r) + 8px);
+        --lg-cp: 24px;
+        --lg-hero-out: none;
+        --lg-hero-in: block;
+    }
+    :root[data-glass-login-design="minimal"] {
+        --lg-cr: 0;
+        --lg-cp: 0;
+    }
+    // split / side keep an art band on a phone (BL-085): four designs no longer collapse into the same screen
+    :root[data-glass-login-design="split"],
+    :root[data-glass-login-design="side"] {
+        --lg-pad: 136px 16px 16px;
+        .o_glass_login_art { bottom: auto; height: 120px; }
+    }
+}
+
+:root[data-glass-variant] {
+    --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--acc);
+    background: var(--bg);
+
+    body {
+        // documented !important: Odoo sets body_classname "bg-100", a Bootstrap utility that is !important
+        background: transparent !important;
+        color: var(--fg);
+        font-family: var(--glass-font);
+        font-size: 13px;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    // ---- art layer (design: absolutely positioned, left: artL, width: artW) ----
+    .o_glass_login_art {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: var(--lg-art-w);
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+        background: var(--bg);
+    }
+    .o_glass_login_photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    // ---- backgrounds (design `bgArt`) ----
+    &[data-glass-login-bg="aurora"] .o_glass_login_art {
+        @include glass-login-blobs(.9);
+    }
+    &[data-glass-login-bg="mesh"] .o_glass_login_art {
+        background:
+            radial-gradient(at 15% 20%, oklch(var(--b-l) .13 var(--acc-h) / .9), transparent 55%),
+            radial-gradient(at 85% 25%, oklch(var(--b-l) .11 calc(var(--acc-h) + 60) / .8), transparent 55%),
+            radial-gradient(at 50% 95%, oklch(var(--b-l) .11 calc(var(--acc-h) - 60) / .8), transparent 55%),
+            var(--bg);
+    }
+    &[data-glass-login-bg="waves"] .o_glass_login_art {
+        background:
+            repeating-radial-gradient(circle at 0 100%, transparent 0 34px, color-mix(in oklch, var(--acc) 16%, transparent) 34px 36px),
+            var(--bg);
+    }
+    &[data-glass-login-bg="grid"] .o_glass_login_art {
+        background:
+            linear-gradient(var(--border-strong) 1px, transparent 1px),
+            linear-gradient(90deg, var(--border-strong) 1px, transparent 1px),
+            var(--bg);
+        background-size: 32px 32px;
+    }
+    &[data-glass-login-bg="picture"] .o_glass_login_art {
+        background:
+            repeating-linear-gradient(45deg, var(--hover) 0 12px, transparent 12px 24px),
+            var(--bg);
+    }
+    // These designs ignore the chosen background (design: aurora/picture off, own art colour)
+    // default: the card-over-blobs look at low intensity (BL-085): the Kakigori cue without the loud background
+    &[data-glass-login-design="default"] .o_glass_login_art {
+        background: var(--bg);
+        @include glass-login-blobs(.45);
+        .o_glass_login_photo {
+            display: none;
+        }
+    }
+    // gradient: the second stop is the accent itself, lighter, so one hue speaks (One Voice rule)
+    &[data-glass-login-design="gradient"] .o_glass_login_art {
+        // W17: in dark mode the accent is a light colour: the field is a deep shade of the accent hue instead (--lg-grad-*)
+        background: linear-gradient(135deg, var(--lg-grad-a, var(--acc)), var(--lg-grad-b, color-mix(in oklch, var(--acc) 55%, oklch(.82 .09 var(--acc-h)))));
+        &::before,
+        &::after {
+            content: none;
+        }
+        .o_glass_login_photo {
+            display: none;
+        }
+    }
+    // minimal: no card, a faint frost wash at the top and a hairline edge above the form (BL-085)
+    &[data-glass-login-design="minimal"] .o_glass_login_art {
+        background: radial-gradient(ellipse 80% 50% at 50% 0, var(--acc-soft), transparent 70%), var(--bg);
+        &::before,
+        &::after {
+            content: none;
+        }
+        .o_glass_login_photo {
+            display: none;
+        }
+    }
+
+    // minimal: a hairline edge above the form, the frost cue of a design without a card
+    &[data-glass-login-design="minimal"] .o_database_list .card-body {
+        border-top: 1px solid var(--border-strong);
+        padding-top: 24px;
+    }
+
+    // ---- hero text ----
+    .o_glass_login_hero {
+        h1 {
+            margin: 0;
+            color: var(--fg); // core sets a heading color that ignores the card color
+            font-size: 40px;
+            font-weight: 600;
+            letter-spacing: -.025em;
+            line-height: 1.1;
+            text-wrap: balance;
+            overflow-wrap: anywhere;
+        }
+        p {
+            margin: 0;
+            font-size: 15px;
+            opacity: .75;
+            text-wrap: pretty;
+            overflow-wrap: anywhere;
+        }
+    }
+    .o_glass_login_hero_out {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: var(--lg-hero-l);
+        width: var(--lg-hero-w);
+        display: var(--lg-hero-out);
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        color: var(--fg);
+        pointer-events: none;
+    }
+    .o_glass_login_hero_in {
+        display: var(--lg-hero-in);
+        margin-bottom: 0; // the card gap already separates it from the form (BL-085: no dead band)
+        h1 {
+            font-size: 22px;
+            letter-spacing: -.01em;
+        }
+        p {
+            margin-top: 4px;
+            color: var(--muted);
+            opacity: 1;
+            font-size: 13px;
+        }
+    }
+
+    .o_glass_login_preview {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        padding: 6px 14px;
+        border-radius: var(--r-pill);
+        background: var(--solid);
+        border: 1px solid var(--border-strong);
+        box-shadow: var(--shadow);
+        color: var(--fg);
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    // ---- layout: the core container becomes a full-height flex row (design: jc / ai / pad) ----
+    .container {
+        max-width: none;
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        justify-content: var(--lg-jc);
+        align-items: var(--lg-ai);
+        padding: var(--lg-pad) !important; // documented: core container carries the py-5 utility (!important)
+    }
+
+    .o_database_list {
+        @include glass-surface(var(--lg-cr));
+        background: var(--lg-card-bg) !important; // documented: the core card carries the bg-100 utility (!important)
+        -webkit-backdrop-filter: var(--lg-card-bf);
+        backdrop-filter: var(--lg-card-bf);
+        border: var(--lg-card-bd);
+        box-shadow: var(--lg-card-sh);
+        width: var(--lg-cw);
+        max-width: 100% !important; // documented: core sets an inline style="max-width: 300px"
+        margin: 0 !important; // documented: core card has the mx-auto utility (!important)
+        padding: 0;
+        color: var(--fg);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+
+        .card-body {
+            flex: 0 1 auto;
+            background: transparent; // core paints the card body white (.o_database_list .card-body)
+            color: var(--fg); // core headings inside a card body inherit this, not the card color
+            padding: var(--lg-cp);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .border-bottom,
+        .border-top {
+            border-color: var(--border);
+        }
+        // split / side: the form never stretches over the whole half or panel (about 380px is the readable measure)
+        --lg-form-max: 380px;
+        .card-body { max-width: var(--lg-form-max); width: 100%; margin-inline: auto; }
+        .o_glass_login_brand {
+            margin-top: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        label,
+        .form-label {
+            color: var(--fg);
+            font-weight: 500;
+        }
+        .form-control {
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid var(--control-edge); // W13 (BL-046): 3:1 boundary of a field
+            border-bottom: 1px solid var(--control-edge);
+            border-radius: var(--r-sm);
+            background: var(--hover);
+            color: var(--fg);
+            font-size: 13px;
+            box-shadow: none;
+            &::placeholder {
+                color: var(--muted);
+                opacity: 1;
+            }
+            &:focus {
+                border-color: var(--acc);
+                outline: 2px solid transparent;
+                background: var(--hover);
+            }
+            // W13 (BL-049): the shared focus ring on every login control (core's Bootstrap ring is 2.3:1)
+            &:focus-visible {
+                @include glass-focus-ring(1px);
+            }
+        }
+        .btn:focus-visible,
+        .btn-check:focus-visible + .btn,
+        a:focus-visible {
+            @include glass-focus-ring;
+        }
+        .input-group > .form-control:focus-visible,
+        .input-group > .btn:focus-visible {
+            position: relative;
+            z-index: 3; // the ring of a joined control is not clipped by its neighbour
+        }
+        .o_show_password {
+            border: 1px solid var(--control-edge);
+            border-left: 0;
+            border-radius: 0 var(--r-sm) var(--r-sm) 0;
+            background: var(--hover);
+            color: var(--fg);
+            min-width: 38px;
+        }
+        .btn-primary {
+            height: 40px;
+            border: 0;
+            border-radius: var(--btn-r);
+            background: var(--glass-btn-bg);
+            color: var(--glass-btn-fg);
+            font-weight: 500;
+            &:hover,
+            &:focus-visible {
+                background: var(--glass-btn-bg-h, var(--glass-btn-bg));
+                color: var(--glass-btn-fg);
+            }
+        }
+        .btn-link,
+        a {
+            color: var(--acc);
+        }
+        .alert {
+            border-radius: var(--r-sm);
+        }
+        .small {
+            color: var(--muted);
+        }
+        // footer links (Powered by, Manage Databases): quiet, 12px (BL-096)
+        .border-top, .border-top a { font-size: 12px; }
+        .border-top a { color: var(--muted); }
+        // BL-097: the submit button is not clickable while signing in
+        .oe_login_form[aria-busy="true"] .btn-primary { cursor: not-allowed; opacity: .75; }
+        .oe_login_form[aria-busy="true"] .form-control { cursor: not-allowed; }
+
+
+        // W13 (BL-048): stock Bootstrap colours that ignore the dark card ("- or -", passkey / provider buttons, dividers, alerts)
+        // (.card-body: core's `.card-body .text-muted` rule is !important with a :where/:not selector of specificity 0,5,0)
+        .card-body .text-muted,
+        .card-body em,
+        .card-body .text-body-secondary {
+            color: var(--muted) !important; // documented: Bootstrap utility colours are !important
+        }
+        hr,
+        .border-top,
+        .border-bottom {
+            border-color: var(--border) !important; // documented: Bootstrap border utilities are !important
+            opacity: 1;
+        }
+        .list-group-item,
+        .list-group-item-action {
+            background: var(--hover); // W17: lifted from the card (the dark bar was near black on near black)
+            color: var(--acc);
+            border-color: var(--border-strong);
+            &:hover,
+            &:focus-visible {
+                background: var(--acc-soft);
+                color: var(--acc);
+            }
+        }
+        // error (BL-086): the tint and an icon carry the tone, the text stays ink so it keeps AA on both modes; the
+        // message is the same sentence core shows for a wrong login or password, so it never says which one is wrong
+        .alert-danger {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin: 0;
+            padding: 10px 12px;
+            background: var(--bad-s);
+            color: var(--fg);
+            border: 1px solid var(--bad);
+            font-size: 13px;
+            > .fa { margin-top: 2px; color: var(--bad); }
+            > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+            .o_glass_login_reset { display: block; margin-top: 2px; font-weight: 500; text-decoration: underline; }
+        }
+        .form-control[aria-invalid="true"] { border-color: var(--bad); }
+        .alert-success {
+            background: var(--ok-s);
+            color: var(--ok);
+            border-color: var(--ok-s);
+        }
+        .alert-warning {
+            background: var(--warn-s);
+            color: var(--warn);
+            border-color: var(--warn-s);
+        }
+    }
+
+    // W13 (BL-051): touch ergonomics. 48px fields and buttons, 16px text (no iOS focus zoom), 44px hit areas for the text links,
+    // the footer links stack. Phones and every coarse pointer.
+    @media (max-width: 576px), (pointer: coarse) {
+        .o_database_list {
+            // W17: one type scale in the column (labels 14, links and the passkey bar 15-16, small print 13) and the label row
+            // shares a baseline with "Reset Password"
+            label,
+            .form-label { font-size: 14px; align-items: baseline; }
+            .list-group-item { font-size: 15px; }
+            .small { font-size: 13px; }
+            .border-top a { gap: .25em; } // "Powered by" + "Odoo" lost their space in the flex row
+            .form-control,
+            .btn,
+            .o_show_password {
+                min-height: 48px;
+                font-size: 16px;
+            }
+            .o_show_password {
+                min-width: 48px;
+            }
+            .btn-link,
+            .btn-sm {
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .list-group-item {
+                min-height: 48px;
+                display: flex;
+                align-items: center;
+            }
+            .border-top a {
+                display: inline-flex;
+                align-items: center;
+                min-height: 44px;
+                padding-inline: 8px;
+            }
+            .border-top {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .border-end {
+                border-right: 0 !important; // documented: Bootstrap border utility; the footer links are stacked
+            }
+        }
+    }
+}
+
+// W17: dark login. A deep gradient field (never lighter than the card it frames) and a light backing chip for a company logo
+// (a dark-ink logo vanished on the charcoal card). Same rules for an explicit dark page and for `auto` under a dark system theme.
+@mixin glass-login-dark-extras {
+    --lg-grad-a: oklch(.42 .1 var(--acc-h));
+    --lg-grad-b: oklch(.3 .07 calc(var(--acc-h) + 24));
+    .card-body > .text-center > img {
+        padding: 6px 12px;
+        border-radius: var(--r-sm);
+        background: oklch(.97 0 0);
+    }
+}
+:root[data-glass-login-mode="dark"][data-glass-variant] {
+    @include glass-login-dark-extras;
+}
+@media (prefers-color-scheme: dark) {
+    :root[data-glass-login-mode="auto"][data-glass-variant] {
+        @include glass-login-dark-extras;
+    }
+}

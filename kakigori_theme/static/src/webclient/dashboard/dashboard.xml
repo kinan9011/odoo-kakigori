@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="kakigori_theme.BarChart">
+        <div class="o_glass_chart_wrap" t-ref="wrap">
+        <!-- the SVG is a picture of the table below (aria-hidden, nothing focusable inside it); the visually hidden table carries the data -->
+        <svg class="o_glass_chart" t-att-viewBox="'0 0 ' + width + ' ' + height" preserveAspectRatio="xMidYMax meet"
+            aria-hidden="true" focusable="false">
+            <g t-foreach="layout" t-as="bar" t-key="bar.key" t-att-class="'o_glass_chart_bar' + (bar.last ? ' o_glass_chart_last' : '')">
+                <rect t-att-class="'o_glass_chart_rect' + (bar.last ? ' o_glass_chart_rect_last' : '')" t-att-x="bar.x" t-att-y="bar.y" t-att-width="bar.width" t-att-height="bar.height" rx="4"/>
+                <text class="o_glass_chart_value" t-att-x="bar.cx" t-att-y="valueY(bar)" text-anchor="middle" t-esc="bar.value"/>
+                <text t-if="bar.showLabel" class="o_glass_chart_label" t-att-x="bar.cx" t-att-y="labelY" text-anchor="middle" t-esc="bar.dateLabel"/>
+            </g>
+        </svg>
+        <table class="o_glass_chart_table visually-hidden">
+            <caption t-esc="summary"/>
+            <thead>
+                <tr><th scope="col">Week</th><th scope="col">Amount</th></tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="layout" t-as="bar" t-key="bar.key">
+                    <th scope="row" t-esc="rowLabel(bar)"/>
+                    <td t-esc="rowValue(bar)"/>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+    </t>
+
+    <t t-name="kakigori_theme.DashboardKpi">
+        <button type="button" class="o_glass_dash_kpi" t-att-data-key="kpi.key"
+            t-att-class="{ o_glass_dash_kpi_primary: kpi.primary }"
+            t-on-click="() => this.openKpi(kpi.key)">
+            <span class="o_glass_dash_kpi_label"><i t-att-class="'fa ' + kpi.icon" aria-hidden="true"/><span t-esc="kpi.label"/></span>
+            <span class="o_glass_dash_kpi_value" t-esc="kpi.value"/>
+            <span t-att-class="'o_glass_dash_pill o_glass_pill_' + kpi.pill.tone">
+                <i t-att-class="'fa ' + kpi.pill.icon" aria-hidden="true"/>
+                <t t-esc="kpi.pill.text"/>
+            </span>
+        </button>
+    </t>
+
+    <t t-name="kakigori_theme.Dashboard">
+        <main class="o_glass_dashboard" t-att-aria-busy="state.loading ? 'true' : 'false'"
+            t-att-class="{ o_glass_dash_stale: state.failed and state.data }">
+            <section class="o_glass_dash_hero">
+                <div class="o_glass_dash_hero_text">
+                    <span class="o_glass_dash_date" t-esc="dateLine"/>
+                    <h1 class="o_glass_dash_title" t-esc="greeting"/>
+                    <span class="o_glass_dash_sub" t-esc="heroSub"/>
+                </div>
+                <div class="o_glass_dash_quick" t-if="quick.length">
+                    <button t-foreach="quick" t-as="item" t-key="item.key" type="button" class="o_glass_dash_quick_btn"
+                        t-att-data-quick="item.key" t-on-click="() => this.openQuick(item.key)">
+                        <i t-att-class="'fa ' + item.icon" aria-hidden="true"/>
+                        <span t-esc="item.label"/>
+                    </button>
+                </div>
+            </section>
+
+            <!-- announced politely: the range that is now shown, or the failure -->
+            <div class="visually-hidden o_glass_dash_live" role="status" aria-live="polite" t-esc="state.live"/>
+
+            <!-- first load: a skeleton of the real layout, not a blank page -->
+            <div t-if="!state.data and state.loading" class="o_glass_dash_skeleton" aria-hidden="true">
+                <div class="o_glass_dash_grid o_glass_dash_kpis">
+                    <span t-foreach="[1, 2, 3]" t-as="n" t-key="n" class="o_glass_dash_skel_block o_glass_dash_skel_kpi"/>
+                </div>
+                <span class="o_glass_dash_skel_block o_glass_dash_skel_chart"/>
+            </div>
+
+            <t t-if="state.data">
+                <div class="o_glass_dash_toolbar">
+                    <div class="o_glass_dash_ranges" role="group" aria-label="Period">
+                        <button t-foreach="ranges" t-as="range" t-key="range.id" type="button" class="o_glass_dash_range"
+                            t-att-data-range="range.id" t-att-aria-pressed="isPressed(range.id) ? 'true' : 'false'"
+                            t-on-click="() => this.setRange(range.id)">
+                            <t t-esc="range.label"/>
+                        </button>
+                    </div>
+                    <span class="o_glass_dash_rangeline" t-esc="rangeLine"/>
+                    <span t-if="state.data.mixed_currency" class="o_glass_dash_rangeline o_glass_dash_converted">Amounts in other currencies are converted to the company currency</span>
+                    <!-- the failure sits beside the controls it belongs to and names the range -->
+                    <div t-if="state.failed" class="o_glass_dash_error" role="alert">
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
+                        <span t-esc="errorText"/>
+                        <button type="button" class="o_glass_dash_retry" t-on-click="retry">Retry</button>
+                    </div>
+                </div>
+
+                <!-- empty database or an empty period: one calm block instead of a wall of zeros -->
+                <section t-if="isEmpty" class="o_glass_dash_empty">
+                    <span class="o_glass_dash_empty_icon" aria-hidden="true"><i class="fa fa-line-chart"/></span>
+                    <h2 class="o_glass_dash_empty_title">No activity yet</h2>
+                    <p class="o_glass_dash_empty_text">Nothing to show for this period yet. Figures and the weekly chart appear as soon as there are sales or invoices.</p>
+                    <div t-if="emptyActions.length" class="o_glass_dash_empty_actions">
+                        <button t-foreach="emptyActions" t-as="action" t-key="action.key" type="button" class="o_glass_dash_empty_btn"
+                            t-att-data-quick="action.key" t-on-click="() => this.openQuick(action.key)">
+                            <i t-att-class="'fa ' + action.icon" aria-hidden="true"/>
+                            <span t-esc="action.label"/>
+                        </button>
+                    </div>
+                </section>
+
+                <t t-else="">
+                    <section t-if="periodKpis.length" class="o_glass_dash_group" aria-labelledby="o_glass_dash_period_title">
+                        <h2 class="o_glass_dash_group_title" id="o_glass_dash_period_title">Selected period</h2>
+                        <div class="o_glass_dash_grid o_glass_dash_kpis o_glass_dash_period">
+                            <t t-foreach="periodKpis" t-as="kpi" t-key="kpi.key">
+                                <t t-call="kakigori_theme.DashboardKpi"/>
+                            </t>
+                        </div>
+                    </section>
+
+                    <section t-if="myDay.length or nowKpis.length" class="o_glass_dash_group" aria-labelledby="o_glass_dash_now_title">
+                        <h2 class="o_glass_dash_group_title" id="o_glass_dash_now_title">Right now</h2>
+                        <p t-if="myDayCalm" class="o_glass_dash_calm">
+                            <i class="fa fa-check" aria-hidden="true"/> Nothing due: you are all caught up.
+                        </p>
+                        <div t-elif="myDay.length" class="o_glass_dash_grid o_glass_dash_myday" aria-label="My day">
+                            <button t-foreach="myDayShown" t-as="card" t-key="card.key" type="button" class="o_glass_dash_stat"
+                                t-att-data-key="card.key" t-on-click="() => this.openMyDay(card.key)">
+                                <span t-att-class="'o_glass_dash_stat_icon o_glass_tone_' + card.tone"><i t-att-class="'fa ' + card.icon" aria-hidden="true"/></span>
+                                <span class="o_glass_dash_stat_body">
+                                    <span class="o_glass_dash_stat_value" t-esc="card.value"/>
+                                    <span class="o_glass_dash_stat_label" t-esc="card.label"/>
+                                </span>
+                            </button>
+                        </div>
+                        <div t-if="nowKpis.length" class="o_glass_dash_grid o_glass_dash_kpis o_glass_dash_now">
+                            <t t-foreach="nowKpis" t-as="kpi" t-key="kpi.key">
+                                <t t-call="kakigori_theme.DashboardKpi"/>
+                            </t>
+                        </div>
+                    </section>
+
+                    <div t-if="chart or state.data.overdue.length" class="o_glass_dash_cols">
+                        <section t-if="chart" class="o_glass_dash_panel o_glass_dash_chartpanel" aria-label="Revenue by week">
+                            <div class="o_glass_dash_panel_head">
+                                <div>
+                                    <div class="o_glass_dash_panel_title" t-esc="chartTitle"/>
+                                    <div class="o_glass_dash_panel_sub" t-esc="chartWindow"/>
+                                    <div t-if="chart.source === 'sales'" class="o_glass_dash_panel_sub o_glass_dash_chart_note">No invoices yet, showing confirmed sales</div>
+                                </div>
+                                <span class="o_glass_dash_panel_total" t-esc="chartTotal"/>
+                            </div>
+                            <p t-if="chartEmpty" class="o_glass_dash_chart_empty">Nothing was invoiced in these 8 weeks yet.</p>
+                            <GlassBarChart t-else="" bars="chart.bars" label="chartTitle" formatValue="formatExact"/>
+                        </section>
+                        <section t-if="state.data.overdue.length" class="o_glass_dash_panel" aria-label="Overdue invoices">
+                            <div class="o_glass_dash_panel_head">
+                                <div>
+                                    <div class="o_glass_dash_panel_title">Overdue invoices</div>
+                                    <div class="o_glass_dash_panel_sub">Customers who are late to pay</div>
+                                </div>
+                                <button type="button" class="o_glass_dash_viewall" t-on-click="openOverdue">View all</button>
+                            </div>
+                            <button t-foreach="overdue" t-as="row" t-key="row.id" type="button" class="o_glass_dash_row"
+                                t-on-click="() => this.openInvoice(row)">
+                                <span class="o_glass_dash_row_icon"><i class="fa fa-file-text-o" aria-hidden="true"/></span>
+                                <span class="o_glass_dash_row_main">
+                                    <span class="o_glass_dash_row_name" t-att-title="row.title" t-esc="row.name"/>
+                                    <span class="o_glass_dash_row_ref" t-att-title="row.ref" t-esc="row.ref"/>
+                                </span>
+                                <span class="o_glass_dash_row_side">
+                                    <span class="o_glass_dash_row_amount" t-esc="row.amountText"/>
+                                    <span class="o_glass_dash_row_late" t-esc="row.lateText"/>
+                                </span>
+                            </button>
+                        </section>
+                    </div>
+                </t>
+            </t>
+
+            <!-- first load failed: the page is the failure, with the cause class (range) and a way out -->
+            <div t-if="state.failed and !state.data" class="o_glass_dash_error o_glass_dash_error_first" role="alert">
+                <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
+                <span t-esc="errorText"/>
+                <button type="button" class="o_glass_dash_retry" t-on-click="retry">Retry</button>
+            </div>
+        </main>
+    </t>
+
+</templates>

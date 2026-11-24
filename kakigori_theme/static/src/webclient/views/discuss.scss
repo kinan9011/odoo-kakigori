@@ -1,0 +1,141 @@
+// Kakigori glass theme (W4): Discuss app. Design: GlassTheme L706-756.
+// Sidebar = one blur layer; thread and messages are flat. Fixes the unreadable text in dark mode on Community.
+
+:root[data-glass-variant] {
+    .o-mail-Discuss {
+        gap: 10px;
+        color: var(--fg);
+        background: transparent;
+        // core: "border-top border-secondary" utilities (!important): drop the separator, the cards frame the layout
+        &.border-top {
+            border-top: 0 !important;
+        }
+    }
+
+    // mail paints body / navbar / control panel with this fixed surface (hex) on the Discuss app
+    .o_mail_discuss {
+        --mail-Discuss-surface-dark: var(--glass);
+    }
+    .o-mail-DiscussContent-core {
+        background-color: transparent;
+    }
+
+    .o-mail-DiscussSidebar-resizablePanelContainer .o_resizable_panel {
+        background: transparent;
+    }
+
+    .o-mail-DiscussSidebar {
+        min-width: 0;
+        padding: 12px 10px;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--r) + 4px);
+        background: var(--card); // BL-104
+        box-shadow: var(--shadow), var(--hl);
+        color: var(--muted);
+        overflow: auto;
+
+        .o-mail-DiscussSidebar-item,
+        .o-mail-DiscussSidebarCategory-title,
+        .btn {
+            color: var(--muted);
+            font-weight: 500;
+            border-radius: calc(var(--r) - 4px);
+            &:hover {
+                background: var(--hover);
+                color: var(--fg);
+            }
+            &.o-active {
+                background: var(--acc-soft);
+                color: var(--acc);
+            }
+        }
+        .o-mail-DiscussSidebarCategory-title {
+            font-size: calc(11px * var(--fz));
+        }
+    }
+
+    .o-mail-DiscussContent {
+        min-width: 0;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--r) + 4px);
+        background: var(--card);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        color: var(--fg);
+    }
+
+    .o-mail-DiscussContent-header {
+        height: 56px;
+        padding-top: 0 !important; // core py-1 utility
+        padding-bottom: 0 !important;
+        padding-left: 16px;
+        border-bottom: 1px solid var(--border);
+        background: transparent;
+        color: var(--fg);
+        font-weight: 600;
+    }
+
+    .o-mail-Discuss .o-mail-Thread {
+        padding: 16px;
+        background: transparent;
+        color: var(--fg);
+    }
+
+    .o-mail-Discuss .o-mail-Composer {
+        padding: 12px 16px 16px;
+        .o-mail-Composer-input,
+        .o-mail-Composer-inputStyle {
+            background: var(--solid);
+            color: var(--fg);
+            border: 1px solid var(--border-strong);
+            border-radius: calc(var(--r) + 2px);
+        }
+        .o-mail-Composer-send {
+            background: var(--acc);
+            color: var(--acc-fg);
+            border-radius: var(--btn-r);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // W14 (BL-082, BL-100): alignment and the small states
+    // ------------------------------------------------------------------
+    // category titles: the chevron sits in the flow, in front of the title, never on top of it
+    .o-mail-DiscussSidebarCategory-toggler {
+        justify-content: flex-start;
+        gap: 6px;
+        .o-mail-DiscussSidebarCategory-icon,
+        .oi { position: static; margin: 0; }
+    }
+    // menu rows of the composer, the sidebar and dropdowns share one left edge (the generic .btn centres its content)
+    .o-mail-Composer-actions .dropdown-item,
+    .o-mail-DiscussSidebar .btn,
+    .o-mail-Discuss .dropdown-menu .btn { justify-content: flex-start; text-align: start; }
+    // the selected channel is a tint with a bar, not a heavy flat slab
+    .o-mail-DiscussSidebar .o-mail-DiscussSidebar-item.o-active {
+        background: var(--acc-soft);
+        color: var(--acc);
+        box-shadow: inset 3px 0 0 var(--acc);
+    }
+    // notes: a quiet tint and a marker so they differ from system lines
+    .o-mail-Message.o-note .o-mail-Message-bubble,
+    .o-mail-Message.o-note .o-mail-Message-body {
+        background: var(--warn-s);
+        border-color: transparent;
+    }
+    // the unread dot: inside the row, large enough to see
+    .o-mail-DiscussSidebar-item .o-mail-DiscussSidebar-badge,
+    .o-mail-DiscussSidebar-item .badge {
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        font-size: calc(11px * var(--fz));
+        line-height: 18px;
+        position: static;
+    }
+    // the smallest text is 12px at the 12px option too
+    .o-mail-Message-author,
+    .o-mail-Message-header strong { font-size: calc(12px * var(--fz)); }
+    // the Summarize link of the chatter takes the accent (.text-action is a higher-specificity grey)
+    .o-mail-Chatter-topbar .o_glass_ai_summarise.text-action { color: var(--acc); }
+}

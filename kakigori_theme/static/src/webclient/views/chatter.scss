@@ -1,0 +1,204 @@
+// Kakigori glass theme (W4): chatter, beside (aside) or below the sheet. Design: GlassTheme L588-626.
+// Position comes from muk_web_chatter's `chatter_position` (it swaps core's aside / below DOM): both layouts are styled
+// here and nothing depends on that module. One blur layer: the aside itself. Messages and activities are flat.
+
+:root[data-glass-variant] {
+    // Beside: 360px glass aside (muk's resize variable still wins)
+    // (muk's below layout keeps the o-aside class on its clone inside the sheet background: exclude it)
+    .o-mail-Form-chatter.o-aside:not(.o-isInFormSheetBg) {
+        --Chatter-asideExtraWidth: 0px;
+        width: var(--mk-Chatter-width, 360px);
+        flex: none;
+        min-width: 0;
+        margin: 0 0 0 10px;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--r) + 4px);
+        background: var(--card); // BL-104: the message thread is data, no blur
+        box-shadow: var(--shadow), var(--hl);
+        overflow: hidden;
+
+        .mk_chatter_resize {
+            border-left-color: transparent;
+        }
+    }
+
+    // Below: card under the sheet (core layout, or muk's clone inside the sheet background)
+    .o-mail-Form-chatter:not(.o-aside),
+    .o-mail-Form-chatter.o-isInFormSheetBg {
+        margin-top: 10px;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--r) + 4px);
+        background: var(--card);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .o-mail-Chatter {
+        color: var(--fg);
+        background: transparent;
+    }
+
+    // Toolbar: send / log note / activity, followers, attachments
+    .o-mail-Chatter-top {
+        padding: 12px;
+        gap: 6px;
+        border-bottom: 1px solid var(--border);
+        background: transparent;
+
+        .btn {
+            height: 30px;
+            font-size: calc(12.5px * var(--fz));
+        }
+    }
+    .o-mail-Chatter-topbar {
+        column-gap: 6px;
+        row-gap: 0;
+        flex-wrap: wrap; // BL-038: nothing hides behind a horizontal scroll
+        overflow: visible !important; // core: .overflow-x-auto (!important)
+        min-width: 0;
+        background: transparent;
+
+        // the tools (Summarise, search, notifications, attach, followers, position) sit together on the right
+        .o-mail-Chatter-topbarGrow {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 0 !important;
+        }
+        .o-mail-Chatter-topbarGrow + * {
+            margin-inline-start: auto;
+        }
+        > .btn,
+        > .o-mail-Followers,
+        .o-mail-Followers-button {
+            margin-block: 2px !important; // core: my-2
+        }
+        .o-mail-Chatter-sendMessage,
+        .o-mail-Chatter-sendInternal,
+        .o-mail-Chatter-logNote,
+        .o-mail-Chatter-activity {
+            margin-inline-end: 0 !important; // core: me-1 (the gap does the spacing)
+        }
+    }
+    // Beside (a 360px aside): send / internal / note / activity take the first row, the tools the second
+    .o-mail-Form-chatter.o-aside:not(.o-isInFormSheetBg) .o-mail-Chatter-topbar .o-mail-Chatter-topbarGrow {
+        flex: 0 0 100%;
+        height: 0;
+    }
+    .o_glass_chatter_pos {
+        color: var(--muted);
+        &:hover { color: var(--acc); }
+        &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    }
+    .o-mail-Followers .btn,
+    .o-mail-Chatter-attachFiles,
+    .o-mail-Followers-counter {
+        color: var(--muted);
+        font-size: calc(12px * var(--fz));
+    }
+    // W17: the tools of the header (search, notifications, attach, followers, position) are quiet tokens, not Bootstrap grey
+    // (4.67:1) and MuK's steel blue (3.6:1); the hit area is 28px wide. `.text-action` is an !important utility.
+    .o-mail-Chatter-topbar .btn.text-action,
+    .o-mail-Followers-button.text-action {
+        color: var(--muted) !important; // documented: core / MuK utility with !important
+        min-width: 28px;
+        &:hover:not(:disabled) { color: var(--acc) !important; } // documented: same utility
+    }
+
+    // Composer
+    .o-mail-Composer {
+        padding: 12px 14px;
+        .o-mail-Composer-input,
+        .o-mail-Composer-inputStyle {
+            background: var(--solid);
+            color: var(--fg);
+            border: 1px solid var(--border-strong);
+            border-radius: calc(var(--r) + 2px);
+        }
+        .o-mail-Composer-send {
+            border-radius: var(--btn-r);
+        }
+    }
+
+    // Message rows: 30px avatar, bubble = --card
+    .o-mail-Message {
+        padding: 8px 14px;
+        color: var(--fg);
+        &:hover {
+            background: var(--hover);
+        }
+        .o-mail-Message-avatarContainer,
+        .o-mail-Message-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+        }
+        .o-mail-Message-author,
+        .o-mail-Message-header strong {
+            font-weight: 600;
+            color: var(--fg);
+        }
+        .o-mail-Message-date {
+            color: var(--muted);
+            font-size: calc(11.5px * var(--fz));
+        }
+        .o-mail-Message-bubble {
+            border: 1px solid var(--border);
+            border-radius: calc(var(--r) - 2px);
+            background: var(--card);
+            color: var(--fg);
+        }
+    }
+
+    // Date separators
+    .o-mail-DateSection,
+    .o-mail-Thread .o-mail-Thread-date {
+        color: var(--muted);
+        font-size: calc(11.5px * var(--fz));
+    }
+
+    // Activities
+    .o-mail-ActivityList,
+    .o-mail-Chatter-activity {
+        padding: 0 14px;
+    }
+    .o-mail-Activity {
+        padding: 10px;
+        margin: 6px 0;
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        background: var(--card);
+        color: var(--fg);
+        .o-mail-Activity-user,
+        .o-mail-Activity-info {
+            color: var(--muted);
+        }
+    }
+    .o-mail-Chatter-content .o-mail-Chatter-activity .o-mail-Activity-markDone,
+    .o-mail-Activity-edit {
+        color: var(--acc);
+    }
+
+    // ------------------------------------------------------------------
+    // W14 (BL-079): External / Internal are neutral until used. Core and MuK paint them btn-danger / btn-success (red and green
+    // are the only separator, and they shout next to the ink Send). Each gets an icon of its own (outward arrow, lock) so the
+    // pair is told apart by shape; the tooltips say what they do (a11y.xml). Red stays for destructive actions.
+    // ------------------------------------------------------------------
+    .o-mail-Chatter-sendMessage.btn-danger,
+    .o-mail-Chatter-sendInternal.btn-success {
+        background: var(--hover);
+        border-color: var(--border-strong);
+        color: var(--fg);
+        &:hover:not(:disabled) { background: var(--acc-soft); border-color: var(--acc); color: var(--acc); }
+    }
+    .o-mail-Chatter-sendMessage::before,
+    .o-mail-Chatter-sendInternal::before {
+        font-family: FontAwesome;
+        font-weight: normal;
+        margin-inline-end: 6px;
+    }
+    .o-mail-Chatter-sendMessage::before { content: "\f1d8"; } // paper plane
+    .o-mail-Chatter-sendInternal::before { content: "\f023"; } // lock
+    // on phones core adds the same envelope to both: our icon replaces it
+    .o-mail-Chatter-sendMessage > i.fa-envelope,
+    .o-mail-Chatter-sendInternal > i.fa-envelope { visibility: hidden; width: 0; margin: 0; overflow: hidden; }
+}

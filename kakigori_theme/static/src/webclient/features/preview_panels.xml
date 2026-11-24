@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!-- Lazy bundle: record preview panel and print preview dialog. Every text is t-esc. -->
+<templates xml:space="preserve">
+
+    <t t-name="kakigori_theme.RecordPreview">
+        <aside class="o_glass_record_preview d-print-none" role="complementary" tabindex="-1"
+            t-ref="panel" t-att-aria-label="label" t-att-aria-busy="state.loading ? 'true' : 'false'">
+            <div class="o_glass_pv_head">
+                <h2 class="o_glass_pv_title" t-esc="state.title or label"/>
+                <span t-if="state.status" class="o_glass_pv_status" t-esc="state.status"/>
+                <button type="button" class="o_glass_pv_close" aria-label="Close preview" title="Close preview"
+                    t-on-click="() => props.onClose()">
+                    <i class="fa fa-times" aria-hidden="true"/>
+                </button>
+            </div>
+            <p t-if="state.error" class="o_glass_pv_error" role="alert" t-esc="state.error"/>
+            <dl t-else="" class="o_glass_pv_grid">
+                <t t-foreach="state.rows" t-as="row" t-key="row.name">
+                    <dt t-esc="row.label"/>
+                    <dd t-esc="row.value"/>
+                </t>
+            </dl>
+            <div class="o_glass_pv_foot">
+                <button type="button" class="btn btn-primary o_glass_pv_open" t-on-click="() => props.onOpen()">Open record</button>
+            </div>
+        </aside>
+    </t>
+
+    <!-- Print preview: toolbar in the dialog header, sandboxed report frame as the page -->
+    <t t-name="kakigori_theme.PrintPreview">
+        <Dialog size="'xl'" footer="false" contentClass="'o_glass_print_dialog'" bodyClass="'o_glass_print_body'">
+            <t t-set-slot="header">
+                <h4 class="modal-title o_glass_print_title text-break" t-esc="title"/>
+                <div class="o_glass_print_tools" role="toolbar" aria-label="Print preview">
+                    <button type="button" class="o_glass_print_btn o_glass_print_zoom_out" aria-label="Zoom out"
+                        t-att-disabled="!canZoomOut" t-on-click="() => this.zoom(-10)">
+                        <i class="fa fa-minus" aria-hidden="true"/>
+                    </button>
+                    <span class="o_glass_print_zoom_value" role="status" t-esc="zoomPercent"/>
+                    <button type="button" class="o_glass_print_btn o_glass_print_zoom_in" aria-label="Zoom in"
+                        t-att-disabled="!canZoomIn" t-on-click="() => this.zoom(10)">
+                        <i class="fa fa-plus" aria-hidden="true"/>
+                    </button>
+                    <span class="o_glass_print_sep" aria-hidden="true"/>
+                    <button t-if="email" type="button" class="o_glass_print_btn o_glass_print_email" t-on-click="sendEmail">
+                        <i class="fa fa-envelope-o" aria-hidden="true"/> Email
+                    </button>
+                    <button type="button" class="o_glass_print_btn o_glass_print_download" t-att-disabled="state.busy" t-on-click="download">
+                        <i class="fa fa-download" aria-hidden="true"/> Download
+                    </button>
+                    <button type="button" class="o_glass_print_btn o_glass_print_go" t-att-disabled="!state.loaded" t-on-click="print">
+                        <i class="fa fa-print" aria-hidden="true"/> Print
+                    </button>
+                    <button type="button" class="o_glass_print_btn o_glass_print_close" aria-label="Close" t-on-click="() => this.props.close()">
+                        <i class="fa fa-times" aria-hidden="true"/>
+                    </button>
+                </div>
+            </t>
+            <div class="o_glass_print_stage" t-att-style="zoomStyle">
+                <iframe class="o_glass_print_frame" t-ref="frame"
+                    sandbox="allow-same-origin allow-modals" t-att-src="reportUrl" t-att-title="title"
+                    referrerpolicy="same-origin" t-on-load="onLoad"/>
+            </div>
+        </Dialog>
+    </t>
+
+</templates>

@@ -1,0 +1,456 @@
+// Kakigori glass theme W3: header (navbar), systray, user menu, messaging menu, company chip.
+//
+// `<html data-glass-topbar>` picks the variant (server whitelisted):
+//   bar   - one glass card across the header, flat icon buttons
+//   pill  - transparent header, the systray sits in a glass pill, round icons
+//   tiles - transparent header, one glass tile per systray icon
+// The design renders `menu = top` + `topbar = bar` as a pill (the brand button is the card).
+
+:root[data-glass-menu] {
+    --glass-ico: 34px;
+    --glass-ico-r: calc(var(--r) - 4px);
+    --glass-chip-r: calc(var(--r) - 2px);
+
+    .o_navbar {
+        margin: 10px 10px 0 10px;
+        background: transparent;
+    }
+
+    .o_main_navbar {
+        --o-navbar-height: 56px;
+        --NavBar-entry-color: var(--muted);
+        --NavBar-entry-color--hover: var(--fg);
+        --NavBar-entry-color--active: var(--fg);
+        --NavBar-entry-backgroundColor: transparent;
+        --NavBar-entry-backgroundColor--hover: var(--hover);
+        --NavBar-entry-backgroundColor--focus: var(--hover);
+        --NavBar-entry-backgroundColor--active: var(--hover);
+        --NavBar-brand-color: var(--fg);
+        --Dropdown_menu-margin-y: 6px;
+
+        height: 56px;
+        gap: 6px;
+        padding: 0 10px 0 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-side);
+        background: var(--glass);
+        -webkit-backdrop-filter: var(--glass-bf);
+        backdrop-filter: var(--glass-bf);
+        box-shadow: var(--shadow), var(--hl);
+        color: var(--fg);
+        font-size: calc(13.5px * var(--fz));
+
+        // muk_web_theme removes the bottom border; the card has its own.
+        .o_navbar_breadcrumbs,
+        .o_navbar_breadcrumbs .btn,
+        .o_menu_brand { color: var(--fg); }
+
+        .o_navbar_apps_menu .dropdown-toggle,
+        .o_menu_toggle {
+            min-width: 40px;
+            min-height: 40px;
+            border-radius: var(--glass-ico-r);
+            color: var(--muted);
+
+            &:hover,
+            &:focus-visible { color: var(--fg); }
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        .dropdown-toggle:focus-visible {
+            @include glass-focus-ring;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Systray: icon buttons, badges, avatar, company chip
+    // ------------------------------------------------------------------
+    .o_main_navbar .o_menu_systray {
+        align-items: center;
+        gap: 2px;
+
+        // Odoo draws each systray entry as a flat button
+        .dropdown-toggle,
+        .o_glass_appearance_btn,
+        .o_glass_search_btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: var(--glass-ico);
+            height: var(--glass-ico);
+            padding: 0 8px;
+            border: 1px solid transparent;
+            border-radius: var(--glass-ico-r);
+            background: transparent;
+            color: var(--muted);
+            font-size: calc(17px * var(--fz));
+
+            &:hover { background: var(--hover); color: var(--fg); }
+        }
+
+        // search trigger: "Search or jump to…  Ctrl K"
+        .o_glass_search_btn {
+            gap: 8px;
+            width: 250px;
+            justify-content: flex-start;
+            border-color: var(--border-strong);
+            background: var(--glass-2);
+            font-size: calc(13px * var(--fz));
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .badge {
+            position: absolute;
+            top: 2px;
+            right: 1px;
+            min-width: 16px;
+            height: 16px;
+            margin: 0;
+            padding: 0 4px;
+            border-radius: var(--r-sm);
+            background-color: var(--acc);
+            color: var(--acc-fg);
+            font-size: calc(10px * var(--fz));
+            font-weight: 600;
+            line-height: 16px;
+            text-shadow: none;
+            transform: none;
+        }
+
+        // user avatar: circle with a ring
+        .o_user_menu .dropdown-toggle {
+            width: 36px;
+            min-width: 36px;
+            height: 36px;
+            padding: 0;
+            margin-left: 4px;
+            border: 2px solid var(--glass-2);
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px var(--border-strong);
+
+            // `rounded` is a Bootstrap utility (!important), hence the !important on the radius
+            .o_user_avatar { width: 32px; height: 32px; border-radius: 50% !important; object-fit: cover; }
+            .o_avatar { max-width: none; }
+        }
+
+        // company chip
+        .o_switch_company_menu .dropdown-toggle {
+            gap: 8px;
+            height: var(--glass-ico);
+            padding: 0 8px 0 4px;
+            border-radius: var(--glass-chip-r);
+            color: var(--fg);
+            font-size: calc(12.5px * var(--fz));
+            font-weight: 500;
+        }
+    }
+
+    // BL-089: the initial sat high (inherited line-height 56px): a fixed box, line-height 1, centred
+    .o_main_navbar .o_switch_company_menu .oe_topbar_name { line-height: 1; height: auto; }
+    .o_glass_company_initial {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 28px;
+        height: 28px;
+        line-height: 1;
+        border-radius: calc(var(--r) - 5px);
+        background: var(--acc-soft);
+        color: var(--acc);
+        font-size: calc(11px * var(--fz));
+        font-weight: 600;
+    }
+
+    .o_glass_company_chev {
+        color: var(--muted);
+        font-size: calc(10px * var(--fz));
+    }
+
+    .o_glass_search_label {
+        flex: 1;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .o_glass_search_kbd {
+        padding: 2px 6px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-xs);
+        background: var(--hover);
+        box-shadow: none;
+        color: var(--muted);
+        font-family: var(--glass-font-mono);
+        font-size: calc(11px * var(--fz));
+    }
+
+    // Appearance menu rows (BL-074): icon, name and scope, one tap target each
+    .o_glass_appearance_menu { min-width: 220px; padding: 6px; }
+    .o_glass_appearance_row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 10px;
+        border: 0;
+        border-radius: var(--r-sm);
+        background: transparent;
+        color: var(--fg);
+        text-align: start;
+        cursor: pointer;
+        &:hover { background: var(--hover); }
+        &:focus-visible { @include glass-focus-ring; }
+        > .fa:first-child { width: 18px; text-align: center; color: var(--muted); }
+        &[aria-pressed="true"] > .fa:first-child { color: var(--acc); }
+    }
+    .o_glass_appearance_text { flex: 1; display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+    .o_glass_appearance_name { font-weight: 500; }
+    .o_glass_appearance_scope { color: var(--muted); font-size: calc(12px * var(--fz)); }
+    .o_glass_appearance_check { color: var(--acc); }
+}
+
+// ----------------------------------------------------------------------
+// Variants
+// ----------------------------------------------------------------------
+:root[data-glass-topbar="pill"],
+:root[data-glass-menu="top"][data-glass-topbar="bar"] {
+    --glass-ico: 36px;
+    --glass-ico-r: 999px;
+    --glass-chip-r: 999px;
+
+    .o_main_navbar {
+        padding: 0 0 0 8px;
+        border-color: transparent;
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none;
+
+        .o_menu_systray {
+            padding: 4px 4px 4px 6px;
+            border: 1px solid var(--border);
+            border-radius: var(--r-pill);
+            background: var(--glass);
+            -webkit-backdrop-filter: var(--glass-bf);
+            backdrop-filter: var(--glass-bf);
+            box-shadow: var(--shadow), var(--hl);
+        }
+    }
+
+    .o_main_navbar .o_menu_systray .o_glass_search_btn {
+        width: var(--glass-ico);
+        padding: 0;
+        justify-content: center;
+        border-color: transparent;
+        background: transparent;
+    }
+    .o_glass_search_label,
+    .o_glass_search_kbd { display: none; }
+}
+
+:root[data-glass-topbar="tiles"] {
+    --glass-ico: 40px;
+    --glass-ico-r: calc(var(--r) - 2px);
+    --glass-chip-r: calc(var(--r) - 2px);
+
+    .o_main_navbar {
+        padding: 0 0 0 8px;
+        border-color: transparent;
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none;
+
+        .o_menu_systray {
+            gap: 6px;
+
+            .dropdown-toggle,
+            .o_glass_appearance_btn,
+            .o_glass_search_btn {
+                // W17 (A2-2): a tile is flat translucent glass, no blur of its own (one live blur per systray icon repainted
+                // up to eight layers behind the page); the bar and the pill variants keep their single blur
+                border: 1px solid var(--border);
+                background: var(--glass);
+                box-shadow: var(--shadow), var(--hl);
+            }
+
+            .o_user_menu .dropdown-toggle { border-radius: 50%; }
+        }
+    }
+
+    .o_main_navbar .o_menu_systray .o_glass_search_btn { width: var(--glass-ico); padding: 0; justify-content: center; }
+    .o_glass_search_label,
+    .o_glass_search_kbd { display: none; }
+}
+
+:root[data-glass-variant] {
+    // ----------------------------------------------------------------------
+    // User menu popover (300px): identity card, presence control, native items
+    // ----------------------------------------------------------------------
+    .o-dropdown--menu:has(.o_glass_user_card) {
+        width: 300px;
+        max-width: calc(100vw - 20px);
+    }
+
+    .o_glass_user_card {
+        display: flex;
+        gap: 12px;
+        padding: 10px;
+    }
+
+    .o_glass_user_avatar {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .o_glass_user_text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    .o_glass_user_name {
+        font-weight: 600;
+        font-size: calc(14px * var(--fz));
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .o_glass_user_login {
+        color: var(--muted);
+        font-size: calc(12px * var(--fz));
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .o_glass_user_db {
+        align-self: flex-start;
+        padding: 2px 7px;
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm);
+        background: var(--hover);
+        font-family: var(--glass-font-mono);
+        font-size: calc(11px * var(--fz));
+    }
+
+    .o_glass_presence {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2px;
+        margin: 4px 6px 6px;
+        padding: 3px;
+        border-radius: var(--r-sm);
+        background: var(--hover);
+    }
+
+    .o_glass_presence_opt {
+        --dot: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-height: 28px;
+        padding: 0 4px;
+        border: 0;
+        border-radius: calc(var(--r) - 6px);
+        background: transparent;
+        color: var(--fg);
+        font-size: calc(12px * var(--fz));
+        font-weight: 500;
+
+        &[data-status="online"] { --dot: var(--ok); }
+        &[data-status="away"] { --dot: var(--warn); }
+        &[data-status="busy"] { --dot: var(--bad); }
+
+        &[aria-checked="true"] {
+            background: var(--solid);
+            box-shadow: var(--seg-shadow);
+        }
+
+        &:focus-visible {
+            @include glass-focus-ring;
+        }
+    }
+
+    .o_glass_presence_dot {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--dot);
+    }
+
+    // ----------------------------------------------------------------------
+    // Messaging menu (mail's systray dropdown): 440 x 560 glass popover, no logic forked
+    // ----------------------------------------------------------------------
+    .o-mail-MessagingMenu {
+        --mail-MessagingMenu-bg: var(--pop);
+        --mail-MessagingMenu-listBorderColor: var(--border);
+        width: 440px;
+        max-width: calc(100vw - 20px);
+        // libsass would read min() as its own function: interpolate the CSS one
+        max-height: #{"min(560px, calc(100vh - 80px))"};
+        background: var(--pop);
+        color: var(--fg);
+
+        .o-mail-MessagingMenu-list { background: var(--pop); }
+        .list-group-item { background: transparent; border-color: var(--border); }
+        .list-group-item:hover { background: var(--hover); }
+
+        .btn:focus-visible { @include glass-focus-ring; }
+    }
+}
+
+// ----------------------------------------------------------------------
+// Responsive: touch targets >= 40px, no search trigger label on small screens
+// ----------------------------------------------------------------------
+
+// Tablets (768px): the 250px search field is an icon, so the systray, company switcher and user menu stay on screen.
+@media (max-width: 1099.98px) {
+    :root[data-glass-menu] {
+        .o_main_navbar {
+            min-width: 0;
+
+            .o_navbar_breadcrumbs { min-width: 0; }
+
+            .o_menu_systray {
+                min-width: 0;
+
+                .o_glass_search_btn { width: var(--glass-ico); padding: 0; justify-content: center; }
+            }
+        }
+
+        .o_glass_search_label,
+        .o_glass_search_kbd { display: none; }
+    }
+}
+
+@include media-breakpoint-down(md) {
+    :root[data-glass-menu] {
+        .o_main_navbar {
+            padding: 0 6px;
+            border-radius: var(--r-lg);
+
+            .o_menu_systray {
+                .dropdown-toggle,
+                .o_glass_appearance_btn {
+                    min-width: 40px;
+                    height: 40px;
+                }
+            }
+        }
+
+        .o_glass_search { display: none; }
+        .o_glass_presence_opt { min-height: 40px; }
+        .o_glass_panel_item,
+        .o_glass_strip_item { min-height: 40px; }
+    }
+}

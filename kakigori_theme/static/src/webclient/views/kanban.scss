@@ -1,0 +1,165 @@
+// Kakigori glass theme (W4): kanban. Design: GlassTheme L459-496.
+// Performance: columns and cards are flat translucent surfaces (--glass-2 / --card), never blurred.
+
+:root[data-glass-variant] {
+    .o_kanban_renderer {
+        color: var(--fg);
+    }
+
+    .o_kanban_renderer.o_kanban_grouped {
+        // core sizes the columns with these (330px by default)
+        --KanbanGroup-width: 300px;
+        --KanbanGroup-max-width: 300px;
+        gap: 10px;
+        padding-bottom: 6px;
+        padding-inline-end: 44px; // BL-099: room for the fade, so the last column is never under it
+
+        // BL-099: a fade on the end edge says the board scrolls (a thin scrollbar was the only hint)
+        &::after {
+            content: "";
+            position: sticky;
+            inset-inline-end: 0;
+            flex: none;
+            align-self: stretch;
+            width: 40px;
+            margin-inline-start: -50px;
+            background: linear-gradient(to left, var(--bg), transparent);
+            pointer-events: none;
+        }
+
+        .o_kanban_group {
+            flex: none;
+            width: 300px;
+            max-width: 300px;
+            padding: 12px;
+            gap: 8px;
+            border: 1px solid var(--border);
+            border-radius: calc(var(--r) + 4px);
+            // BL-080: a quiet tint behind solid cards (the cards carry the content)
+            background: color-mix(in oklch, var(--solid) 55%, transparent);
+        }
+    }
+
+    // W17: the header sticks over scrolling cards, so it is a solid data surface (the group keeps its quiet tint)
+    // core paints the header `background: inherit` (the group's tint) with a selector of its own: match its specificity
+    .o_kanban_renderer .o_kanban_group:not(.o_column_folded) .o_kanban_header,
+    .o_kanban_header {
+        background: var(--card);
+    }
+    .o_kanban_header {
+        padding: 6px 4px;
+        border-bottom: 1px solid var(--border);
+        border-radius: var(--r-sm);
+        color: var(--fg);
+
+        .o_column_title {
+            font-size: calc(14px * var(--fz));
+            font-weight: 600;
+        }
+        .o_kanban_counter {
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        .o_kanban_quick_add,
+        .o_kanban_config .btn {
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: var(--r-sm);
+            background: transparent;
+            color: var(--muted);
+            &:hover {
+                background: var(--hover);
+                color: var(--fg);
+            }
+        }
+    }
+
+    // Progress bar under the group header
+    .o_kanban_counter_progress,
+    .o_column_progress {
+        height: 6px;
+        margin: 0 2px 4px;
+        border-radius: var(--r-xs);
+        overflow: hidden;
+        background: var(--hover);
+        gap: 2px;
+        .progress-bar {
+            border-radius: 0;
+        }
+    }
+
+    // Cards
+    .o_kanban_record {
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        background: var(--card);
+        box-shadow: var(--shadow);
+        color: var(--fg);
+
+        &:hover {
+            border-color: var(--border-strong);
+        }
+        &.o_kanban_ghost {
+            border: 0;
+            box-shadow: none;
+            background: transparent;
+        }
+        .o_kanban_record_title,
+        .fw-bold {
+            font-size: calc(13.5px * var(--fz));
+        }
+        .o_kanban_record_bottom {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border);
+        }
+        .oe_kanban_avatar,
+        .o_avatar {
+            width: 22px;
+            height: 22px;
+        }
+    }
+
+    // Quick create card + the "add column" button
+    .o_kanban_quick_create {
+        padding: 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--r);
+        background: var(--solid);
+    }
+    .o_column_quick_create .o_quick_create_folded {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--r);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        &:hover {
+            color: var(--fg);
+            border-color: var(--acc);
+        }
+    }
+    .o_column_quick_create .o_quick_create_unfolded {
+        padding: 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: calc(var(--r) + 4px);
+        background: var(--solid);
+    }
+
+    // Ungrouped kanban: a plain grid of cards.
+    .o_kanban_renderer.o_kanban_ungrouped {
+        gap: 10px;
+    }
+
+    .o_kanban_load_more button {
+        color: var(--acc);
+    }
+}

@@ -1,0 +1,232 @@
+// Kakigori glass theme W2: dropdowns, popovers, modals (incl. muk_web_dialog), notification toasts.
+// Overlays use the near-opaque --pop surface and NEVER a backdrop-filter (readability, and it keeps
+// them out of the compositing cost of nested blurs). Entry animation = --glass-popup-anim, which is
+// "none" under prefers-reduced-motion (tokens.scss).
+
+:root[data-glass-variant] {
+
+    // ------------------------------------------------------------------
+    // Dropdown menu (Odoo's .o-dropdown--menu is a Bootstrap .dropdown-menu)
+    // ------------------------------------------------------------------
+    .dropdown-menu {
+        --dropdown-bg: var(--pop);
+        --dropdown-color: var(--fg);
+        --dropdown-border-color: var(--border);
+        --dropdown-border-width: 1px;
+        --dropdown-border-radius: var(--r-pop);
+        --dropdown-padding-x: 6px;
+        --dropdown-padding-y: 6px;
+        --dropdown-box-shadow: var(--pop-shadow);
+        --dropdown-link-color: var(--fg);
+        --dropdown-link-hover-color: var(--fg);
+        --dropdown-link-hover-bg: var(--hover);
+        --dropdown-link-active-color: var(--fg);
+        --dropdown-link-active-bg: var(--hover);
+        --dropdown-link-disabled-color: var(--muted);
+        --dropdown-divider-bg: var(--border);
+        --dropdown-header-color: var(--muted);
+        --dropdown-item-padding-x: calc(10px * var(--fz));
+        --dropdown-item-padding-y: 0px;
+        background: var(--pop);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        animation: var(--glass-popup-anim);
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: calc(34px * var(--fz));
+            border-radius: var(--r-sm);
+            font-size: calc(13px * var(--fz));
+
+            &:hover,
+            &:focus,
+            &.focus,
+            &.active,
+            &.selected {
+                background: var(--hover);
+                color: var(--fg);
+            }
+            &:focus-visible {
+                @include glass-focus-ring;
+            }
+            &.disabled,
+            &:disabled {
+                color: var(--muted);
+                opacity: .6;
+            }
+        }
+        .dropdown-header {
+            padding: calc(6px * var(--fz)) calc(10px * var(--fz)) 4px;
+            font-size: calc(11px * var(--fz));
+            font-weight: 500;
+        }
+        .dropdown-divider {
+            margin: 4px 0;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Popover
+    // ------------------------------------------------------------------
+    .popover {
+        --popover-bg: var(--pop);
+        --popover-border-color: var(--border);
+        --popover-border-radius: var(--r-pop);
+        --popover-box-shadow: var(--pop-shadow);
+        --popover-body-color: var(--fg);
+        --popover-header-bg: transparent;
+        --popover-header-color: var(--fg);
+        background: var(--pop);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        animation: var(--glass-popup-anim);
+    }
+
+    // ------------------------------------------------------------------
+    // Modal / dialog. muk_web_dialog adds a size toggle and an expand button to the header.
+    // ------------------------------------------------------------------
+    .modal {
+        --modal-bg: var(--pop);
+        --modal-color: var(--fg);
+        --modal-border-color: var(--border);
+        --modal-border-radius: var(--r-xl);
+        --modal-inner-border-radius: var(--r-xl);
+        --modal-box-shadow: var(--modal-shadow);
+        --modal-header-border-color: transparent;
+        --modal-footer-border-color: transparent;
+        --modal-padding: 22px;
+    }
+    .modal-content {
+        background: var(--pop);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        border: 1px solid var(--border);
+        border-radius: var(--r-xl);
+        box-shadow: var(--modal-shadow);
+    }
+    .modal.show .modal-content {
+        animation: var(--glass-popup-anim);
+    }
+    .modal-title {
+        font-size: calc(16px * var(--fz));
+        font-weight: 600;
+        letter-spacing: -.01em;
+    }
+    .modal-footer {
+        gap: 8px;
+        justify-content: flex-end;
+        > .btn {
+            margin: 0;
+        }
+    }
+    .modal-header .btn-close:focus-visible,
+    .mk_btn_dialog_size:focus-visible,
+    .o_expand_button:focus-visible {
+        @include glass-focus-ring;
+    }
+    .mk_btn_dialog_size,
+    .o_expand_button {
+        color: var(--muted);
+        opacity: 1;
+        &:hover {
+            color: var(--fg);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Notification toast: --pop surface, tone bar on the left (bg-{type} utilities are !important).
+    // ------------------------------------------------------------------
+    .o_notification {
+        --border-color: var(--border);
+        --border-radius: var(--r-pop); // .rounded / .rounded-start / .rounded-end are !important
+        border-radius: var(--r-pop);
+        background: var(--pop);
+        box-shadow: var(--pop-shadow);
+        color: var(--fg);
+        overflow: hidden;
+        animation: var(--glass-popup-anim);
+        > div,
+        .o_notification_content {
+            background: transparent;
+            color: var(--fg);
+        }
+        > div {
+            border-color: var(--border) !important;
+        }
+        .o_notification_bar {
+            width: 4px;
+            border-radius: 0;
+            &.bg-success {
+                background-color: var(--ok) !important;
+            }
+            &.bg-info,
+            &.bg-primary {
+                background-color: var(--acc) !important;
+            }
+            &.bg-warning {
+                background-color: var(--warn) !important;
+            }
+            &.bg-danger {
+                background-color: var(--bad) !important;
+            }
+        }
+        .o_notification_body {
+            font-size: calc(13px * var(--fz));
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // W14 (BL-081): overlays are solid and consistent. Popovers and dialog bodies read --pop (opaque), the mention list and the
+    // composer popovers use the same radius and shadow as the dropdowns, a dialog body keeps its padding and never scrolls
+    // sideways, and a phone dialog that fills the screen has square corners (the page corners no longer show).
+    // ------------------------------------------------------------------
+    .modal-body {
+        background: var(--pop);
+        padding-inline: var(--modal-padding);
+        overflow-x: hidden;
+        // W17: a scrollable body is focusable; it shows the shared ring (inset, the body is clipped by the dialog)
+        &:focus-visible { @include glass-focus-ring(-2px); }
+    }
+    // W17: the Schedule Activity dialog (and any form in a dialog) ships `p-0 o_act_window`: its fields touched the edge
+    // while header and footer were padded. Bootstrap's `p-0` is !important, so the floor has to be too.
+    .modal-body.o_act_window {
+        padding: var(--modal-padding) !important; // documented: beats Bootstrap's `.p-0 { padding: 0 !important }`
+    }
+    .modal-body.o_act_window .o_form_label { font-size: calc(12px * var(--fz)); }
+    .o-mail-NavigableList,
+    .o-mail-Composer-actions .dropdown-menu,
+    .o_mail_composer_popover {
+        border: 1px solid var(--border);
+        border-radius: var(--r-pop);
+        background: var(--pop);
+        box-shadow: var(--pop-shadow);
+    }
+    // W17: an error dialog (core `o_error_dialog`: warning, redirect, server error) says it is one: a danger edge and mark
+    .modal-content.o_error_dialog {
+        border-top: 3px solid var(--bad);
+        .modal-title::before {
+            content: "\f071"; // fa-exclamation-triangle
+            display: inline-block;
+            margin-inline-end: 8px;
+            color: var(--bad);
+            font-family: FontAwesome;
+            font-weight: normal;
+        }
+    }
+    .modal.o_modal_full .modal-content,
+    .modal.o_modal_full .modal-dialog { border-radius: 0; }
+
+    // toasts sit at the bottom edge: the top right is where the pager and the view switcher live (BL-084, BL-099)
+    .o_notification_manager {
+        top: auto !important; // documented: core pins the stack to the top with a rule of its own
+        bottom: 16px;
+    }
+
+    // the dim behind a dialog or the command palette is tinted with the accent hue, not neutral grey (BL-095)
+    .modal-backdrop {
+        --bs-backdrop-bg: oklch(.2 .03 var(--acc-h));
+        --bs-backdrop-opacity: .45;
+    }
+}
