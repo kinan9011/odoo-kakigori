@@ -191,6 +191,11 @@ class ResConfigSettings(models.TransientModel):
         help='Connect remote MCP servers whose tools agents can call.',
     )
 
+    module_muk_ai_apps = fields.Boolean(
+        string='MuK AI Apps',
+        help='Open the interactive apps of MCP servers inside the chat.',
+    )
+
     module_muk_ai_voice = fields.Boolean(
         string='MuK AI Voice',
         help='Talk to the assistant and hear it answer.',
@@ -231,6 +236,11 @@ class ResConfigSettings(models.TransientModel):
         help='Multi-step AI playbooks and stateful business processes.',
     )
 
+    module_muk_ai_browser = fields.Boolean(
+        string='MuK AI Browser',
+        help='Agents read and act on the web pages in your browser.',
+    )
+
     module_muk_ai_spreadsheets = fields.Boolean(
         string='MuK AI Dashboard',
         help='Build and edit spreadsheet dashboards in a chat.',
@@ -254,6 +264,21 @@ class ResConfigSettings(models.TransientModel):
     module_muk_ai_crm = fields.Boolean(
         string='MuK AI CRM',
         help='Research leads, draft quotations and follow them up.',
+    )
+
+    module_muk_ai_product = fields.Boolean(
+        string='MuK AI Product',
+        help='Turn price lists and links into products with texts.',
+    )
+
+    module_muk_ai_account = fields.Boolean(
+        string='MuK AI Accounting',
+        help='Read vendor bills with AI and review them in one queue.',
+    )
+
+    module_muk_ai_purchase = fields.Boolean(
+        string='MuK AI Purchase',
+        help='Match bills to orders and run purchasing as workflows.',
     )
 
     # ----------------------------------------------------------
