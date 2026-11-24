@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
-      - env: {GH_TOKEN: '${{ github.token }}'}
+      - env: {GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}'}
         run: |
           git remote add upstream https://github.com/muk-it/odoo-modules.git
           git fetch -q origin 19.0 20.0 && git fetch -q upstream 19.0 20.0
