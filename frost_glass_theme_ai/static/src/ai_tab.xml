@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="frost_glass_theme_ai.Tab">
+        <div class="o_glass_ai_tab">
+            <div t-if="inactive" class="o_glass_ai_banner" role="status">
+                <i class="fa fa-info-circle" aria-hidden="true"/>
+                <span>AI is switched on but not active yet: no provider is ready. Choose a provider and add its key below, then save. People see "AI is not set up yet" until then.</span>
+            </div>
+            <p class="o_glass_drawer_hint">The provider and key below are MuK AI's own provider record: choosing or changing them here changes it there too, it is not a second setup. Every call runs with the rights of the person who asks, is limited per user and is logged without its content.</p>
+            <div t-foreach="rows" t-as="row" t-key="row[0]" class="o_glass_toggle">
+                <div class="form-check form-switch">
+                    <input type="checkbox" role="switch" class="form-check-input"
+                        t-att-id="'o_glass_toggle_' + row[0]"
+                        t-att-checked="isOn(row[0])"
+                        t-on-change="(ev) => this.onToggle(row[0], ev)"/>
+                </div>
+                <label class="o_glass_toggle_text" t-att-for="'o_glass_toggle_' + row[0]">
+                    <span class="o_glass_toggle_title" t-esc="row[1]"/>
+                    <span class="o_glass_drawer_hint" t-esc="row[2]"/>
+                </label>
+            </div>
+
+            <section class="o_glass_drawer_section">
+                <h3 class="o_glass_drawer_label" id="o_glass_sec_ai_provider">Provider</h3>
+                <div t-if="state.providers.length" class="o_glass_chips" role="group" aria-labelledby="o_glass_sec_ai_provider">
+                    <button t-foreach="state.providers" t-as="provider" t-key="provider.id" type="button"
+                        class="o_glass_tile o_glass_chip_btn"
+                        t-att-class="{ selected: state.selected === provider.id }"
+                        t-att-data-option="'ai_provider:' + provider.id"
+                        t-att-aria-pressed="state.selected === provider.id ? 'true' : 'false'"
+                        t-on-click="() => this.pick(provider.id)">
+                        <i t-if="provider.ready" class="fa fa-check" aria-hidden="true"/>
+                        <t t-esc="provider.label"/>
+                        <span t-if="provider.ready" class="visually-hidden"> (ready)</span>
+                    </button>
+                </div>
+                <span t-elif="state.loaded and !state.failed" class="o_glass_drawer_hint">No provider is available. Add one in MuK AI first.</span>
+                <span t-if="state.failed" class="o_glass_hex_error" role="alert">The providers could not be loaded.</span>
+            </section>
+
+            <section class="o_glass_drawer_section">
+                <label class="o_glass_drawer_label" for="o_glass_ai_api_key">API key</label>
+                <input type="password" class="o_glass_input" id="o_glass_ai_api_key" maxlength="512" autocomplete="new-password"
+                    spellcheck="false" placeholder="Paste a new key to replace the stored one"
+                    t-att-value="keyValue"
+                    t-att-class="{ 'is-invalid': invalid }"
+                    t-att-aria-invalid="invalid ? 'true' : 'false'"
+                    t-on-input="onKey"/>
+                <span t-if="invalid" class="o_glass_hex_error" role="alert">The key may only contain letters, digits and symbols, without spaces.</span>
+                <span class="o_glass_drawer_hint o_glass_ai_status" t-esc="status"/>
+                <button t-if="removing" type="button" class="btn btn-link o_glass_ai_keep_key" t-on-click="keepKey">Keep the stored key</button>
+                <button t-elif="selectedProvider?.has_key" type="button" class="btn btn-link o_glass_ai_remove_key" t-on-click="removeKey">Remove the stored key</button>
+                <span class="o_glass_drawer_hint">The key is kept on the server in the MuK AI provider. It is never shown again and never sent to the browser.</span>
+            </section>
+        </div>
+    </t>
+
+</templates>

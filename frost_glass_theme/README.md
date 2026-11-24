@@ -1,0 +1,94 @@
+# Frost Glass Theme
+
+Frost is a frosted-glass design for the **Odoo 19 Community** backend. It sits on top of MuK Backend Theme (`muk_web_theme`):
+translucent chrome (top bar, sidebar, control panel) around solid, readable work surfaces. Administrators tune it live in a
+theme drawer; nothing is loaded from outside your server.
+
+![CRM pipeline in the Aurora variant, dark mode](static/description/screenshot_hero.webp)
+
+| | |
+|---|---|
+| Odoo | 19.0 Community (`web_enterprise` is excluded) |
+| Depends | `muk_web_theme`, `muk_web_appsbar`, `mail` (and `auth_signup`, installed with `mail`) |
+| Optional | `frost_glass_theme_ai`: AI search, chatter summary and reply drafts on MuK AI Assistant |
+| Languages | en, de |
+| License | LGPL-3. Bundled fonts: SIL OFL 1.1 (`THIRD-PARTY.md`) |
+
+## What you get
+
+- **3 variants** (Clear, Aurora, Graphite), each with light and dark mode, and **3 menu layouts** (sidebar, icon bar, top menu).
+- **16 accent templates** plus your own light and dark accent (checked for contrast), **16 bundled fonts**, four text sizes.
+- **Look controls**: top bar, tabs, buttons, checkboxes, radios, fields and popup animation styles.
+- **7 login designs** with logo, headline, background and color mode; **PWA identity** (name, icons, start screen).
+- **5 productivity switches**: record preview, print preview, line search, bookmarks, language switcher.
+- **Frost overview**: today's activities, open money, an 8-week revenue chart and overdue invoices.
+- **Debranding** (optional, off by default): hides "Powered by Odoo" and similar labels. Cosmetic only.
+
+![Theme drawer, Look tab](static/description/screenshot_drawer_look.webp)
+
+## Install, upgrade, uninstall
+
+1. Copy `frost_glass_theme` and its dependencies into your addons path, restart Odoo, update the apps list, install.
+2. Upgrade: replace the folder, restart, upgrade the module. Stored options and pictures are kept.
+3. Uninstall: the plain MuK Backend Theme comes back; login background and PWA pictures are deleted. The company favicon
+   belongs to `muk_web_theme` and stays.
+
+Administrators open the **theme drawer** from the Appearance menu in the top bar, from the user menu or from the "Frost theme"
+block in Settings. Options are saved **per company**. Every user can choose dark mode and the sidebar width for themselves.
+
+## Limitations
+
+- Options can be changed by system administrators only, and apply to every user of the company.
+- The menu layout is read when the web client starts (a reload is needed after saving it).
+- The login design applies to the default company of the login page. The headline and text typed in the drawer are the default for every
+  language; the two fields are translatable, but there is no input screen for other languages yet (use a data import with a language).
+- Debranding does not cover the portal "Powered by" line or the default `Dialog` title, and does not hide the database selector.
+- Made and tested with Chrome. Firefox and Safari are not tested yet. No screen reader pass has been done.
+- Community only. Not compatible with Enterprise.
+- A currency without a rate row is counted at 1.0 on the dashboard: keep a rate for every currency you use.
+- Cold first paint is about 130 ms slower than plain MuK Backend Theme on our test machine (see Performance).
+
+## Security
+
+- Cosmetic only: Frost does not change access rights and is not a security feature.
+- Every option is a field of `res.company` readable and writable by `base.group_system` only, saved through one method
+  (`glass_save_options`) that checks keys and types; values are validated again before they reach CSS, HTML or a URL.
+- Uploads accept PNG, JPEG and WEBP (never SVG), are size and dimension checked and re-encoded.
+- No request leaves your server: fonts, icons and images are bundled.
+- **Deployment note:** `/web/glass/login_background` and `/web/glass/pwa/<slot>` are public (login page and app icons). Rate limit
+  them in your reverse proxy, for example with nginx:
+
+  ```nginx
+  limit_req_zone $binary_remote_addr zone=glass:10m rate=10r/s;
+  location /web/glass/ { limit_req zone=glass burst=20 nodelay; proxy_pass http://odoo; }
+  ```
+
+- To protect the database manager set `list_db = False`, a `dbfilter` and a strong `admin_passwd` in `odoo.conf`.
+
+## Accessibility
+
+WCAG AA contrast is computed for every variant, mode and accent (`tests/contrast.py`). Keyboard focus is visible on every control
+(also in Windows high contrast), reduced motion and reduced transparency are honored, and touch targets are 44 px on phones.
+Lighthouse 13 accessibility scores 100 on login, list, kanban and dashboard and 94 on a sales order form (the rest is core markup and
+colors); desktop and phone.
+
+## Performance
+
+Measured on one machine in Chrome against plain MuK Backend Theme: lists of 500 rows and the kanban scroll at 60 fps (also with
+the CPU throttled 4x); the first paint adds about 156 KiB CSS and 83 KiB JavaScript (not compressed). The drawer, dashboard and
+previews load when first used. Cold first paint is about 130 ms later than plain on a local server; cached loads are not affected.
+
+## Tests
+
+574 tests across the Frost and MuK modules (Python and HOOT), 0 failed. Run them in a fresh database:
+
+```sh
+odoo -d frost_test -i frost_glass_theme,frost_glass_theme_ai --test-enable --stop-after-init
+```
+
+The contrast report runs without Odoo: `python3 frost_glass_theme/tests/contrast.py`.
+
+## More
+
+Technical notes (tokens, shell, drawer, uploads, PWA, dashboard, extension point `glass_drawer_tabs`): `doc/developer.rst`.
+Release notes: `doc/changelog.rst`. Third-party notices: `THIRD-PARTY.md`.

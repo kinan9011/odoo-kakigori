@@ -1,0 +1,821 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260817\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-15 05:48+0000\n"
+"PO-Revision-Date: 2026-11-15 05:48+0000\n"
+"Last-Translator: \n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid "(ready)"
+msgstr "(ready)"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+msgid "A key is stored."
+msgstr "Ein Schlüssel ist gespeichert."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+msgid "A new key will be stored when you save."
+msgstr "Ein neuer Schlüssel wird gespeichert, wenn Sie speichern."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+#: code:addons/frost_glass_theme_ai/static/src/search_ai.xml:0
+msgid "AI"
+msgstr "KI"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model,name:frost_glass_theme_ai.model_muk_ai_usage
+msgid "AI Usage"
+msgstr "KI-Nutzung"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/systray.js:0
+#: model_terms:ir.ui.view,arch_db:frost_glass_theme_ai.view_res_config_settings_theme_drawer_ai
+msgid "AI assistant"
+msgstr "KI-Assistent"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+msgid "AI budget used up"
+msgstr "KI-Budget aufgebraucht"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_res_company__glass_ai_top
+msgid "AI button in the top bar"
+msgstr "KI-Schaltfläche in der Kopfleiste"
+
+#. module: frost_glass_theme_ai
+#: model_terms:ir.ui.view,arch_db:frost_glass_theme_ai.view_res_config_settings_theme_drawer_ai
+msgid ""
+"AI button, AI search, chatter summaries and reply drafts: which of them are "
+"on, and which MuK AI provider answers."
+msgstr ""
+"KI-Schaltfläche, KI-Suche, Chatter-Zusammenfassungen und Antwortentwürfe: "
+"welche eingeschaltet sind und welcher MuK-AI-Anbieter antwortet."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/discuss_draft.js:0
+msgid "AI draft inserted. Read it and edit it before you send."
+msgstr ""
+"KI-Entwurf eingefügt. Lesen und bearbeiten Sie ihn, bevor Sie ihn senden."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_res_company__glass_ai_search
+msgid "AI in the search bar"
+msgstr "KI in der Suchleiste"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+msgid "AI is not set up"
+msgstr "KI ist nicht eingerichtet"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+#: code:addons/frost_glass_theme_ai/static/src/search_ai.js:0
+msgid "AI is not set up yet. Ask an administrator."
+msgstr "KI ist noch nicht eingerichtet. Fragen Sie einen Administrator."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid ""
+"AI is switched on but not active yet: no provider is ready. Choose a "
+"provider and add its key below, then save. People see \"AI is not set up "
+"yet\" until then."
+msgstr ""
+"KI ist eingeschaltet, aber noch nicht aktiv: Es ist kein Anbieter bereit. "
+"Wählen Sie unten einen Anbieter, tragen Sie dessen Schlüssel ein und "
+"speichern Sie. Bis dahin sehen Personen „KI ist noch nicht eingerichtet“."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+msgid ""
+"AI is switched on, but no provider is set up yet. Choose a provider and add "
+"its key in the Frost theme settings (AI tab) or in MuK AI."
+msgstr ""
+"KI ist eingeschaltet, aber es ist noch kein Anbieter eingerichtet. Wählen "
+"Sie einen Anbieter und tragen Sie dessen Schlüssel in den Frost-Theme-"
+"Einstellungen (Reiter KI) oder in MuK AI ein."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/discuss_draft.js:0
+msgid "AI reply draft"
+msgstr "KI-Antwortentwurf"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/search_ai.js:0
+#: code:addons/frost_glass_theme_ai/static/src/search_ai.xml:0
+msgid "AI search"
+msgstr "KI-Suche"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+msgid "AI summary"
+msgstr "KI-Zusammenfassung"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.xml:0
+msgid "AI-generated"
+msgstr "KI-generiert"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid "API key"
+msgstr "API-Schlüssel"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.xml:0
+msgid "Add as internal note"
+msgstr "Als interne Notiz hinzufügen"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,help:frost_glass_theme_ai.field_res_company__glass_ai_chatter
+msgid ""
+"Adds a Summarize button to the chatter. It sends the record messages to the "
+"AI provider."
+msgstr ""
+"Fügt dem Chatter eine Schaltfläche „Zusammenfassen“ hinzu. Sie sendet die "
+"Nachrichten des Datensatzes an den KI-Anbieter."
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,help:frost_glass_theme_ai.field_res_company__glass_ai_discuss
+msgid ""
+"Adds a button to Discuss that suggests a reply the person can edit before "
+"sending."
+msgstr ""
+"Fügt der App „Dialog“ eine Schaltfläche hinzu, die eine Antwort vorschlägt, "
+"die die Person vor dem Senden bearbeiten kann."
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,help:frost_glass_theme_ai.field_res_company__glass_ai_top
+msgid ""
+"Adds an AI button to the top bar. Hidden while MuK AI shows its own button."
+msgstr ""
+"Fügt der Kopfleiste eine KI-Schaltfläche hinzu. Ausgeblendet, solange MuK AI"
+" seine eigene Schaltfläche anzeigt."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields.selection,name:frost_glass_theme_ai.selection__glass_ai_call__feature__summary
+msgid "Chatter summary"
+msgstr "Chatter-Zusammenfassung"
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/res_company.py:0
+msgid "Choose a provider before entering an API key."
+msgstr "Wählen Sie einen Anbieter, bevor Sie einen API-Schlüssel eingeben."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+msgid "Choose a provider."
+msgstr "Wählen Sie einen Anbieter."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/res_company.py:0
+msgid "Choose one of the available providers."
+msgstr "Wählen Sie einen der verfügbaren Anbieter."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.xml:0
+msgid "Close"
+msgstr "Schließen"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model,name:frost_glass_theme_ai.model_res_company
+msgid "Companies"
+msgstr "Unternehmen"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__company_id
+msgid "Company"
+msgstr "Unternehmen"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.js:0
+msgid "Copied to the clipboard."
+msgstr "In die Zwischenablage kopiert."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.xml:0
+msgid "Copy"
+msgstr "Kopieren"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__create_uid
+msgid "Created by"
+msgstr "Erstellt von"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__create_date
+msgid "Created on"
+msgstr "Erstellt am"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+msgid "Describe a filter in plain words; AI builds the filter."
+msgstr ""
+"Beschreiben Sie einen Filter in einfachen Worten; die KI erstellt den "
+"Filter."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "Describe what you are looking for."
+msgstr "Beschreiben Sie, wonach Sie suchen."
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields.selection,name:frost_glass_theme_ai.selection__glass_ai_call__feature__draft
+msgid "Discuss reply draft"
+msgstr "Antwortentwurf im Dialog"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai__display_name
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__display_name
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_muk_ai_usage__display_name
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_res_company__display_name
+msgid "Display Name"
+msgstr "Anzeigename"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields.selection,name:frost_glass_theme_ai.selection__glass_ai_call__status__ok
+msgid "Done"
+msgstr "Erledigt"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/discuss_draft.js:0
+msgid "Draft a reply with AI"
+msgstr "Antwort mit KI entwerfen"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_res_company__glass_ai_discuss
+msgid "Draft replies in Discuss"
+msgstr "Antworten im Dialog entwerfen"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields.selection,name:frost_glass_theme_ai.selection__glass_ai_call__status__error
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#. module: frost_glass_theme_ai
+#: model_terms:ir.ui.view,arch_db:frost_glass_theme_ai.view_glass_ai_call_search
+msgid "Failed or rate limited"
+msgstr "Fehlgeschlagen oder begrenzt"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__feature
+#: model_terms:ir.ui.view,arch_db:frost_glass_theme_ai.view_glass_ai_call_search
+msgid "Feature"
+msgstr "Funktion"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model,name:frost_glass_theme_ai.model_glass_ai
+msgid "Frost AI"
+msgstr "Frost AI"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model,name:frost_glass_theme_ai.model_glass_ai_call
+msgid "Frost AI Call"
+msgstr "Frost-KI-Aufruf"
+
+#. module: frost_glass_theme_ai
+#: model:ir.actions.act_window,name:frost_glass_theme_ai.action_glass_ai_call
+#: model:ir.ui.menu,name:frost_glass_theme_ai.menu_glass_ai_call
+msgid "Frost AI Calls"
+msgstr "Frost-KI-Aufrufe"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai__id
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__id
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_muk_ai_usage__id
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__input_tokens
+msgid "Input Tokens"
+msgstr "Eingabe-Tokens"
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "Invalid conversation."
+msgstr "Ungültige Unterhaltung."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/res_company.py:0
+msgid "Invalid value for %s."
+msgstr "Ungültiger Wert für %s."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid "Keep the stored key"
+msgstr "Gespeicherten Schlüssel behalten"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__write_uid
+msgid "Last Updated by"
+msgstr "Zuletzt aktualisiert von"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__write_date
+msgid "Last Updated on"
+msgstr "Zuletzt aktualisiert am"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,help:frost_glass_theme_ai.field_res_company__glass_ai_search
+msgid "Lets people describe a filter in plain words."
+msgstr "Lässt Personen einen Filter in einfachen Worten beschreiben."
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__model_name
+msgid "Model"
+msgstr "Modell"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields.selection,name:frost_glass_theme_ai.selection__glass_ai_call__feature__search
+msgid "Natural language search"
+msgstr "Suche in natürlicher Sprache"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+msgid "No key needed."
+msgstr "Kein Schlüssel nötig."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+msgid "No key stored yet."
+msgstr "Noch kein Schlüssel gespeichert."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid "No provider is available. Add one in MuK AI first."
+msgstr ""
+"Es ist kein Anbieter verfügbar. Fügen Sie zuerst einen in MuK AI hinzu."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/res_company.py:0
+msgid "Only administrators can change the theme settings."
+msgstr "Nur Administratoren können die Theme-Einstellungen ändern."
+
+#. module: frost_glass_theme_ai
+#: model_terms:ir.ui.view,arch_db:frost_glass_theme_ai.view_res_config_settings_theme_drawer_ai
+msgid "Open AI settings"
+msgstr "KI-Einstellungen öffnen"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+msgid "Open MuK AI"
+msgstr "MuK AI öffnen"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+msgid ""
+"Opens the AI assistant from anywhere. Hidden while MuK AI shows its own "
+"button."
+msgstr ""
+"Öffnet den KI-Assistenten von überall. Ausgeblendet, solange MuK AI seine "
+"eigene Schaltfläche anzeigt."
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__output_tokens
+msgid "Output Tokens"
+msgstr "Ausgabe-Tokens"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid "Paste a new key to replace the stored one"
+msgstr "Fügen Sie einen neuen Schlüssel ein, um den gespeicherten zu ersetzen"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields.selection,name:frost_glass_theme_ai.selection__glass_ai_call__status__pending
+msgid "Pending"
+msgstr "Ausstehend"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+msgid "Please wait"
+msgstr "Bitte warten"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__provider
+msgid "Provider"
+msgstr "Anbieter"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields.selection,name:frost_glass_theme_ai.selection__glass_ai_call__status__limited
+msgid "Rate limited"
+msgstr "Begrenzt"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields.selection,name:frost_glass_theme_ai.selection__glass_ai_call__status__refused
+msgid "Refused"
+msgstr "Abgelehnt"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.xml:0
+msgid "Regenerate"
+msgstr "Neu erstellen"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid "Remove the stored key"
+msgstr "Gespeicherten Schlüssel entfernen"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.js:0
+msgid "Retry"
+msgstr "Wiederholen"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.js:0
+msgid "Retry in %s s"
+msgstr "Erneut versuchen in %s s"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+msgid "Send the messages to the AI provider?"
+msgstr "Nachrichten an den KI-Anbieter senden?"
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__status
+msgid "Status"
+msgstr "Status"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.xml:0
+msgid "Stop"
+msgstr "Stopp"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.js:0
+msgid "Stopped. The request may still finish on the server."
+msgstr ""
+"Gestoppt. Die Anfrage kann auf dem Server trotzdem noch abgeschlossen "
+"werden."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+msgid "Suggests a reply you can edit before sending."
+msgstr "Schlägt eine Antwort vor, die Sie vor dem Senden bearbeiten können."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.xml:0
+msgid "Summarize"
+msgstr "Zusammenfassen"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_res_company__glass_ai_chatter
+msgid "Summarize in the chatter"
+msgstr "Im Chatter zusammenfassen"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+msgid ""
+"Summarize sends the record messages to the AI provider. Off by default."
+msgstr ""
+"Zusammenfassen sendet die Nachrichten des Datensatzes an den KI-Anbieter. "
+"Standardmäßig aus."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+msgid ""
+"Summarize sends up to the last %(messages)s messages (%(chars)s characters) "
+"of this record that you can read to the AI provider your administrator set "
+"up. The theme stores nothing, and the call is logged without its content."
+msgstr ""
+"Zusammenfassen sendet bis zu den letzten %(messages)s Nachrichten (%(chars)s"
+" Zeichen) dieses Datensatzes, die Sie lesen können, an den KI-Anbieter, den "
+"Ihr Administrator eingerichtet hat. Das Theme speichert nichts, und der "
+"Aufruf wird ohne seinen Inhalt protokolliert."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+msgid ""
+"Summarize with AI: sends the recent messages of this record to the AI "
+"provider"
+msgstr ""
+"Mit KI zusammenfassen: sendet die letzten Nachrichten dieses Datensatzes an "
+"den KI-Anbieter"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+msgid "Summary"
+msgstr "Zusammenfassung"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+msgid "Summary of up to the last %s messages you can read."
+msgstr ""
+"Zusammenfassung der letzten bis zu %s Nachrichten, die Sie lesen können."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/res_company.py:0
+msgid "The API key is not valid."
+msgstr "Der API-Schlüssel ist ungültig."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+msgid "The assistant could not answer"
+msgstr "Der Assistent konnte nicht antworten"
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/tools/domain.py:0
+msgid "The assistant could not build a filter for this request."
+msgstr "Der Assistent konnte für diese Anfrage keinen Filter erstellen."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "The assistant did not answer. Try again later."
+msgstr "Der Assistent hat nicht geantwortet. Versuchen Sie es später erneut."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "The assistant is for internal users."
+msgstr "Der Assistent ist für interne Benutzer gedacht."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "The assistant is not set up yet. Ask an administrator."
+msgstr ""
+"Der Assistent ist noch nicht eingerichtet. Fragen Sie einen Administrator."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid ""
+"The assistant model has no price in the catalogue. Ask an administrator."
+msgstr ""
+"Für das Modell des Assistenten gibt es keinen Preis im Katalog. Fragen Sie "
+"einen Administrator."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+msgid "The assistant request failed. Try again later."
+msgstr ""
+"Die Anfrage an den Assistenten ist fehlgeschlagen. Versuchen Sie es später "
+"erneut."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid ""
+"The key is kept on the server in the MuK AI provider. It is never shown "
+"again and never sent to the browser."
+msgstr ""
+"Der Schlüssel wird auf dem Server im MuK-AI-Anbieter aufbewahrt. Er wird nie"
+" wieder angezeigt und nie an den Browser gesendet."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid "The key may only contain letters, digits and symbols, without spaces."
+msgstr ""
+"Der Schlüssel darf nur Buchstaben, Ziffern und Symbole ohne Leerzeichen "
+"enthalten."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "The monthly AI budget is used up. Ask an administrator."
+msgstr ""
+"Das monatliche KI-Budget ist aufgebraucht. Fragen Sie einen Administrator."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid ""
+"The provider and key below are MuK AI's own provider record: choosing or "
+"changing them here changes it there too, it is not a second setup. Every "
+"call runs with the rights of the person who asks, is limited per user and is"
+" logged without its content."
+msgstr ""
+"Anbieter und Schlüssel unten sind der eigene Anbieter-Datensatz von MuK AI: "
+"Wenn Sie sie hier wählen oder ändern, ändert sich auch der Datensatz dort, "
+"es ist keine zweite Einrichtung. Jeder Aufruf läuft mit den Rechten der "
+"anfragenden Person, ist pro Benutzer begrenzt und wird ohne Inhalt "
+"protokolliert."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.xml:0
+msgid "The providers could not be loaded."
+msgstr "Die Anbieter konnten nicht geladen werden."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "The request is too long."
+msgstr "Die Anfrage ist zu lang."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai_tab.js:0
+msgid "The stored key will be removed when you save."
+msgstr "Der gespeicherte Schlüssel wird entfernt, wenn Sie speichern."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+msgid ""
+"The summary belongs to another record. Open that record to add it as a note."
+msgstr ""
+"Die Zusammenfassung gehört zu einem anderen Datensatz. Öffnen Sie diesen "
+"Datensatz, um sie als Notiz hinzuzufügen."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/chatter_summary.js:0
+msgid "The summary could not be loaded. Check the connection and try again."
+msgstr ""
+"Die Zusammenfassung konnte nicht geladen werden. Prüfen Sie die Verbindung "
+"und versuchen Sie es erneut."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.js:0
+msgid "The text could not be copied."
+msgstr "Der Text konnte nicht kopiert werden."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "There is nothing to reply to yet."
+msgstr "Es gibt noch nichts zu beantworten."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "There is nothing to summarize yet."
+msgstr "Es gibt noch nichts zusammenzufassen."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+msgid "This AI feature is turned off"
+msgstr "Diese KI-Funktion ist ausgeschaltet"
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "This assistant feature is turned off."
+msgstr "Diese Funktion des Assistenten ist ausgeschaltet."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+msgid "Too many assistant requests. Try again in %s seconds."
+msgstr ""
+"Zu viele Anfragen an den Assistenten. Versuchen Sie es in %s Sekunden "
+"erneut."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/glass_ai.py:0
+msgid "Too many assistant requests. Try again in a moment."
+msgstr "Zu viele Anfragen an den Assistenten. Versuchen Sie es gleich erneut."
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/ai.js:0
+msgid "Too many requests"
+msgstr "Zu viele Anfragen"
+
+#. module: frost_glass_theme_ai
+#: model_terms:ir.ui.view,arch_db:frost_glass_theme_ai.view_glass_ai_call_list
+msgid "Total"
+msgstr "Gesamt"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/search_ai.js:0
+msgid "Turn this text into a filter with AI"
+msgstr "Diesen Text mit KI in einen Filter umwandeln"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/search_ai.js:0
+msgid "Type what you are looking for, then press AI to turn it into a filter."
+msgstr ""
+"Geben Sie ein, wonach Sie suchen, und drücken Sie dann KI, um daraus einen "
+"Filter zu machen."
+
+#. module: frost_glass_theme_ai
+#: model:ir.model.fields,field_description:frost_glass_theme_ai.field_glass_ai_call__user_id
+#: model_terms:ir.ui.view,arch_db:frost_glass_theme_ai.view_glass_ai_call_search
+msgid "User"
+msgstr "Benutzer"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.xml:0
+msgid "Writing…"
+msgstr "Wird geschrieben …"
+
+#. module: frost_glass_theme_ai
+#. odoo-javascript
+#: code:addons/frost_glass_theme_ai/static/src/result_dialog.xml:0
+msgid ""
+"Written by an AI assistant from the messages you can read. Check it before "
+"you rely on it."
+msgstr ""
+"Von einem KI-Assistenten aus den Nachrichten verfasst, die Sie lesen können."
+" Prüfen Sie den Text, bevor Sie sich darauf verlassen."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/models/res_company.py:0
+msgid "You can only change the theme of your own companies."
+msgstr "Sie können nur das Theme Ihrer eigenen Unternehmen ändern."
+
+#. module: frost_glass_theme_ai
+#. odoo-python
+#: code:addons/frost_glass_theme_ai/tools/domain.py:0
+msgid "You cannot search this data."
+msgstr "Sie können diese Daten nicht durchsuchen."
