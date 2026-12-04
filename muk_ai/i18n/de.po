@@ -998,6 +998,9 @@ msgstr "Freigabemodus-Override"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/pills/pills.js:0
+#: model:ir.actions.act_window,name:muk_ai.action_ir_model_approval
+#: model:ir.ui.menu,name:muk_ai.menu_ai_config_approval
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_list_approval
 msgid "Approvals"
 msgstr "Freigaben"
 
@@ -1021,6 +1024,8 @@ msgid "Approve or reject to continue..."
 msgstr "Zum Fortfahren freigeben oder ablehnen..."
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/turn/turn.xml:0
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_approval__decision__approved
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_approval_search
 msgid "Approved"
@@ -1062,6 +1067,7 @@ msgstr "Argumente"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/artifacts/artifacts.xml:0
+#: code:addons/muk_ai/static/src/chat/chat/chat.xml:0
 msgid "Artifacts"
 msgstr "Artefakte"
 
@@ -1269,7 +1275,7 @@ msgid ""
 msgstr ""
 "Basis-URL der selbst gehosteten Instanz, z. B. http://searxng:8080. Hier "
 "wird nur ein selbst gehostetes Backend abgefragt; die Anbieter-APIs "
-"antworten über ihren eigenen Endpunkt und ignorieren diesen Wert."
+"antworten über ihren eigenen Endpoint und ignorieren diesen Wert."
 
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_ai_agent_form
@@ -1437,7 +1443,6 @@ msgstr "Chat"
 
 #. module: muk_ai
 #. odoo-javascript
-#: code:addons/muk_ai/static/src/core/chat_plugin/chat_plugin.js:0
 #: code:addons/muk_ai/static/src/core/commands/commands.js:0
 msgid "Chat %s"
 msgstr "Chat %s"
@@ -1483,6 +1488,8 @@ msgid "Chat shared with you"
 msgstr "Chat mit Ihnen geteilt"
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_space__session_count
 msgid "Chats"
 msgstr "Chats"
@@ -1666,11 +1673,6 @@ msgstr "Konfiguration"
 #: code:addons/muk_ai/static/src/chat/turn/turn.xml:0
 msgid "Confirmation required"
 msgstr "Bestätigung erforderlich"
-
-#. module: muk_ai
-#: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
-msgid "Connect AI"
-msgstr "KI verbinden"
 
 #. module: muk_ai
 #: model:ir.model.fields,help:muk_ai.field_res_config_settings__module_muk_ai_mcp
@@ -2020,7 +2022,7 @@ msgstr "Standard-Agent"
 #. module: muk_ai
 #: model:muk_ai.agent,description:muk_ai.agent_general
 msgid "Default agent with full tool access."
-msgstr "Standardvoreinstellung mit vollem Tool-Zugriff."
+msgstr "Standard-Agent mit vollem Tool-Zugriff."
 
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
@@ -2228,13 +2230,13 @@ msgstr "Bildgenerierung aktivieren"
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_provider__api_endpoint
 msgid "Endpoint"
-msgstr "Endpunkt"
+msgstr "Endpoint"
 
 #. module: muk_ai
 #: model:ir.model.fields,help:muk_ai.field_muk_ai_provider__api_url
 msgid "Endpoint base URL used when the region is set to Custom URL."
 msgstr ""
-"Basis-URL des Endpunkts, die verwendet wird, wenn die Region auf "
+"Basis-URL des Endpoints, die verwendet wird, wenn die Region auf "
 "Benutzerdefinierte URL gesetzt ist."
 
 #. module: muk_ai
@@ -2246,6 +2248,7 @@ msgstr "Enter"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/core/utils/utils.js:0
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__error_message
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_session__state__error
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_ai_session_search
@@ -2553,6 +2556,7 @@ msgstr "HTTP-Routing"
 
 #. module: muk_ai
 #. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/chat/chat.xml:0
 #: code:addons/muk_ai/static/src/chat/tool_card/tool_labels.js:0
 msgid "Hand over"
 msgstr "Übergeben"
@@ -3199,6 +3203,7 @@ msgstr "Verwalten"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/sidebar/sidebar.xml:0
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 msgid "Mark all as read"
 msgstr "Alle als gelesen markieren"
 
@@ -3585,7 +3590,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/window/window.xml:0
 #: code:addons/muk_ai/static/src/core/commands/commands.js:0
-#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 #: model:ir.ui.menu,name:muk_ai.menu_ai_root
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "MuK AI"
@@ -3808,6 +3812,7 @@ msgstr ""
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/sidebar/sidebar.xml:0
+#: code:addons/muk_ai/static/src/core/chat_plugin/chat_plugin.js:0
 #: code:addons/muk_ai/static/src/core/commands/commands.js:0
 #: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 msgid "New Chat"
@@ -4222,7 +4227,7 @@ msgstr "Teil"
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session_event__payload
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_approval_form
 msgid "Payload"
-msgstr "Nutzlast"
+msgstr "Payload"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_muk_ai_session__pending_ask
@@ -4261,6 +4266,7 @@ msgstr "Angeheftet"
 
 #. module: muk_ai
 #: model:muk_ai.agent.suggestion,label:muk_ai.agent_general_suggestion_summarize
+#: model:muk_ai.agent.suggestion,label:muk_ai.agent_read_only_suggestion_pipeline
 msgid "Pipeline"
 msgstr "Pipeline"
 
@@ -4286,7 +4292,7 @@ msgstr "Nachricht zu %s posten"
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "Pre-built agent skills the user or LLM can switch into."
 msgstr ""
-"Vorgefertigte Agentenfähigkeiten, in die der Benutzer oder das LLM wechseln "
+"Vorgefertigte Agenten-Skills, in die der Benutzer oder das LLM wechseln "
 "kann."
 
 #. module: muk_ai
@@ -4430,6 +4436,7 @@ msgstr "Zweck"
 #. module: muk_ai
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/chat/turn/turn.xml:0
+#: code:addons/muk_ai/static/src/webclient/systray/systray.xml:0
 msgid "Question"
 msgstr "Frage"
 
@@ -4622,6 +4629,8 @@ msgid "Reject"
 msgstr "Ablehnen"
 
 #. module: muk_ai
+#. odoo-javascript
+#: code:addons/muk_ai/static/src/chat/turn/turn.xml:0
 #: model:ir.model.fields.selection,name:muk_ai.selection__muk_ai_approval__decision__rejected
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_muk_ai_approval_search
 msgid "Rejected"
@@ -4997,6 +5006,7 @@ msgstr "Senden"
 
 #. module: muk_ai
 #: model:ir.model.fields,field_description:muk_ai.field_ir_model__ai_sensitive
+#: model_terms:ir.ui.view,arch_db:muk_ai.view_ir_model_search_approval
 msgid "Sensitive for AI"
 msgstr "Sensibel für KI"
 
@@ -5206,7 +5216,7 @@ msgstr "Signatur"
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
 msgid "Skills"
-msgstr "Fähigkeiten"
+msgstr "Skills"
 
 #. module: muk_ai
 #: model_terms:ir.ui.view,arch_db:muk_ai.view_res_config_settings_form
@@ -5410,7 +5420,7 @@ msgstr "%s zusammenfassen"
 #. odoo-javascript
 #: code:addons/muk_ai/static/src/core/session/session.js:0
 msgid "Summarize and collapse older turns to free context"
-msgstr "Ältere Turns zusammenfassen und einklappen, um Kontext freizugeben"
+msgstr "Ältere Runden zusammenfassen und einklappen, um Kontext freizugeben"
 
 #. module: muk_ai
 #. odoo-javascript

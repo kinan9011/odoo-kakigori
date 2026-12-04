@@ -314,6 +314,7 @@ class CheckRule(models.Model):
         result = {'state': 'not_applicable', 'error': False}
         values = []
         if self._is_applicable():
+            self.env.cr.flush()
             try:
                 with closing(self.env.cr.savepoint()):
                     answer = self._ask()
@@ -380,6 +381,20 @@ class CheckRule(models.Model):
         """Return whether the disk holding the Odoo files is almost full."""
         usage = shutil.disk_usage(config['data_dir'])
         return usage.free / usage.total < self.DISK_MIN_FREE_RATIO
+
+    def _check_admins_without_two_factor(self) -> models.BaseModel:
+        """Return the administrators without two-factor authentication or a passkey."""
+        admins = self.env.ref('base.group_system').all_user_ids.filtered(
+            lambda user: not user.totp_enabled
+        )
+        if 'auth.passkey.key' in self.env:
+            admins -= (
+                self.env['auth.passkey.key']
+                .sudo()
+                .search([('create_uid', 'in', admins.ids)])
+                .create_uid
+            )
+        return admins
 
     def _check_inactive_admins(self) -> models.BaseModel:
         """Return the administrators with neither a recent login nor recent use."""
