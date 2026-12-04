@@ -14,7 +14,7 @@ import { formatContext } from '@muk_ai/chat/usage/usage_meter';
 
 import { buildRenderedTurns } from '@muk_ai/chat/session/turns';
 import { useOpenSession } from '@muk_ai/chat/session/open_sessions';
-import { useSessionChannel } from '@muk_ai/chat/session/session_channel';
+import { useRunWatch, useSessionChannel } from '@muk_ai/chat/session/session_channel';
 
 /**
  * Session fields an addon needs in the client state, beyond the core's own.
@@ -56,33 +56,33 @@ export const SESSION_READ_FIELDS = [
 export const SLASH_COMMANDS = [
     {
         name: '/help',
-        hint: 'Show available slash commands',
+        hint: _t('Show available slash commands'),
     },
     {
         name: '/compact',
-        hint: 'Summarize and collapse older turns to free context',
+        hint: _t('Summarize and collapse older turns to free context'),
     },
     {
         name: '/context',
-        hint: 'Show what the next turn sends and how full the context window is',
+        hint: _t('Show what the next turn sends and how full the context window is'),
     },
     {
         name: '/clear',
-        hint: 'Start a fresh conversation in this session',
+        hint: _t('Start a fresh conversation in this session'),
         destructive: true,
     },
     {
         name: '/unpin',
-        hint: 'Clear the view context pinned to this session',
+        hint: _t('Clear the view context pinned to this session'),
     },
     {
         name: '/agent',
-        hint: 'Switch the active agent',
+        hint: _t('Switch the active agent'),
         opensPicker: true,
     },
     {
         name: '/handover',
-        hint: 'Transfer this chat to another user',
+        hint: _t('Transfer this chat to another user'),
     },
 ];
 
@@ -249,6 +249,11 @@ export function useAiSession(options = {}) {
     const busHandler = (payload) => onBusEvent(payload);
     bus.subscribe('muk_ai.event', busHandler);
     useSessionChannel(() => state.sessionId);
+    useRunWatch(
+        () => state.sessionId,
+        () => state.status === 'running' || state.status === 'compacting',
+        () => load(state.sessionId),
+    );
     useOpenSession(() => (state.readonly ? null : state.sessionId));
     function clearStreamIdleTimer() {
         if (streamIdleTimer) {

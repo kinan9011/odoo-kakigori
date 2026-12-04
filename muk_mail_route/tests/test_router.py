@@ -3,6 +3,7 @@ from __future__ import annotations
 from unittest.mock import patch
 
 from odoo import fields, models
+from odoo.exceptions import AccessError
 from odoo.tests.common import new_test_user, tagged
 
 from odoo.addons.mail.tests.common import MailCommon
@@ -286,11 +287,47 @@ class TestRouter(MailCommon):
             'router_manager_user',
             groups='base.group_user,base.group_erp_manager',
         )
+        system_user = new_test_user(
+            self.env,
+            'router_system_user',
+            groups='base.group_user,base.group_system',
+        )
         wizard_model = self.env['muk_mail_route.router']
 
         plain_models = dict(wizard_model.with_user(plain_user)._selection_model())
         manager_models = dict(wizard_model.with_user(manager_user)._selection_model())
+        system_models = dict(wizard_model.with_user(system_user)._selection_model())
 
         self.assertIn('res.partner', plain_models)
         self.assertNotIn('muk_mail_route.container', plain_models)
         self.assertIn('muk_mail_route.container', manager_models)
+        self.assertIn('muk_mail_route.container', system_models)
+
+    def test_lost_emails_follow_the_router_group(self):
+        groups = 'base.group_user,base.group_partner_manager'
+        for login, extra, allowed in (
+            ('lost_plain', '', False),
+            ('lost_router', ',muk_mail_route.group_mail_route_user', True),
+            ('lost_manager', ',base.group_erp_manager', True),
+        ):
+            with self.subTest(login=login):
+                user = new_test_user(self.env, login, groups=groups + extra)
+                routed = self._post_message(subject='Routed').with_user(user)
+                deleted = self._post_message(subject='Deleted').with_user(user)
+                if not allowed:
+                    with self.assertRaises(AccessError):
+                        routed.read(['subject'])
+                    with self.assertRaises(AccessError):
+                        deleted.unlink()
+                    continue
+                self.assertEqual(routed.read(['subject'])[0]['subject'], 'Routed')
+                self.env['muk_mail_route.router'].with_user(user).create(
+                    {
+                        'model': 'res.partner',
+                        'res_id': self.partner_target.id,
+                        'message_ids': [fields.Command.set(routed.ids)],
+                    }
+                ).action_route()
+                self.assertEqual(routed.sudo().res_id, self.partner_target.id)
+                deleted.unlink()
+                self.assertFalse(deleted.exists())
