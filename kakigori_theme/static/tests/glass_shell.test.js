@@ -34,6 +34,8 @@ import { AppsBar } from '@muk_web_appsbar/webclient/appsbar/appsbar';
 import '@muk_web_appsbar/webclient/menus/app_menu_service';
 import '@muk_web_theme/webclient/navbar/navbar';
 
+import '@kakigori_theme/webclient/drawer/theme_drawer'; // registers the lazy drawer the service opens
+import { DEFAULTS, applyPreview } from '@kakigori_theme/webclient/drawer/options';
 import {
     GlassAppStrip,
     GlassMenuPanel,
@@ -356,6 +358,143 @@ test('the icon bar panel closes when the sidebar is collapsed', async () => {
 });
 
 // ----------------------------------------------------------------------
+// Live layout switch from the drawer save path (kakigori#360)
+// ----------------------------------------------------------------------
+
+const ROOT = document.documentElement;
+
+/** The shell mounted as an administrator whose company stores `layout`; `save` answers with what was sent, like the server. */
+async function mountShellForDrawer(layout, { answer = (vals) => vals } = {}) {
+    const company = { id: 7, name: 'Acme', glass: { ...DEFAULTS, variant: 'clear', menu: layout, accent_template: 'ocean' } };
+    patchWithCleanup(user, {
+        isSystem: true,
+        get activeCompany() {
+            return company;
+        },
+    });
+    const sent = [];
+    onRpc('res.company', 'glass_save_options', ({ args }) => {
+        sent.push(args[1]);
+        const vals = Object.fromEntries(Object.entries(args[1]).map(([key, value]) => [key.replace(/^glass_/, ''), value]));
+        return { ...company.glass, ...answer(vals) };
+    });
+    await mountShell(layout);
+    return { company, sent };
+}
+
+async function openDrawerSection(section) {
+    expect(getService('glass_theme_drawer').open()).toBe(true);
+    await animationFrame();
+    await click('#o_glass_tab_look');
+    await animationFrame();
+    if (queryFirst(`.o_glass_drawer_section_btn[data-section="${section}"]`)) {
+        await click(`.o_glass_drawer_section_btn[data-section="${section}"]`);
+        await animationFrame();
+    }
+}
+
+const drawerTile = (option) => `.o_glass_drawer [data-option="${option}"]`;
+
+async function saveDrawer() {
+    await click('.o_glass_drawer_save');
+    await animationFrame();
+    await advanceTime(50);
+}
+
+function expectShell(layout) {
+    expect(ROOT.dataset.glassMenu).toBe(layout);
+    expect(shellState.menuLayout).toBe(layout);
+    expect('.o_glass_menu_panel').toHaveCount(layout === 'iconbar' ? 1 : 0);
+    expect('.o_glass_app_strip').toHaveCount(layout === 'top' ? 1 : 0);
+    expect('.mk_apps_sidebar_panel').toHaveCount(1); // muk's sidebar is mounted in every layout, only the stylesheet decides
+}
+
+test.tags('kakigori_theme');
+test('saving a new menu layout in the drawer switches the shell at once, in every direction', async () => {
+    const { sent } = await mountShellForDrawer('sidebar');
+    const manager = queryFirst('.o_action_manager');
+    expectShell('sidebar');
+    // all six directed switches: s>t, t>i, i>t, t>s, s>i, i>s
+    for (const layout of ['top', 'iconbar', 'top', 'sidebar', 'iconbar', 'sidebar']) {
+        await openDrawerSection('shell');
+        await click(drawerTile(`menu:${layout}`));
+        await animationFrame();
+        expectShell(layout); // the preview already shows it
+        await saveDrawer();
+        expect('.o_glass_drawer').toHaveCount(0);
+        expectShell(layout); // and the saved layout stays
+        expect(sent.at(-1).glass_menu).toBe(layout);
+        expect(queryFirst('.o_action_manager')).toBe(manager); // the open action is not re-rendered
+    }
+    expect(sent).toHaveLength(6);
+});
+
+test.tags('kakigori_theme');
+test('a layout switch keeps focus on the control that changed, then on the opener', async () => {
+    await mountShellForDrawer('sidebar');
+    const opener = queryFirst('.o_user_menu .dropdown-toggle');
+    opener.focus();
+    await openDrawerSection('shell');
+    const tileEl = queryFirst(drawerTile('menu:top'));
+    await click(tileEl);
+    await animationFrame();
+    expectShell('top');
+    expect(document.activeElement).toBe(tileEl); // the shell re-renders around the drawer, never inside it
+    await saveDrawer();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement).toBe(opener);
+});
+
+test.tags('kakigori_theme');
+test('Cancel after a layout change puts the old layout and the focus back', async () => {
+    await mountShellForDrawer('iconbar');
+    const opener = queryFirst('.o_user_menu .dropdown-toggle');
+    opener.focus();
+    await openDrawerSection('shell');
+    await click(drawerTile('menu:top'));
+    await animationFrame();
+    expectShell('top');
+    await click('.o_glass_drawer_cancel');
+    await animationFrame();
+    await advanceTime(50);
+    expectShell('iconbar');
+    expect(document.activeElement).toBe(opener);
+});
+
+test.tags('kakigori_theme');
+test('a layout value that is not one of the three is ignored by the preview and by the saved answer', async () => {
+    const { company } = await mountShellForDrawer('top', { answer: (vals) => ({ ...vals, menu: '"><script>' }) });
+    const strip = queryFirst('.o_glass_app_strip');
+    applyPreview(ROOT, { menu: 'javascript:1' });
+    applyPreview(ROOT, { menu: undefined });
+    await animationFrame();
+    expectShell('top');
+    await openDrawerSection('controls');
+    await click(drawerTile('buttons:pill'));
+    await animationFrame();
+    await saveDrawer();
+    expect(company.glass.menu).toBe('"><script>'); // what the server (mock) answered is kept as data, never applied
+    expectShell('top');
+    expect(queryFirst('.o_glass_app_strip')).toBe(strip);
+});
+
+test.tags('kakigori_theme');
+test('saving the layout that is already shown re-renders nothing', async () => {
+    const { sent } = await mountShellForDrawer('top');
+    const strip = queryFirst('.o_glass_app_strip');
+    const manager = queryFirst('.o_action_manager');
+    await openDrawerSection('controls');
+    await click(drawerTile('buttons:pill')); // another option changes, the layout stays
+    await animationFrame();
+    await saveDrawer();
+    expect(sent.at(-1).glass_menu).toBe('top');
+    expect(sent.at(-1).glass_buttons).toBe('pill');
+    expectShell('top');
+    expect(queryFirst('.o_glass_app_strip')).toBe(strip);
+    expect(queryFirst('.o_action_manager')).toBe(manager);
+});
+
+// ----------------------------------------------------------------------
 // Panel (icon bar)
 // ----------------------------------------------------------------------
 
@@ -388,6 +527,7 @@ test('panel item click selects the menu', async () => {
 
 test.tags('kakigori_theme');
 test('panel arrow keys move focus between items', async () => {
+    restoreLayout = setLayout('iconbar'); // the panel only shows in its own layout (kakigori#360 hides it elsewhere)
     mockMenus();
     await mountWithCleanup(GlassMenuPanel);
     queryFirst('.o_glass_panel_item').focus();
@@ -451,6 +591,7 @@ test('strip tints each app with a numeric hue and renders only allowlisted icons
 test.tags('kakigori_theme');
 test('strip click selects the app and arrow keys move focus', async () => {
     const selected = [];
+    restoreLayout = setLayout('top'); // the strip only shows in its own layout (kakigori#360 hides it elsewhere)
     mockMenus({ apps: [APP_B, TREE], currentApp: TREE, onSelect: (a) => selected.push(a.id) });
     await mountWithCleanup(GlassAppStrip);
     queryFirst('.o_glass_strip_item').focus();

@@ -43,7 +43,10 @@
     </record>
 
     <!-- A pointer at the top of MuK's own "Backend Theme" block: it never mentions Kakigori, and its Colors / Background / Favicon rows
-         overlap Kakigori's. The pointer says which one the Kakigori look follows. muk_web_theme itself is not edited. -->
+         overlap Kakigori's. The pointer says which one the Kakigori look follows. muk_web_theme itself is not edited.
+         The four menu colors (Menu Text, Apps Text, Apps Active, Background) are hidden: the Kakigori sidebar, icon bar and launcher
+         paint with their own tokens, so they change nothing in light or dark (checked in Chrome with a sentinel color per row).
+         Brand, Primary and the context colors still tint links, badges and alerts, and the background image and favicon work: they stay. -->
     <record id="view_res_config_settings_muk_theme_pointer" model="ir.ui.view">
         <field name="name">res.config.settings.form.glass.theme.pointer</field>
         <field name="model">res.config.settings</field>
@@ -53,6 +56,18 @@
                 <setting id="glass_theme_pointer" string="Kakigori theme" help="The Kakigori look takes its accent color and fonts from the Kakigori theme block, not from the MuK colors below. The browser tab icon is the same field in both places." groups="base.group_system">
                     <widget name="glass_theme_settings" section="shell" label="Open Kakigori theme settings"/>
                 </setting>
+            </xpath>
+            <xpath expr="//block[@id='theme_settings']//div[label[@for='theme_color_appsmenu_text']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//block[@id='theme_settings']//div[label[@for='theme_color_appbar_text']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//block[@id='theme_settings']//div[label[@for='theme_color_appbar_active']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//block[@id='theme_settings']//div[label[@for='theme_color_appbar_background']]" position="attributes">
+                <attribute name="invisible">1</attribute>
             </xpath>
         </field>
     </record>

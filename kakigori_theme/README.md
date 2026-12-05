@@ -39,7 +39,8 @@ block in Settings. Options are saved **per company**. Every user can choose dark
 ## Limitations
 
 - Options can be changed by system administrators only, and apply to every user of the company.
-- The menu layout is read when the web client starts (a reload is needed after saving it).
+- The menu layout (sidebar, icon bar, top menu) switches at once for the administrator who saves it. Every other open
+  session of the company shows the saved layout at its next page load.
 - The login design applies to the default company of the login page. The headline and text typed in the drawer are the default for every
   language; the two fields are translatable, but there is no input screen for other languages yet (use a data import with a language).
 - Debranding does not cover the portal "Powered by" line, and does not hide the database selector.

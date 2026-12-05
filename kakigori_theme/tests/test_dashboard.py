@@ -159,3 +159,27 @@ class TestGlassDashboardCore(TransactionCase):
         self.assertEqual((action.type, action.tag), ('ir.actions.client', 'glass_dashboard'))
         self.assertTrue(menu.web_icon_data)
         self.assertEqual(self.env['ir.model.access'].search([('model_id.model', '=', 'glass.dashboard')]).ids, [])
+
+
+@tagged('post_install', '-at_install')
+class TestGlassOnboardingCardSources(TransactionCase):
+    """kakigori#356: the first-run card is tokens only (light and dark), has no motion, and renders with the first frame."""
+
+    def test_card_styles_use_tokens_and_no_motion(self):
+        scss = (DASHBOARD / 'dashboard.scss').read_text()
+        block = scss[scss.index('.o_glass_dash_onboard {'):scss.index('    .o_glass_dash_quick_btn,')]
+        self.assertNotRegex(block, r'transition|animation|@keyframes', 'no motion: nothing to switch off for reduced motion')
+        self.assertNotRegex(block, r'#[0-9a-fA-F]{3,8}\b|\brgba?\(|\boklch\(|\bhsl', 'colors come from the theme tokens, so both modes work')
+        self.assertIn('var(--card)', block)
+        self.assertIn('focus-visible', block)
+
+    def test_card_markup_is_a_landmark_with_a_heading_and_two_buttons_in_the_first_frame(self):
+        xml = (DASHBOARD / 'dashboard.xml').read_text()
+        start = xml.index('<section t-if="showOnboarding"')
+        card = xml[start:xml.index('</section>', start)]
+        self.assertRegex(card, r'aria-labelledby="(\w+)"[\s\S]*<h2[^>]*id="\1"')
+        self.assertEqual(len(re.findall(r'<button type="button"', card)), 2)
+        # not inside `state.data`: it must not wait for the figures (no layout shift)
+        self.assertLess(start, xml.index('<t t-if="state.data">'))
+        self.assertLess(start, xml.index('o_glass_dash_skeleton'))
+        self.assertIn('tabindex="-1" t-ref="title"', xml)  # Dismiss moves the focus here

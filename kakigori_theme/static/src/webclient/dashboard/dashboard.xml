@@ -46,7 +46,7 @@
             <section class="o_glass_dash_hero">
                 <div class="o_glass_dash_hero_text">
                     <span class="o_glass_dash_date" t-esc="dateLine"/>
-                    <h1 class="o_glass_dash_title" t-esc="greeting"/>
+                    <h1 class="o_glass_dash_title" tabindex="-1" t-ref="title" t-esc="greeting"/>
                     <span class="o_glass_dash_sub" t-esc="heroSub"/>
                 </div>
                 <div class="o_glass_dash_quick" t-if="quick.length">
@@ -55,6 +55,19 @@
                         <i t-att-class="'fa ' + item.icon" aria-hidden="true"/>
                         <span t-esc="item.label"/>
                     </button>
+                </div>
+            </section>
+
+            <!-- first run (kakigori#356): rendered with the first frame, so nothing moves when the answer arrives -->
+            <section t-if="showOnboarding" class="o_glass_dash_onboard" aria-labelledby="o_glass_dash_onboard_title">
+                <span class="o_glass_dash_onboard_icon" aria-hidden="true"><i class="fa fa-magic"/></span>
+                <div class="o_glass_dash_onboard_text">
+                    <h2 class="o_glass_dash_onboard_title" id="o_glass_dash_onboard_title">Make it yours</h2>
+                    <p class="o_glass_dash_onboard_sub">Pick a look, an accent color and a font, and add your logo. Changes show live and apply to everyone in your company.</p>
+                </div>
+                <div class="o_glass_dash_onboard_actions">
+                    <button type="button" class="o_glass_dash_onboard_open" t-on-click="openOnboarding">Open theme settings</button>
+                    <button type="button" class="o_glass_dash_onboard_dismiss" t-on-click="dismissOnboarding">Dismiss</button>
                 </div>
             </section>
 

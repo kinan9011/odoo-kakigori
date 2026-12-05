@@ -1,5 +1,6 @@
-import { Component, onWillDestroy, useState } from '@odoo/owl';
+import { Component, onWillDestroy, useEffect, useRef, useState } from '@odoo/owl';
 
+import { browser } from '@web/core/browser/browser';
 import { _t } from '@web/core/l10n/translation';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
@@ -7,7 +8,10 @@ import { formatDate } from '@web/core/l10n/dates';
 import { useService } from '@web/core/utils/hooks';
 import { escape } from '@web/core/utils/strings';
 import { formatMonetary } from '@web/views/fields/formatters';
+import { session } from '@web/session';
 
+import { ATTRS, DEFAULTS, pickOptions } from '../drawer/options';
+import { featureState } from '../features/features';
 import { greetingText } from '../shell/utils';
 import { GlassBarChart } from './bar_chart';
 
@@ -203,6 +207,39 @@ export function overdueDomain(today) {
 }
 
 /**
+ * "Make it yours" card (kakigori#356). One flag per user and database in this browser, like the recent apps (the drawer itself
+ * never writes to the browser); a blocked storage shows the card again at the next load, it never throws.
+ */
+export function onboardingKey() {
+    const db = String(session.db ?? '').replace(/[^\w.-]/g, '_').slice(0, 64);
+    return `glass_onboarding_${db}_${Number.isInteger(user.userId) ? user.userId : 0}`;
+}
+
+export function isOnboardingDismissed() {
+    try {
+        return browser.localStorage.getItem(onboardingKey()) === '1';
+    } catch {
+        return false;
+    }
+}
+
+export function rememberOnboardingDismissed() {
+    try {
+        browser.localStorage.setItem(onboardingKey(), '1');
+    } catch {
+        // storage full or blocked: the card is hidden for this page only
+    }
+}
+
+/** Whether the company look already differs from the install defaults (any administrator, any browser): the card has done its job. */
+export function lookCustomised(glass) {
+    const options = pickOptions(glass);
+    return [...Object.keys(ATTRS), 'accent_custom_light', 'accent_custom_dark', 'accent_custom_dash'].some(
+        (key) => options[key] !== DEFAULTS[key]
+    );
+}
+
+/**
  * The Kakigori dashboard: hero + quick create, "my day" counters, KPI cards, a weekly revenue chart and the
  * overdue invoices. All numbers come from `glass.dashboard.get_data`, computed under the user's rights; a card
  * whose app is not installed (or readable) is absent from the answer and not rendered.
@@ -215,6 +252,21 @@ export class GlassDashboard extends Component {
     setup() {
         this.orm = useService('orm');
         this.action = useService('action');
+        this.drawer = useService('glass_theme_drawer');
+        this.titleRef = useRef('title');
+        this.features = useState(featureState); // every save bumps it: the card follows the saved look at once
+        this.onboarding = useState({ dismissed: isOnboardingDismissed() });
+        // a save while this dashboard is open (the card's own button, then Save) ends the card, even if the look went back to the defaults
+        this.revAtStart = featureState.rev;
+        useEffect(
+            () => {
+                if (this.savedWhileOpen) {
+                    this.onboarding.dismissed = true;
+                    rememberOnboardingDismissed();
+                }
+            },
+            () => [this.features.rev]
+        );
         this.ranges = rangeOptions();
         this.state = useState({
             range: 'this_month',
@@ -286,6 +338,30 @@ export class GlassDashboard extends Component {
 
     retry() {
         this.load(this.state.failedRange || this.state.range);
+    }
+
+    get savedWhileOpen() {
+        return user.isSystem && this.features.rev !== this.revAtStart;
+    }
+
+    /** Administrators only (the group the drawer and `glass_save_options` check), never for a look somebody already changed. */
+    get showOnboarding() {
+        const glass = user.activeCompany?.glass;
+        return user.isSystem && !!glass && !this.onboarding.dismissed && !this.savedWhileOpen && !lookCustomised(glass);
+    }
+
+    dismissOnboarding() {
+        // focus first: the button disappears with the card and the keyboard user stays on the page
+        this.titleRef.el?.focus();
+        this.onboarding.dismissed = true;
+        rememberOnboardingDismissed();
+    }
+
+    openOnboarding() {
+        if (this.drawer.open()) {
+            this.onboarding.dismissed = true;
+            rememberOnboardingDismissed();
+        }
     }
 
     // ------------------------------------------------------------------

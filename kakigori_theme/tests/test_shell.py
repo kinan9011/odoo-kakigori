@@ -163,6 +163,31 @@ class TestGlassShellAssets(HttpCase):
                     self.assertIn(needle, css)
             self.assertNotRegex(css, r'url\(\s*[\'"]?(?:https?:)?//')
 
+    def test_every_layout_is_keyed_on_the_attribute_the_drawer_writes(self):
+        """kakigori#360: the drawer sets `data-glass-menu`; the compiled shell CSS of both bundles is keyed on that same attribute, and a
+        layout switch never shows the component of the old layout (the strip outside `top`, the panel outside `iconbar`)."""
+        guard = (r':root\[data-glass-menu\]:not\(\[data-glass-menu="top"\]\)\.o_glass_app_strip,'
+                 r':root\[data-glass-menu\]:not\(\[data-glass-menu="iconbar"\]\)\.o_glass_menu_panel\{display:none;?\}')
+        for cookies in ({}, {'color_scheme': 'dark'}):
+            css = self._css(cookies)
+            for layout in ('sidebar', 'iconbar', 'top'):
+                with self.subTest(cookies=cookies, layout=layout):
+                    self.assertIn(f'[data-glass-menu="{layout}"]', css)
+            with self.subTest(cookies=cookies, rule='guard'):
+                self.assertRegex(css, guard)
+        options = (MODULE / 'static/src/webclient/drawer/options.js').read_text()
+        self.assertIn("menu: 'glassMenu'", options)  # option key -> `<html data-glass-menu>`, written on every preview and after Save
+        self.assertIn('shellState.menuLayout = values.menu', options)
+
+    def test_readme_and_developer_notes_say_the_layout_is_live(self):
+        """kakigori#360: no "reload is needed" any more; the other open sessions are told the truth (their next page load)."""
+        readme = (MODULE / 'README.md').read_text()
+        notes = (MODULE / 'doc/developer.rst').read_text()
+        self.assertNotRegex(readme, r'(?i)reload is needed')
+        self.assertNotRegex(readme, r'(?i)read when the web client starts')
+        for text in (readme, ' '.join(notes.split())):
+            self.assertRegex(text, r'(?is)menu layout.{0,200}(at once|live).{0,700}next page load')
+
     def test_page_carries_only_whitelisted_layout_attributes(self):
         self.authenticate('admin', 'admin')
         html = self.url_open('/odoo').text

@@ -44,8 +44,24 @@ the unsaved changes and Save stays off while there are none. Below 768px the dra
   only, only keys of ``GLASS_FIELDS``, strict JSON types (a ``bool`` is not a font size), all keys
   validated before one ``write()``; any failure writes nothing. It returns the same payload as
   ``session_info`` and the client adopts it. Options are **company-wide**: they apply to every
-  user of the active company. Nothing is stored in the browser.
+  user of the active company. The drawer stores nothing in the browser.
+- The **menu layout** switches live, with no reload: the preview and Save set ``<html data-glass-menu>`` and the reactive
+  ``shellState.menuLayout``, the web client mounts the icon bar panel or the app strip from it, and every layout rule is
+  keyed on that attribute (muk's sidebar is always mounted, the open action is not re-rendered). It is live for the
+  administrator who saves; every other open session of the company reads the saved layout from the server at its next page
+  load (there is no push).
 - The classic fields on ``res.config.settings`` keep working.
+- **Onboarding card** (``dashboard/dashboard.js``): the dashboard shows "Make it yours" to system administrators only (the
+  group the drawer and ``glass_save_options`` check) until the card is dismissed, its button was used, a save happened while the
+  dashboard was open, or the company look differs from the defaults (the options of ``ATTRS`` and the custom accents, so it also
+  ends when another administrator saved a look). The end is one flag in ``localStorage`` (``glass_onboarding_<database>_<user id>``,
+  per viewer like the recent apps); with blocked storage the card shows again at the next load. Limits: the drawer never writes to
+  the browser, so opening it from the Appearance menu without saving does not end the card; a save made from another page that
+  changes only branding, login, features or app settings (or sets every look option back to the defaults) does not either.
+- **Settings:** under Kakigori the four menu color rows of MuK's *Backend Theme* block (Menu Text, Apps Text, Apps Active,
+  Background) are hidden: the sidebar, icon bar and launcher paint with Kakigori tokens, so they change nothing in light or dark
+  (the view inherits MuK's, nothing is deleted, ``muk_web_theme`` is not edited). Brand, Primary and the context colors still tint
+  links, badges and alerts, and the background image and favicon work, so those rows stay.
 
 Branding and login designer
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~

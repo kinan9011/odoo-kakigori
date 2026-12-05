@@ -133,6 +133,30 @@ class TestGlassSettingsEntry(TransactionCase):
         # the Kakigori block follows the Companies block
         self.assertLess(arch.index('companies_setting_container'), arch.index('glass_theme_settings_container'))
 
+    def test_inert_muk_color_rows_are_hidden_and_the_live_rows_are_not(self):
+        """kakigori#356: the four menu colors do nothing under Kakigori and are hidden; brand, primary, context colors, background
+        image, logo and favicon still work and stay; the pointer stays the first row of MuK's block."""
+        from lxml import etree
+        root = etree.fromstring(self.env['res.config.settings'].get_view(view_type='form')['arch'])
+        block = root.xpath("//block[@id='theme_settings']")[0]
+
+        def hidden(field):
+            node = block.xpath(f".//field[@name='{field}']")[0]
+            chain = [node]
+            while chain[-1] is not block:
+                chain.append(chain[-1].getparent())
+            return any((item.get('invisible') or '').lower() in ('1', 'true') for item in chain)
+
+        for field in ('theme_color_appsmenu_text', 'theme_color_appbar_text', 'theme_color_appbar_active', 'theme_color_appbar_background'):
+            with self.subTest(field=field):
+                self.assertTrue(hidden(field), 'inert: nothing in the Kakigori look reads it')
+        for field in ('color_brand_light', 'color_primary_light', 'color_info_light', 'color_success_light', 'color_warning_light',
+                      'color_danger_light', 'theme_background_image', 'theme_favicon', 'appbar_image'):
+            with self.subTest(field=field):
+                self.assertFalse(hidden(field), 'still has an effect')
+        self.assertEqual(block.xpath('./setting[1]/@id'), ['glass_theme_pointer'])
+        self.assertEqual(len(block.xpath(".//setting[@id='glass_theme_pointer']/widget[@name='glass_theme_settings']")), 1)
+
     def test_muk_web_theme_is_untouched_by_the_pointer(self):
         view = self.env.ref('muk_web_theme.view_res_config_settings_colors_form')
         self.assertNotIn('glass', view.arch_db)

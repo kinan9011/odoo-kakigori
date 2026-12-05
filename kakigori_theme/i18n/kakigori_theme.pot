@@ -3018,3 +3018,21 @@ msgstr ""
 #: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
 msgid "“Powered by Odoo” on login, portal and website"
 msgstr ""
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Make it yours"
+msgstr ""
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Pick a look, an accent color and a font, and add your logo. Changes show live and apply to everyone in your company."
+msgstr ""
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Dismiss"
+msgstr ""

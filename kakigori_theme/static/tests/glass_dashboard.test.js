@@ -1,11 +1,13 @@
 import { describe, expect, test } from '@odoo/hoot';
-import { click, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
+import { click, press, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
 import { advanceTime, animationFrame, Deferred } from '@odoo/hoot-mock';
 
+import { browser } from '@web/core/browser/browser';
 import { currencies } from '@web/core/currency';
 import { localization } from '@web/core/l10n/localization';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
+import { session } from '@web/session';
 
 import { makeMockEnv, mockService, mountWithCleanup, onRpc, patchTranslations, patchWithCleanup } from '@web/../tests/web_test_helpers';
 
@@ -24,12 +26,17 @@ import {
     RANGE_KEYS,
     deltaPill,
     isEmptyData,
+    isOnboardingDismissed,
     kpiAction,
     kpiCards,
+    lookCustomised,
     myDayAction,
     myDayCards,
+    onboardingKey,
     overdueDomain,
 } from '@kakigori_theme/webclient/dashboard/dashboard';
+import { ATTRS, DEFAULTS } from '@kakigori_theme/webclient/drawer/options';
+import { bumpFeatures } from '@kakigori_theme/webclient/features/features';
 import { greetingName } from '@kakigori_theme/webclient/shell/utils';
 
 describe.current.tags('desktop');
@@ -589,4 +596,237 @@ test('eight weeks of zero are one line, not eight labels over a blank plot (W17)
     expect('.o_glass_chart_wrap').toHaveCount(0);
     expect('.o_glass_dash_chart_empty').toHaveCount(1);
     expect('.o_glass_dash_chartpanel').toHaveCount(1);
+});
+
+// ----------------------------------------------------------------------
+// First-run card (kakigori#356)
+// ----------------------------------------------------------------------
+
+const CARD = '.o_glass_dash_onboard';
+
+/** An administrator whose company stores the install defaults, unless `glass` says otherwise. */
+function asAdmin(glass = {}, { isSystem = true } = {}) {
+    const company = { id: 7, name: 'Acme', glass: { ...DEFAULTS, ...glass } };
+    patchWithCleanup(user, {
+        isSystem,
+        get activeCompany() {
+            return company;
+        },
+    });
+    return company;
+}
+
+test.tags('kakigori_theme');
+test('lookCustomised: only the look differs from the defaults, nothing else does', () => {
+    expect(lookCustomised(undefined)).toBe(false);
+    expect(lookCustomised({ ...DEFAULTS })).toBe(false);
+    for (const key of Object.keys(ATTRS)) {
+        const other = typeof DEFAULTS[key] === 'number' ? DEFAULTS[key] + 1 : 'other';
+        expect(lookCustomised({ ...DEFAULTS, [key]: other })).toBe(true);
+    }
+    for (const key of ['accent_custom_light', 'accent_custom_dark', 'accent_custom_dash']) {
+        expect(lookCustomised({ ...DEFAULTS, [key]: '#123456' })).toBe(true);
+    }
+    // features, branding, login and app settings are not "the look"
+    expect(lookCustomised({ ...DEFAULTS, brand_name: 'Acme', bookmarks: false, debrand: true })).toBe(false);
+});
+
+test.tags('kakigori_theme');
+test('the card shows to an administrator of a default look, named by a heading, with two buttons', async () => {
+    asAdmin();
+    await open();
+    expect(CARD).toHaveCount(1);
+    expect(`${CARD} h2`).toHaveText('Make it yours');
+    const heading = queryFirst(`${CARD} h2`);
+    expect(queryFirst(CARD).getAttribute('aria-labelledby')).toBe(heading.id);
+    const buttons = queryAll(`${CARD} button`);
+    expect(buttons.map((button) => button.type)).toEqual(['button', 'button']);
+    expect(queryAllTexts(`${CARD} button`)).toEqual(['Open theme settings', 'Dismiss']);
+});
+
+test.tags('kakigori_theme');
+test('the card is in the first frame and stays the same node when the figures arrive (no layout shift)', async () => {
+    asAdmin();
+    const gate = new Deferred();
+    await open(() => gate);
+    expect('.o_glass_dash_skeleton').toHaveCount(1); // the figures are still on their way
+    const card = queryFirst(CARD);
+    expect(card).not.toBe(null);
+    gate.resolve(payload());
+    await animationFrame();
+    expect('.o_glass_dash_skeleton').toHaveCount(0);
+    expect(queryFirst(CARD)).toBe(card);
+    // it sits between the hero and the figures
+    const children = [...card.parentElement.children];
+    expect(children.indexOf(card)).toBe(children.indexOf(queryFirst('.o_glass_dash_hero')) + 1);
+});
+
+test.tags('kakigori_theme');
+test('the card never shows to anyone who cannot save the theme, flag or no flag', async () => {
+    asAdmin({}, { isSystem: false });
+    expect(isOnboardingDismissed()).toBe(false);
+    await open();
+    expect('.o_glass_dashboard').toHaveCount(1);
+    expect(CARD).toHaveCount(0);
+    bumpFeatures();
+    await animationFrame();
+    expect(isOnboardingDismissed()).toBe(false); // nothing is written on behalf of someone who cannot save
+});
+
+test.tags('kakigori_theme');
+test('no card for an administrator whose active company has no theme payload (the drawer cannot open there)', async () => {
+    for (const glass of [undefined, null]) {
+        const company = { id: 7, name: 'Acme' };
+        if (glass !== undefined) {
+            company.glass = glass;
+        }
+        patchWithCleanup(user, {
+            isSystem: true,
+            get activeCompany() {
+                return company;
+            },
+        });
+        await open();
+    }
+    expect(queryAll('.o_glass_dash_hero')).toHaveLength(2); // both dashboards render
+    expect(CARD).toHaveCount(0);
+});
+
+test.tags('kakigori_theme');
+test('the card is not shown for a look that was already changed, and goes when a save changes it', async () => {
+    asAdmin({ menu: 'top' });
+    await open();
+    expect(CARD).toHaveCount(0);
+    const company = asAdmin();
+    await open();
+    expect(CARD).toHaveCount(1);
+    company.glass = { ...DEFAULTS, variant: 'aurora' }; // an administrator saved a look (Save bumps the same signal)
+    bumpFeatures();
+    await animationFrame();
+    expect(CARD).toHaveCount(0);
+});
+
+test.tags('kakigori_theme');
+test('a save while the dashboard is open ends the card for good, even if the look is back at the defaults', async () => {
+    asAdmin();
+    await open();
+    expect(CARD).toHaveCount(1);
+    bumpFeatures(); // Save, with the options unchanged from the defaults
+    await animationFrame();
+    expect(CARD).toHaveCount(0);
+    expect(isOnboardingDismissed()).toBe(true);
+});
+
+test.tags('kakigori_theme');
+test('Dismiss hides the card for good, keeps the focus on the page and survives a new dashboard', async () => {
+    asAdmin();
+    await open();
+    await click(`${CARD} .o_glass_dash_onboard_dismiss`);
+    await animationFrame();
+    expect(CARD).toHaveCount(0);
+    expect(document.activeElement).toBe(queryFirst('.o_glass_dash_title'));
+    expect(browser.localStorage.getItem(onboardingKey())).toBe('1');
+    expect(isOnboardingDismissed()).toBe(true);
+    await open(); // the next visit
+    expect(queryAll('.o_glass_dashboard')).toHaveLength(2);
+    expect(CARD).toHaveCount(0);
+});
+
+test.tags('kakigori_theme');
+test('both buttons work from the keyboard', async () => {
+    const opened = [];
+    mockService('glass_theme_drawer', { open: () => (opened.push(1), true) });
+    asAdmin();
+    await open();
+    queryFirst(`${CARD} .o_glass_dash_onboard_open`).focus();
+    await press('Enter');
+    await animationFrame();
+    expect(opened).toHaveLength(1);
+    expect(CARD).toHaveCount(0);
+});
+
+test.tags('kakigori_theme');
+test('"Open theme settings" opens the existing drawer service and ends the card', async () => {
+    const calls = [];
+    mockService('glass_theme_drawer', { open: (options) => (calls.push(options), true) });
+    asAdmin();
+    await open();
+    await click(`${CARD} .o_glass_dash_onboard_open`);
+    await animationFrame();
+    expect(calls).toHaveLength(1);
+    expect(CARD).toHaveCount(0);
+    expect(isOnboardingDismissed()).toBe(true);
+});
+
+test.tags('kakigori_theme');
+test('a drawer that does not open (not allowed) leaves the card and the flag alone', async () => {
+    mockService('glass_theme_drawer', { open: () => false });
+    asAdmin();
+    await open();
+    await click(`${CARD} .o_glass_dash_onboard_open`);
+    await animationFrame();
+    expect(CARD).toHaveCount(1);
+    expect(isOnboardingDismissed()).toBe(false);
+});
+
+test.tags('kakigori_theme');
+test('blocked storage: the dashboard renders, the card shows, Dismiss still works and nothing throws', async () => {
+    // only the theme key is blocked: core and mail read their own keys at start-up
+    const real = browser.localStorage;
+    const mine = (key) => String(key).startsWith('glass_onboarding');
+    patchWithCleanup(browser, {
+        localStorage: {
+            getItem(key) {
+                if (mine(key)) {
+                    throw new Error('storage blocked (getItem)');
+                }
+                return real.getItem(key);
+            },
+            setItem(key, value) {
+                if (mine(key)) {
+                    throw new Error('storage blocked (setItem)');
+                }
+                return real.setItem(key, value);
+            },
+            removeItem: (key) => real.removeItem(key),
+            clear: () => real.clear(),
+        },
+    });
+    asAdmin();
+    await open();
+    expect('.o_glass_dash_title').toHaveCount(1);
+    expect(CARD).toHaveCount(1);
+    await click(`${CARD} .o_glass_dash_onboard_dismiss`);
+    await animationFrame();
+    expect(CARD).toHaveCount(0); // hidden for this page, shown again at the next load
+    expect(isOnboardingDismissed()).toBe(false);
+});
+
+test.tags('kakigori_theme');
+test('the storage key is per database and user, and nothing but plain characters reaches it', () => {
+    patchWithCleanup(session, { db: 'one' });
+    patchWithCleanup(user, { userId: 7 });
+    expect(onboardingKey()).toBe('glass_onboarding_one_7');
+    patchWithCleanup(session, { db: 'two' });
+    expect(onboardingKey()).toBe('glass_onboarding_two_7');
+    patchWithCleanup(session, { db: `a<b>"c/d${'x'.repeat(100)}` });
+    patchWithCleanup(user, { userId: '<img>' });
+    const key = onboardingKey();
+    expect(key).toMatch(/^glass_onboarding_[\w.-]{1,64}_0$/);
+    expect(key).not.toInclude('<');
+    patchWithCleanup(session, { db: undefined });
+    expect(onboardingKey()).toBe('glass_onboarding__0');
+});
+
+test.tags('kakigori_theme');
+test('only the exact stored flag counts: other values and other users do not hide the card', async () => {
+    patchWithCleanup(user, { userId: 7 });
+    asAdmin();
+    browser.localStorage.setItem(onboardingKey(), 'true');
+    await open();
+    expect(CARD).toHaveCount(1);
+    browser.localStorage.setItem(onboardingKey(), '1');
+    patchWithCleanup(user, { userId: 8 });
+    await open();
+    expect(CARD).toHaveCount(2); // the second dashboard belongs to another user: the flag of user 7 does not apply
 });

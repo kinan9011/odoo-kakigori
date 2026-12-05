@@ -148,6 +148,12 @@
     }
 }
 
+// A layout switch re-renders the shell after the attribute changed: the component of the old layout never shows in the new grid.
+:root[data-glass-menu]:not([data-glass-menu="top"]) .o_glass_app_strip,
+:root[data-glass-menu]:not([data-glass-menu="iconbar"]) .o_glass_menu_panel {
+    display: none;
+}
+
 // ----------------------------------------------------------------------
 // Sidebar + icon bar: full height card left of header and content
 // ----------------------------------------------------------------------
