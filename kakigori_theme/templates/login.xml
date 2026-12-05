@@ -4,7 +4,8 @@
     <!--
         Login designer: base card, designs, backgrounds and branding.
         Every value comes from ir.http._glass_login_values(): enum members, booleans, plain text and one
-        same-origin URL, rendered as escaped text or plain attributes only. No unescaped output, no inline style built from data.
+        same-origin URL, rendered as escaped text or plain attributes only. No unescaped output. The one inline style is the
+        custom accent: two validated hex colours as custom properties, written by _glass_login_html_data.
     -->
     <template id="login_layout" inherit_id="web.login_layout">
         <xpath expr="//t[@t-set='html_data']" position="before">
@@ -33,7 +34,7 @@
             <div class="o_glass_login_art" aria-hidden="true">
                 <img t-if="glass_login['bg_image']" class="o_glass_login_photo" alt="" t-att-src="glass_login['bg_image']"/>
             </div>
-            <div class="o_glass_login_hero o_glass_login_hero_out" t-if="glass_login['headline'] or glass_login['subtext']">
+            <div class="o_glass_login_hero o_glass_login_hero_out" t-if="glass_login_hero is not False and (glass_login['headline'] or glass_login['subtext'])">
                 <h1 t-if="glass_login['headline']" t-esc="glass_login['headline']"/>
                 <p t-if="glass_login['subtext']" t-esc="glass_login['subtext']"/>
             </div>
@@ -48,7 +49,7 @@
         </xpath>
         <!-- in-card headline (designs without a side panel) -->
         <xpath expr="//div[hasclass('card-body')]/t[@t-out='0']" position="before">
-            <div class="o_glass_login_hero o_glass_login_hero_in" t-if="glass_login['headline'] or glass_login['subtext']">
+            <div class="o_glass_login_hero o_glass_login_hero_in" t-if="glass_login_hero is not False and (glass_login['headline'] or glass_login['subtext'])">
                 <h1 t-if="glass_login['headline']" t-esc="glass_login['headline']"/>
                 <p t-if="glass_login['subtext']" t-esc="glass_login['subtext']"/>
             </div>
@@ -66,6 +67,19 @@
         <xpath expr="//a[@href='/web/database/manager']" position="attributes">
             <attribute name="class" separator=" " remove="border-end pe-2 me-1"/>
             <attribute name="t-attf-class">#{'border-end pe-2 me-1' if glass_login['show_powered'] else ''}</attribute>
+        </xpath>
+    </template>
+
+    <!-- the headline and subtext are sign-in copy: the sign-up and reset pages call the layout with glass_login_hero=False
+         (set by the template in use, never by the request; an undefined value shows them, as on login and 2FA) -->
+    <template id="signup_without_hero" inherit_id="auth_signup.signup">
+        <xpath expr="//t[@t-call='web.login_layout']" position="attributes">
+            <attribute name="glass_login_hero">False</attribute>
+        </xpath>
+    </template>
+    <template id="reset_password_without_hero" inherit_id="auth_signup.reset_password">
+        <xpath expr="//t[@t-call='web.login_layout']" position="attributes">
+            <attribute name="glass_login_hero">False</attribute>
         </xpath>
     </template>
 

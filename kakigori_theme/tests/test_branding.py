@@ -213,7 +213,7 @@ class TestBrandingValidation(TransactionCase):
         self.assertEqual(
             set(values),
             {'variant', 'accent', 'font_family', 'design', 'bg', 'mode', 'headline', 'subtext', 'logo', 'brand', 'brand_shown',
-             'bg_image', 'show_powered', 'show_db', 'title'},
+             'bg_image', 'show_powered', 'show_db', 'title', 'font_size', 'accent_light', 'accent_dark'},
         )
         for key, value in values.items():
             self.assertIsInstance(value, (str, bool), key)

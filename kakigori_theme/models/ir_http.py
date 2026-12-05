@@ -6,7 +6,8 @@ from odoo import api, models
 from odoo.exceptions import UserError
 from odoo.http import request
 
-from .res_company import glass_font_preload
+from ..contrast_math import hex_to_rgb, pick_fg
+from .res_company import GLASS_DEFAULTS, glass_font_preload
 
 CIDS_SPLIT = re.compile(r'[-,]')
 COMPANY_ID = re.compile(r'[0-9]{1,9}')  # ASCII digits only (str.isdigit accepts e.g. '²')
@@ -80,9 +81,11 @@ class IrHttp(models.AbstractModel):
     def _glass_login_html_data(self, values: dict, html_data: dict | None = None) -> dict:
         """Return ``html_data`` plus the whitelisted ``data-glass-*`` attributes of the login page.
 
-        ``values`` is the result of ``_glass_login_values`` (computed once per render by the template).
+        ``values`` is the result of ``_glass_login_values`` (computed once per render by the template). The custom accent
+        becomes two custom properties per mode in the ``style`` (the colour was clamped and is matched again here, its
+        text colour is computed): the backend sets the same ones from the client (``glass_accent.js``).
         """
-        return {
+        data = {
             **self._glass_lang_data(html_data),
             'data-glass-variant': values['variant'],
             'data-glass-accent': values['accent'],
@@ -91,6 +94,16 @@ class IrHttp(models.AbstractModel):
             'data-glass-login-bg': values['bg'],
             'data-glass-login-mode': values['mode'],
         }
+        if values['font_size'] != str(GLASS_DEFAULTS['glass_font_size']):
+            data['data-glass-font-size'] = values['font_size']
+        for mode in ('light', 'dark'):
+            accent = values[f'accent_{mode}']
+            if self.env['res.company']._glass_is_hex(accent):
+                data['style'] = (
+                    f"{data.get('style', '')} --glass-acc-{mode}: {accent}; "
+                    f"--glass-acc-fg-{mode}: {pick_fg(hex_to_rgb(accent))};"
+                ).strip()
+        return data
 
     @api.model
     def _glass_font_preload(self, key=None) -> str:

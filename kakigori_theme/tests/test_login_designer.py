@@ -9,6 +9,7 @@ from PIL import Image
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase, new_test_user
 
+from odoo.addons.kakigori_theme.contrast_math import clamp_accent, hex_to_rgb, pick_fg
 from odoo.addons.kakigori_theme.models.res_company import GLASS_SELECTIONS
 from .common import skip_if_website
 
@@ -107,6 +108,98 @@ class TestLoginDesigner(HttpCase):
         self._save({'glass_login_design': 'side'})
         for url in ('/web/login',):
             self.assertEqual(root_attrs(self._page(url))['data-glass-login-design'], 'side')
+
+    # ---- custom accent and text size (kakigori#324) -----------------------
+
+    @staticmethod
+    def _html_style(html: str) -> str:
+        return re.search(r'<html[^>]*\sstyle="([^"]*)"', html).group(1)
+
+    @staticmethod
+    def _accent_style(light: str, dark: str) -> str:
+        """The style the server writes: the clamped hex per mode and its text colour, never the stored text."""
+        parts = ['height: 100%;']
+        for mode, value in (('light', light), ('dark', dark)):
+            accent = clamp_accent(value, mode)
+            parts.append(f'--glass-acc-{mode}: {accent}; --glass-acc-fg-{mode}: {pick_fg(hex_to_rgb(accent))};')
+        return ' '.join(parts)
+
+    @skip_if_website
+    def test_custom_accent_and_text_size_reach_the_login_page(self):
+        self._save({'glass_accent_custom_light': '#d4351c', 'glass_accent_custom_dark': '#ff9f43', 'glass_font_size': 15})
+        expected = self._accent_style('#d4351c', '#ff9f43')
+        html = self._page()
+        self.assertEqual(self._html_style(html), expected)
+        self.assertEqual(root_attrs(html)['data-glass-font-size'], '15')
+        # the designer preview renders the same template with the same values
+        self.authenticate('admin', 'admin')
+        preview = self.url_open('/web/login?glass_preview=1', allow_redirects=False).text
+        self.assertEqual(self._html_style(preview), expected)
+        self.assertEqual(root_attrs(preview)['data-glass-font-size'], '15')
+
+    @skip_if_website
+    def test_one_custom_accent_and_the_default_size(self):
+        self._save({'glass_accent_custom_dark': '#ff9f43'})
+        html = self._page()
+        accent = clamp_accent('#ff9f43', 'dark')
+        self.assertEqual(self._html_style(html), f'height: 100%; --glass-acc-dark: {accent}; --glass-acc-fg-dark: {pick_fg(hex_to_rgb(accent))};')
+        self.assertNotIn('data-glass-font-size', html)
+
+    @skip_if_website
+    def test_default_login_page_has_no_accent_style_and_no_size(self):
+        html = self._page()
+        self.assertEqual(self._html_style(html), 'height: 100%;')
+        self.assertNotIn('--glass-acc', html)
+        self.assertNotIn('data-glass-font-size', html)
+
+    @skip_if_website
+    def test_unvalidated_accent_and_size_never_reach_the_login_page(self):
+        for junk in ('red;background:url(//x)', '#fff;}body{display:none}', 'url(x)', '#12345'):
+            self.env.cr.execute(
+                'UPDATE res_company SET glass_accent_custom_light = %s, glass_accent_custom_dark = %s, glass_font_size = 99 WHERE id = %s',
+                (junk, junk, self.company.id),
+            )
+            self.env.invalidate_all()
+            with self.subTest(junk=junk):
+                html = self._page()
+                self.assertEqual(self._html_style(html), 'height: 100%;')
+                self.assertNotIn('data-glass-font-size', html)
+                self.assertNotIn('--glass-acc', html)
+                self.assertNotIn('url(', re.search(r'<html[^>]*>', html).group(0))
+
+    @skip_if_website
+    def test_login_stylesheet_follows_the_text_size_option(self):
+        """The frontend bundle ships the size tokens and the login page reads them (13px stays the fallback)."""
+        html = self._page()
+        hrefs = [h for h in re.findall(r'href="([^"]+\.css[^"]*)"', html) if 'assets_frontend' in h]
+        self.assertTrue(hrefs, 'no frontend CSS bundle linked')
+        css = re.sub(r'\s+', '', ''.join(self.url_open(h).text for h in hrefs))
+        for size in (12, 14, 15, 16):
+            self.assertIn(f':root[data-glass-font-size="{size}"]{{--glass-font-size:{size}px', css)
+        self.assertIn('font-size:var(--glass-font-size,13px)', css)
+
+    # ---- headline only where it fits (kakigori#325) ------------------------
+
+    @skip_if_website
+    def test_headline_shows_on_login_and_preview_but_not_on_signup_and_reset(self):
+        params = self.env['ir.config_parameter'].sudo()
+        params.set_param('auth_signup.invitation_scope', 'b2c')
+        params.set_param('auth_signup.reset_password', 'True')
+        self._save({'glass_login_headline': 'Hello again', 'glass_login_subtext': 'Sign in below.'})
+        html = self._page('/web/login')
+        self.assertIn('Hello again', html)
+        self.assertIn('Sign in below.', html)
+        self.authenticate('admin', 'admin')
+        preview = self.url_open('/web/login?glass_preview=1', allow_redirects=False).text
+        self.assertIn('Hello again', preview)
+        self.logout()
+        for url in ('/web/signup', '/web/reset_password'):
+            with self.subTest(url=url):
+                html = self._page(url)
+                self.assertIn('data-glass-variant', html)  # still the glass layout
+                self.assertNotIn('Hello again', html)
+                self.assertNotIn('Sign in below.', html)
+                self.assertNotIn('o_glass_login_hero', html)
 
     def test_password_toggle_has_an_accessible_name(self):
         """Core renders the show-password toggle as an icon-only button: it gets a name (a11y audit W10).

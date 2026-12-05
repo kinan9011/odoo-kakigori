@@ -235,6 +235,16 @@ $glass-glyph-dark: "%23111";
     }
 }
 
+// Base font size 12-16px (13px = scale 1): the backend (tokens.scss) and the login page (login.scss) read the same tokens.
+@mixin glass-font-size-tokens {
+    @for $size from 12 through 16 {
+        :root[data-glass-font-size="#{$size}"] {
+            --glass-font-size: #{$size}px;
+            --fz: calc(#{$size} / 13);
+        }
+    }
+}
+
 // W13 (BL-045): one focus recipe. ``--focus-ring`` is a box-shadow, which forced-colors mode removes, so each ring
 // carries a transparent outline: invisible normally, drawn in the system highlight colour in Windows High Contrast.
 @mixin glass-focus-ring($offset: 2px) {

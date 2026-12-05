@@ -6,8 +6,10 @@ from pathlib import Path
 from odoo.tests import tagged
 from odoo.tests.common import BaseCase
 
+from ..contrast_math import ACC_SOFT_ALPHA, clamp_accent, hex_to_rgb, pick_fg
 from .contrast import (  # noqa: F401  (pure-Python checker, also runnable as a script)
-    SCSS, VARIANTS, MODES, _map, _variant_sets, contrast, failures, informational, matrix, oklch_to_srgb, over, parse,
+    CUSTOM_DASH_EDGES, SCSS, VARIANTS, MODES, _map, _variant_sets, accent_templates, contrast, failures, informational, matrix,
+    oklch_to_srgb, over, parse,
 )
 
 SRC = Path(__file__).parents[1] / 'static/src'
@@ -215,6 +217,56 @@ class TestGlassContrast(BaseCase):
                             tint = over(*parse(tokens[f'{name}-s']), surface)
                             with self.subTest(variant=variant, mode=mode, on=where, surface=surface_name, alert=name):
                                 self.assertGreaterEqual(contrast(parse(tokens[name])[0], tint), 4.5)
+
+    def _accents(self, tokens: dict, mode: str):
+        """Every template accent of the mode plus the clamped extreme custom colours an admin may pick."""
+        for key, hue, chroma in accent_templates():
+            yield key, oklch_to_srgb(float(tokens['acc-l']), chroma, hue)
+        for edge in CUSTOM_DASH_EDGES:
+            yield f'custom {edge}', hex_to_rgb(clamp_accent(edge, mode))
+
+    def test_login_with_a_custom_accent_light_and_dark(self):
+        """kakigori#324: the login page takes the clamped custom accent; text, tint and button text hold on its surfaces."""
+        for variant in VARIANTS:
+            for mode in MODES:
+                tokens = self._tokens(variant, mode)
+                for where, backdrop in self._backdrops(tokens):
+                    surfaces = {
+                        'bg': parse(tokens['bg'])[0],
+                        'glass-2': over(*parse(tokens['glass-2']), backdrop),
+                        'card': over(*parse(tokens['card']), backdrop),
+                        'solid': parse(tokens['solid'])[0],
+                    }
+                    for name, surface in surfaces.items():
+                        for key, acc in self._accents(tokens, mode):
+                            with self.subTest(variant=variant, mode=mode, on=where, surface=name, accent=key):
+                                self.assertGreaterEqual(contrast(acc, surface), 4.5)
+                                self.assertGreaterEqual(contrast(acc, over(acc, ACC_SOFT_ALPHA, surface)), 4.5)
+                for key, acc in self._accents(tokens, mode):
+                    fg = hex_to_rgb(pick_fg(acc))
+                    with self.subTest(variant=variant, mode=mode, accent=key, pair='acc-fg on acc'):
+                        self.assertGreaterEqual(contrast(fg, acc), 4.5)
+
+    def test_own_discuss_bubble_tint_keeps_text_readable(self):
+        """kakigori#327: ink, muted text and accent links on the accent-tinted own bubble, over the card and the solid fallback."""
+        bridge = (SRC / 'webclient/views/bridge.scss').read_text()
+        mix = re.search(
+            r'\.o-mail-Message-bubble\.o-green[^{]*\{[^}]*--o-message-bubble-bg:\s*color-mix\(in srgb,\s*var\(--acc\)\s*(\d+)%,\s*var\(--card\)\)',
+            bridge,
+        )
+        self.assertTrue(mix, 'the own bubble has no accent tint over --card in bridge.scss')
+        alpha = int(mix.group(1)) / 100
+        self.assertTrue(0 < alpha <= ACC_SOFT_ALPHA, 'the bubble tint is stronger than the tested accent tint')
+        for variant in VARIANTS:
+            for mode in MODES:
+                tokens = self._tokens(variant, mode)
+                for where, backdrop in self._backdrops(tokens):
+                    for surface_name, card in (('card', over(*parse(tokens['card']), backdrop)), ('solid', parse(tokens['solid'])[0])):
+                        for key, acc in self._accents(tokens, mode):
+                            bubble = over(acc, alpha, card)
+                            for label, colour in (('fg', parse(tokens['fg'])[0]), ('muted', parse(tokens['muted'])[0]), ('accent', acc)):
+                                with self.subTest(variant=variant, mode=mode, on=where, surface=surface_name, accent=key, text=label):
+                                    self.assertGreaterEqual(contrast(colour, bubble), 4.5)
 
     def test_every_focus_ring_has_a_forced_colors_outline(self):
         """BL-045: a box-shadow ring is dropped in forced-colors mode, so each one is drawn through the mixin with its outline."""

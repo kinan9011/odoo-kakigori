@@ -90,6 +90,14 @@ class TestGlassListing(TransactionCase):
             self.assertNotEqual(theme, parent)
             self.assertNotEqual(ai, parent)
 
+    def test_store_icon_is_the_k_mark_and_the_page_says_so(self):
+        """kakigori#343: the brand mark is a K (the old F is gone from the icon and its alt text); same size, RGBA."""
+        alt = dict(page('theme').images)['icon.png']
+        self.assertRegex(alt, r'white K\b')
+        self.assertNotRegex(alt, r'white F\b')
+        icon = (MODULE / 'static/description/icon.png').read_bytes()
+        self.assertEqual(icon[25], 6, 'PNG colour type RGBA')
+
     def test_no_svg_in_the_listing_folders(self):
         for root in (MODULE, AI_MODULE):
             self.assertEqual(list((root / 'static/description').glob('*.svg')), [])

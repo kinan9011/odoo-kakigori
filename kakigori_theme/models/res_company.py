@@ -1141,7 +1141,7 @@ class ResCompany(models.Model):
     def _glass_login_values(self) -> dict:
         """Return what the public login page needs, as validated primitives (never a record).
 
-        Only enum members, booleans, plain text and one same-origin URL: no email, phone, address or
+        Only enum members, booleans, plain text, validated colours and one same-origin URL: no email, phone, address or
         other company data. A picture background without a stored picture falls back to aurora.
         """
         self.ensure_one()
@@ -1156,6 +1156,10 @@ class ResCompany(models.Model):
             'variant': clean['glass_variant'],
             'accent': clean['glass_accent_template'],
             'font_family': clean['glass_font_family'],
+            'font_size': str(clean['glass_font_size']),
+            # clamped per mode like the backend, '' when no custom colour is set
+            'accent_light': clean['glass_accent_custom_light'],
+            'accent_dark': clean['glass_accent_custom_dark'],
             'design': clean['glass_login_design'],
             'bg': background,
             'mode': clean['glass_login_mode'],

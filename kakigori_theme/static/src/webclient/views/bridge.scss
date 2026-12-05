@@ -75,10 +75,12 @@
         background-color: transparent;
     }
 
-    .o_action_manager {
+    // Dialogs and wizards sit outside the action area: the same rules apply inside `.modal-content`.
+    .o_action_manager,
+    .modal-content {
         color: var(--fg);
 
-        // Fixed Bootstrap/Odoo utilities, re-pointed inside the content only (documented !important:
+        // Fixed Bootstrap/Odoo utilities, re-pointed inside the content and dialogs only (documented !important:
         // the utilities themselves are !important). .border* is not touched: Bootstrap 5.3 reads --bs-border-color
         // (bridged above) and contextual borders (.border-danger, ...) keep their state color.
         .bg-view,
@@ -185,13 +187,18 @@
         --o-message-bubble-bg: var(--card);
         --o-message-bubble-border-color: var(--border);
     }
+    // your own message (core: o-green) takes an accent tint; 10 % keeps muted text AA on every accent (test_contrast.py)
+    .o-mail-Message-bubble.o-green,
+    .o-mail-Message-bubbleTail.o-green {
+        --o-message-bubble-bg: color-mix(in srgb, var(--acc) 10%, var(--card));
+    }
     // bubble variants (o-blue / o-green / o-orange) carry hex colors with !important
     .o-mail-Message-bubble {
-        background-color: var(--card) !important;
+        background-color: var(--o-message-bubble-bg) !important;
         border-color: var(--border) !important;
     }
     .o-mail-Message-bubbleTailBg {
-        color: var(--card) !important;
+        color: var(--o-message-bubble-bg) !important;
     }
     .o-mail-Message-bubbleTailBorder {
         color: var(--border) !important;

@@ -2,7 +2,8 @@
 // Frontend bundle: every rule is scoped to :root[data-glass-variant], which only templates/login.xml sets on
 // web.login_layout, so website / portal pages are untouched.
 // Everything the designer varies arrives as a whitelisted enum attribute on <html> (login design,
-// login background, login mode): no inline style, no value from the database is ever interpolated into CSS. The backgrounds
+// login background, login mode, text size) or, for a custom accent, as the validated hex in two custom properties of the
+// <html> style: no other value from the database is ever interpolated into CSS. The backgrounds
 // (aurora, mesh, waves, grid) are static CSS authored here; "picture" is an <img> from a same-origin route.
 
 @include glass-tokens("light");
@@ -12,13 +13,16 @@
     @include glass-tokens("dark", '[data-glass-login-mode="auto"]');
 }
 
-// Accent templates (backend: tokens.scss; the hex custom accent is backend only)
+// Accent templates (backend: tokens.scss). A custom hex accent arrives as the --glass-acc-* properties of the <html> style
+// (templates/login.xml, validated and clamped server side) and the glass tokens above already read them.
 @each $key, $hc in $glass-accent-templates {
     :root[data-glass-accent="#{$key}"] {
         --acc-h: #{nth($hc, 1)};
         --acc-c: #{nth($hc, 2)};
     }
 }
+// Text size option (12-16px), same tokens as the backend
+@include glass-font-size-tokens;
 
 // The two soft blobs of the Aurora background, shared with the default design (W14, BL-085). `$o` = intensity.
 // W15 (BL-106): a radial gradient with a soft edge instead of a disc under a 100px / 110px blur filter: the same look
@@ -167,7 +171,7 @@
         background: transparent !important;
         color: var(--fg);
         font-family: var(--glass-font);
-        font-size: 13px;
+        font-size: var(--glass-font-size, 13px);
         -webkit-font-smoothing: antialiased;
     }
 
@@ -302,7 +306,7 @@
             margin-top: 4px;
             color: var(--muted);
             opacity: 1;
-            font-size: 13px;
+            font-size: var(--glass-font-size, 13px);
         }
     }
 
@@ -385,7 +389,7 @@
             border-radius: var(--r-sm);
             background: var(--hover);
             color: var(--fg);
-            font-size: 13px;
+            font-size: var(--glass-font-size, 13px);
             box-shadow: none;
             &::placeholder {
                 color: var(--muted);
@@ -485,7 +489,7 @@
             background: var(--bad-s);
             color: var(--fg);
             border: 1px solid var(--bad);
-            font-size: 13px;
+            font-size: var(--glass-font-size, 13px);
             > .fa { margin-top: 2px; color: var(--bad); }
             > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
             .o_glass_login_reset { display: block; margin-top: 2px; font-weight: 500; text-decoration: underline; }

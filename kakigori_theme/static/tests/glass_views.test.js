@@ -1,5 +1,5 @@
 import { markup } from '@odoo/owl';
-import { after, describe, expect, test } from '@odoo/hoot';
+import { after, describe, expect, getFixture, test } from '@odoo/hoot';
 import { animationFrame } from '@odoo/hoot-mock';
 import { click, queryAll, queryFirst, waitFor } from '@odoo/hoot-dom';
 
@@ -205,6 +205,57 @@ test('bridge: Bootstrap variables and list text follow the tokens at runtime', a
     after(() => root.style.removeProperty('--fg'));
     await animationFrame();
     expect(css(queryFirst('.o_list_renderer'), 'color')).toBe('rgb(1, 2, 3)');
+});
+
+// Sentinel token values on <html> (inline wins over the stylesheet), restored after the test
+function sentinelTokens(tokens) {
+    const root = document.documentElement;
+    for (const [name, value] of Object.entries(tokens)) {
+        root.style.setProperty(name, value);
+    }
+    after(() => {
+        for (const name of Object.keys(tokens)) {
+            root.style.removeProperty(name);
+        }
+    });
+}
+
+test.tags('kakigori_theme');
+test('bridge: utility colours inside a dialog follow the tokens like the action area (kakigori#326)', async () => {
+    setVariant();
+    sentinelTokens({ '--card': 'rgb(10, 20, 30)', '--muted': 'rgb(40, 50, 60)', '--fg': 'rgb(70, 80, 90)' });
+    getFixture().innerHTML = `
+        <div class="modal-content">
+            <div id="light" class="bg-light"></div>
+            <div id="white" class="bg-white"></div>
+            <p id="muted" class="text-muted"></p>
+            <p id="dark" class="text-dark"></p>
+            <p id="body" class="text-body"></p>
+        </div>`;
+    await animationFrame();
+    expect(css(queryFirst('#light'), 'backgroundColor')).toBe('rgb(10, 20, 30)');
+    expect(css(queryFirst('#white'), 'backgroundColor')).toBe('rgb(10, 20, 30)');
+    expect(css(queryFirst('#muted'), 'color')).toBe('rgb(40, 50, 60)');
+    expect(css(queryFirst('#dark'), 'color')).toBe('rgb(70, 80, 90)');
+    expect(css(queryFirst('#body'), 'color')).toBe('rgb(70, 80, 90)');
+});
+
+test.tags('kakigori_theme');
+test('bridge: your own Discuss bubble carries an accent tint, other bubbles stay on the card (kakigori#327)', async () => {
+    setVariant();
+    sentinelTokens({ '--card': 'rgb(10, 20, 30)', '--acc': 'rgb(200, 0, 0)' });
+    getFixture().innerHTML = `
+        <div class="o-mail-Message-bubble o-green" id="own"></div>
+        <div class="o-mail-Message-bubble o-blue" id="other"></div>
+        <div class="o-mail-Message-bubbleTail o-green"><svg><path id="ownTail" class="o-mail-Message-bubbleTailBg"/></svg></div>
+        <div class="o-mail-Message-bubbleTail o-blue"><svg><path id="otherTail" class="o-mail-Message-bubbleTailBg"/></svg></div>`;
+    await animationFrame();
+    const own = css(queryFirst('#own'), 'backgroundColor');
+    expect(css(queryFirst('#other'), 'backgroundColor')).toBe('rgb(10, 20, 30)');
+    expect(own).not.toBe('rgb(10, 20, 30)');
+    // the tail is drawn in the colour of its bubble, own and other
+    expect(css(queryFirst('#ownTail'), 'color')).toBe(own);
+    expect(css(queryFirst('#otherTail'), 'color')).toBe('rgb(10, 20, 30)');
 });
 
 // ---------------------------------------------------------------------------
