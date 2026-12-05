@@ -311,6 +311,8 @@ class TestPwaManifest(HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.headers['Content-Type'].startswith('application/manifest+json'))
         self.assertEqual(response.headers['X-Content-Type-Options'], 'nosniff')
+        # the content follows the ``cids`` cookie (active company), like the picture route
+        self.assertIn('Cookie', [token.strip() for token in response.headers.get('Vary', '').split(',')])
         return json.loads(response.content)
 
     def test_default_manifest(self):

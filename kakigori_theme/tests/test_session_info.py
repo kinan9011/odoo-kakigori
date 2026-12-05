@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+import json
 import re
 from unittest.mock import MagicMock, patch
 
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase, new_test_user
 
+from odoo.addons.kakigori_theme.contrast_math import clamp_accent
+
+RES_COMPANY = 'odoo.addons.kakigori_theme.models.res_company'
+IR_HTTP = 'odoo.addons.kakigori_theme.models.ir_http'
 GLASS_KEYS = {
     'variant', 'menu', 'topbar', 'tabs', 'buttons', 'checkbox', 'radio', 'field', 'popup_anim',
     'accent_template', 'accent_custom_light', 'accent_custom_dark', 'accent_custom_dash', 'font_size',
@@ -166,3 +171,81 @@ class TestGlassSessionInfo(HttpCase):
         for value in ('light', 'DARK', '<script>', 'darker', '1'):
             with self.subTest(value=value):
                 self.assertNotIn('assets_web_dark', self._webclient({'color_scheme': value}))
+
+    # ----------------------------------------------------------
+    # One cleaner run per request (#330)
+    # ----------------------------------------------------------
+
+    def _head_bits(self, html: str) -> dict:
+        """Everything the backend head takes from the glass options, plus the options of ``session_info``."""
+        info = json.loads(re.search(r'odoo\.__session_info__ = (\{.*?\});\n', html, re.S).group(1))
+        return {
+            'html': self._html_tag(html),
+            'title': re.search(r'<title>.*?</title>', html, re.S).group(0),
+            'theme_color': re.search(r'<meta name="theme-color"[^>]*>', html).group(0),
+            'apple': re.search(r'<link rel="apple-touch-icon"[^>]*>', html).group(0),
+            'preload': re.search(r'<link rel="preload" as="font"[^>]*>', html).group(0),
+            'glass': {cid: c['glass'] for cid, c in info['user_companies']['allowed_companies'].items()},
+        }
+
+    def test_one_render_runs_the_cleaner_once_and_changes_nothing(self):
+        self.company_a.write({'glass_accent_custom_light': '#aabbcc', 'glass_accent_custom_dark': '#334455'})
+        clamps = []
+
+        def spy(value, mode):
+            clamps.append(value)
+            return clamp_accent(value, mode)
+
+        with patch(f'{RES_COMPANY}.clamp_accent', spy):
+            memoized = self._head_bits(self._webclient())
+        self.assertEqual(clamps.count('#aabbcc'), 1, 'the accent clamp runs once per company for one page render')
+        self.assertEqual(clamps.count('#334455'), 1)
+        with patch(f'{RES_COMPANY}.glass_request_memo', lambda key, compute: compute()):
+            plain = self._head_bits(self._webclient())
+        self.assertEqual(memoized, plain)
+        self.assertIn('data-glass-variant="clear"', memoized['html'])
+
+    def test_memo_follows_the_options_and_the_company_inside_one_request(self):
+        request = MagicMock(cookies={'cids': str(self.company_a.id)})
+        ir_http = self.env['ir.http'].with_user(self.user)
+        with patch(f'{IR_HTTP}.request', request), patch(f'{RES_COMPANY}.request', request):
+            self.assertEqual(ir_http._glass_html_data()['data-glass-variant'], 'clear')
+            self.company_a.write({'glass_variant': 'graphite'})  # a write between two renders of the same request
+            self.assertEqual(ir_http._glass_html_data()['data-glass-variant'], 'graphite')
+            self.assertEqual(self.company_a._glass_client_values()['variant'], 'graphite')
+            request.cookies = {'cids': f'{self.company_b.id},{self.company_a.id}'}  # another active company
+            self.assertEqual(ir_http._glass_html_data()['data-glass-variant'], 'aurora')
+            self.assertEqual(ir_http._glass_font_preload(), ir_http._glass_active_company()._glass_font_preload())
+            request.cookies = {'cids': str(self.company_a.id)}
+            self.company_a.write({'glass_variant': 'clear'})
+            self.assertEqual(ir_http._glass_html_data()['data-glass-variant'], 'clear')
+
+    def test_every_kind_of_option_is_a_new_state_inside_one_request(self):
+        changes = {  # one option of each validated kind: selection, size, colour, switch, text, link, PWA colour
+            'glass_variant': 'graphite', 'glass_font_size': 15, 'glass_accent_custom_light': '#aabbcc', 'glass_debrand': True,
+            'glass_brand_name': 'Memo Brand', 'glass_help_url': 'https://example.com/help', 'glass_pwa_theme_color': '#123456',
+        }
+        with patch(f'{RES_COMPANY}.request', MagicMock()):
+            before = self.company_a._glass_clean()
+            for name, value in changes.items():
+                with self.subTest(option=name):
+                    self.company_a.write({name: value})
+                    after = self.company_a._glass_clean()
+                    self.assertNotEqual(after[name], before[name])
+                    self.assertEqual(after[name], self.company_a._glass_clean_uncached()[name])
+                    before = after
+
+    def test_memo_is_scoped_to_one_request(self):
+        self.company_a.write({'glass_accent_custom_light': '#aabbcc'})
+        clamps = []
+
+        def spy(value, mode):
+            clamps.append(value)
+            return clamp_accent(value, mode)
+
+        with patch(f'{RES_COMPANY}.clamp_accent', spy):
+            for request in (MagicMock(), MagicMock(), None):  # two requests, then none (cron, shell)
+                with patch(f'{RES_COMPANY}.request', request):
+                    self.company_a._glass_clean()
+                    self.company_a._glass_clean()
+            self.assertEqual(clamps.count('#aabbcc'), 4, 'one run per request, one per call without a request')

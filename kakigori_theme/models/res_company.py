@@ -6,6 +6,7 @@ import re
 
 from odoo import _, api, fields, models, tools
 from odoo.exceptions import AccessError, ValidationError
+from odoo.http import request
 from odoo.tools import file_open
 
 from ..contrast_math import clamp_accent
@@ -88,6 +89,23 @@ FONT_PRELOAD = {
     'noto_sans': 'noto_sans/noto-sans-latin-wght-normal.woff2',
     'onest': 'onest/onest-latin-wght-normal.woff2',
 }
+
+
+def glass_request_memo(key, compute):
+    """Return ``compute()``, remembered under ``key`` for the current HTTP request only (computed every time without one).
+
+    The store lives on the request object: it dies with the request and is never shared by workers, users or
+    companies. ``key`` must hold everything the result depends on, so a change inside the request is a new key.
+    """
+    if not request:
+        return compute()
+    memo = getattr(request, '_glass_memo', None)
+    if not isinstance(memo, dict):
+        memo = request._glass_memo = {}
+    if key not in memo:
+        memo[key] = compute()
+    return memo[key]
+
 
 def glass_font_preload(key) -> str:
     """Same-origin URL of the latin regular font file of ``key`` (``FONT_PRELOAD``), the default family's for anything else."""
@@ -1004,7 +1022,18 @@ class ResCompany(models.Model):
     # ----------------------------------------------------------
 
     def _glass_clean(self) -> dict:
-        """Return the options of this company, each re-validated.
+        """Return the options of this company, each re-validated (once per request and stored state, see ``glass_request_memo``).
+
+        The result is a function of the stored values alone, so they are the key: a write, another company or a
+        reloaded record inside the same request is never answered from the memo.
+        """
+        self.ensure_one()
+        company = self.sudo()
+        key = ('clean', self.id, tuple(company[name] for name in GLASS_FIELDS))
+        return dict(glass_request_memo(key, self._glass_clean_uncached))
+
+    def _glass_clean_uncached(self) -> dict:
+        """Compute the options of this company, each re-validated.
 
         Values that do not pass validation (e.g. written with raw SQL) are replaced
         by the default, so nothing unvalidated reaches the HTML or the client.

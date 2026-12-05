@@ -53,6 +53,15 @@ class TestGlassDashboardCore(TransactionCase):
         self.assertEqual([str(d) for d in monday], ['2026-11-01', '2026-11-14'])
         self.assertEqual([str(d) for d in dash._glass_previous(*monday)], ['2026-10-18', '2026-10-31'])
 
+    def test_unknown_timezone_falls_back_to_utc(self):
+        # the same fallback as ``context_today``: a bad ``tz`` in the RPC context must not break the dashboard
+        dash = self.env['glass.dashboard'].with_context(tz='Not/AZone')
+        day = fields.Date.to_date('2026-11-14')
+        self.assertEqual(dash._glass_dt(day).isoformat(), '2026-11-14T00:00:00')
+        self.assertEqual(dash._glass_dt(day, end=True).isoformat(), '2026-11-15T00:00:00')
+        data = dash.with_user(self.user).get_data('last_7')
+        self.assertEqual(data['range']['key'], 'last_7')
+
     def test_every_range_key_answers(self):
         for key in RANGE_KEYS:
             with self.subTest(key=key):

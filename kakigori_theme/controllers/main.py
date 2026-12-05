@@ -4,7 +4,6 @@ from odoo import http
 from odoo.addons.mail.controllers.webmanifest import WebManifest
 from odoo.addons.web.controllers.home import Home
 from odoo.http import request
-from odoo.tools import config
 
 from ..tools import MAX_IMAGE_BYTES, PWA_IMAGE_RULES, image_mimetype
 
@@ -59,11 +58,12 @@ class GlassHome(Home):
                 # render as the public user: the preview then shows the company whose settings anonymous
                 # visitors get (the admin's active company may be another one)
                 request.update_env(user=request.env.ref('base.public_user').id)
+                # the flags auth_signup adds to the real page (signup / reset links), nothing else
                 values = {
+                    **self.get_auth_signup_config(),
                     'glass_preview': True,
                     'login': login,
                     'databases': None,
-                    'disable_database_manager': not config['list_db'],
                 }
                 response = request.render('web.login', values)
                 response.headers['Cache-Control'] = 'no-store'
@@ -99,6 +99,10 @@ class GlassWebManifest(WebManifest):
     def webmanifest(self):
         response = super().webmanifest()
         response.headers['X-Content-Type-Options'] = 'nosniff'
+        # the active company comes from the ``cids`` cookie; an existing Vary value is kept
+        vary = [token.strip() for token in response.headers.get('Vary', '').split(',') if token.strip()]
+        if 'cookie' not in (token.lower() for token in vary):
+            response.headers['Vary'] = ', '.join([*vary, 'Cookie'])
         return response
 
     def _get_webmanifest(self):

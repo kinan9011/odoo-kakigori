@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import logging
 import unittest
 from datetime import datetime, time, timedelta
+from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError
@@ -9,6 +11,7 @@ from odoo.tests import tagged
 from odoo.modules.registry import Registry
 from odoo.tests.common import TransactionCase, get_db_name, new_test_user
 
+_logger = logging.getLogger(__name__)
 CTX = {'no_reset_password': True, 'mail_notrack': True, 'mail_create_nosubscribe': True}
 
 try:  # the accounting test base only exists next to the account addon
@@ -237,3 +240,72 @@ class TestGlassDashboardInvoices(AccountTestInvoicingCommon):
         self.assertEqual(chart['source'], 'invoiced')
         self.assertEqual(len(chart['bars']), 8)
         self.assertAlmostEqual(chart['bars'][-1]['value'], 300)
+
+
+@tagged('post_install', '-at_install')
+class TestGlassDashboardConversionQueries(TransactionCase):
+    """Currency conversion of the chart and of the totals: same figures as a row by row ``_convert``, and no query per row."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        _need(cls.env, 'account.move')
+        cls.company = cls.env.company
+        cls.today = fields.Date.context_today(cls.env['res.partner'])
+        currencies = cls.env['res.currency'].with_context(active_test=False).search(
+            [('id', '!=', cls.company.currency_id.id)], limit=3, order='id',
+        )
+        currencies.active = True
+        cls.foreign = cls.env['res.company'].browse()
+        for n, currency in enumerate(currencies):
+            company = cls.env['res.company'].create({'name': f'Glass Rate Co {n}', 'currency_id': currency.id})
+            cls.env['res.currency.rate'].create({
+                'currency_id': currency.id, 'company_id': company.id, 'name': cls.today - timedelta(days=400), 'rate': 1.5 + n,
+            })
+            cls.foreign |= company
+        monday = cls.today - timedelta(days=cls.today.weekday())
+        cls.weeks = [monday - timedelta(weeks=n) for n in range(7, -1, -1)]
+
+    def _rows(self, daily: bool) -> list:
+        """What ``_read_group`` of the invoices answers: one amount per (day, company), the companies sharing one prefetch."""
+        days = [self.weeks[0] + timedelta(days=n) for n in range((self.today - self.weeks[0]).days + 1)] if daily else self.weeks
+        return [(day, company, 10.0 + day.toordinal() % 7) for day in days for company in self.foreign]
+
+    def _measure(self, daily: bool):
+        rows = self._rows(daily)
+
+        def read_group(model, domain, groupby=(), aggregates=(), **_kw):
+            if groupby[0].startswith('invoice_date'):
+                return [(day, company, amount) for day, company, amount in rows]
+            totals = {}
+            for _day, company, amount in rows:
+                totals[company] = totals.get(company, 0.0) + amount
+            return list(totals.items())
+
+        dash = self.env['glass.dashboard']
+        self.env.invalidate_all()
+        before = self.env.cr.sql_log_count
+        with patch.object(type(self.env['account.move']), '_read_group', read_group):
+            chart = dash._glass_chart(self.today, set())
+            total = dash._glass_total('account.move', [], 'amount_untaxed_signed', 'company_id', self.today, set())
+        queries = self.env.cr.sql_log_count - before
+        # reference: the plain core conversion of every row, the way the dashboard did it before
+        target = self.company.currency_id
+        expected = dict.fromkeys(self.weeks, 0.0)
+        for day, company, amount in rows:
+            week = day - timedelta(days=day.weekday())
+            expected[week] += company.currency_id._convert(amount, target, company, week)
+        self.assertEqual([bar['value'] for bar in chart['bars']], [round(v, 2) for v in expected.values()])
+        by_company = {}
+        for _day, company, amount in rows:
+            by_company[company] = by_company.get(company, 0.0) + amount
+        self.assertAlmostEqual(
+            total, sum(c.currency_id._convert(a, target, c, self.today) for c, a in by_company.items()),
+        )
+        return queries
+
+    def test_queries_do_not_grow_with_the_number_of_days(self):
+        self._measure(False)  # warm up: the first run pays the registry caches, not the conversions
+        weekly, daily = self._measure(False), self._measure(True)
+        _logger.info('CONVERSION-QUERIES weekly=%s daily=%s', weekly, daily)
+        self.assertEqual(daily, weekly, 'one conversion per row must not mean one query per row')

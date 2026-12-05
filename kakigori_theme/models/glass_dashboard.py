@@ -112,7 +112,7 @@ class GlassDashboard(models.AbstractModel):
         The period dates come from ``context_today`` (the user's timezone), so the datetime bounds of
         ``date_order`` must be that local midnight too.
         """
-        tz = pytz.timezone(self.env.context.get('tz') or self.env.user.tz or 'UTC')
+        tz = self.env.tz  # same lookup as ``context_today``: an unknown name falls back to UTC
         local = tz.localize(datetime.combine(day + timedelta(days=1) if end else day, time.min))
         return local.astimezone(pytz.utc).replace(tzinfo=None)
 

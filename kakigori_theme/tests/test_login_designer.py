@@ -255,6 +255,25 @@ class TestLoginDesigner(HttpCase):
         html = self.url_open('/web/login?glass_preview=%3Cscript%3Ealert(1)%3C/script%3E', allow_redirects=False).text
         self.assertNotIn('alert(1)', html)
 
+    @skip_if_website
+    def test_preview_shows_the_signup_and_reset_links_like_the_login_page(self):
+        params = self.env['ir.config_parameter'].sudo()
+        self.authenticate('admin', 'admin')
+        for scope, reset, shown in (('b2c', 'True', True), ('b2b', 'False', False)):
+            params.set_param('auth_signup.invitation_scope', scope)
+            params.set_param('auth_signup.reset_password', reset)
+            for link in ('/web/signup', '/web/reset_password'):
+                with self.subTest(scope=scope, reset=reset, link=link):
+                    preview = self.url_open('/web/login?glass_preview=1', allow_redirects=False).text
+                    self.assertEqual(f'href="{link}?' in preview, shown)
+        # same flags as the page anonymous visitors get
+        params.set_param('auth_signup.invitation_scope', 'b2c')
+        params.set_param('auth_signup.reset_password', 'True')
+        self.logout()
+        page = self._page()
+        self.assertIn('href="/web/signup?', page)
+        self.assertIn('href="/web/reset_password?', page)
+
     def test_preview_is_get_only(self):
         self.authenticate('admin', 'admin')
         html = self.url_open('/web/login?glass_preview=1', allow_redirects=False).text
