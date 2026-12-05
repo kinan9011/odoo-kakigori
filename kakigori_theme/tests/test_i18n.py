@@ -103,6 +103,26 @@ class TestGlassI18n(TransactionCase):
             self.assertEqual(tools._pwa_slot_label(self.env, slot), english)
             self.assertEqual(tools._pwa_slot_label(env_de, slot), self.de[english])
 
+    def test_validation_errors_use_translated_field_labels(self):
+        """kakigori#311: the field label inside an error comes from the user's language, not the English source."""
+        company = self.company.sudo().with_context(lang='de_DE')
+        cases = (
+            ('too long', lambda: company.write({'glass_brand_name': 'x' * 41}), 'Markenname', 'Brand name'),
+            ('selection', lambda: company._glass_check_value('glass_menu', 'bogus'), 'Menülayout', 'Menu layout'),
+            ('picture', lambda: company._glass_check_pictures(['glass_login_bg_image']),
+             'Bild für den Anmeldehintergrund', 'Login background picture'),
+        )
+        self.env['ir.attachment'].sudo().create({  # a picture stored behind the pipeline's back (SVG)
+            'name': 'bg', 'res_model': 'res.company', 'res_id': company.id, 'res_field': 'glass_login_bg_image',
+            'raw': b'<svg xmlns="http://www.w3.org/2000/svg"/>',
+        })
+        for label, run, german, english in cases:
+            with self.subTest(label):
+                with self.assertRaises(ValidationError) as caught:
+                    run()
+                self.assertIn(german, str(caught.exception))
+                self.assertNotIn(english, str(caught.exception))
+
     def test_login_texts_translate_per_language(self):
         """BL-124: one login page can show a headline per language (the fields are translatable now)."""
         company = self.env['res.company'].create({'name': 'Kakigori i18n'})

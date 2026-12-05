@@ -3,8 +3,9 @@ from __future__ import annotations
 import base64
 import io
 import random
+import struct
 
-from PIL import Image, MpoImagePlugin  # noqa: F401 (registers MPO: Odoo only preloads the common plugins)
+from PIL import Image, ImageCms, MpoImagePlugin, features  # noqa: F401 (MPO: Odoo only preloads the common plugins)
 
 
 from odoo.exceptions import AccessError, ValidationError
@@ -15,6 +16,7 @@ from odoo.addons.kakigori_theme.tools import (
     MAX_IMAGE_BYTES,
     check_https_url,
     check_plain_text,
+    _is_complete,
     glass_check_image,
     sniff_image_format,
 )
@@ -32,6 +34,25 @@ def make_image(fmt='PNG', size=(8, 8), noise=False, color=(200, 30, 30)):
 
 def b64(data: bytes) -> str:
     return base64.b64encode(data).decode()
+
+
+def jpeg_with_exif_thumbnail(size=(64, 64)):
+    """A noisy JPEG whose EXIF block (APP1) holds a complete thumbnail JPEG, like a phone photo."""
+    thumb = make_image('JPEG', (8, 8), noise=True)
+    ifd1 = struct.pack('<H', 2) + struct.pack('<HHII', 0x0201, 4, 1, 44) + struct.pack('<HHII', 0x0202, 4, 1, len(thumb)) + struct.pack('<I', 0)
+    tiff = b'II*\x00' + struct.pack('<I', 8) + struct.pack('<HI', 0, 14) + ifd1  # empty IFD0 -> IFD1 holds the thumbnail
+    payload = b'Exif\x00\x00' + tiff + thumb
+    main = make_image('JPEG', size, noise=True)
+    return main[:2] + b'\xff\xe1' + struct.pack('>H', len(payload) + 2) + payload + main[2:]
+
+
+def swapped_profile() -> bytes:
+    """sRGB with the red and blue primaries swapped: a pure red picture tagged with it must come out blue."""
+    profile = bytearray(ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes())
+    tags = {bytes(profile[o:o + 4]): o for o in (132 + 12 * i for i in range(int.from_bytes(profile[128:132], 'big')))}
+    red, blue = tags[b'rXYZ'], tags[b'bXYZ']
+    profile[red + 4:red + 12], profile[blue + 4:blue + 12] = profile[blue + 4:blue + 12], profile[red + 4:red + 12]
+    return bytes(profile)
 
 
 # 1x1 lossless WEBP (Pillow in the Odoo process cannot always save WEBP, but it must open it)
@@ -73,6 +94,126 @@ class TestImageUpload(TransactionCase):
         result = base64.b64decode(glass_check_image(self.env, b64(data)))
         self.assertEqual(sniff_image_format(result), 'JPEG')
         self.assertEqual(Image.open(io.BytesIO(result)).format, 'JPEG')
+
+    def test_truncated_jpeg_with_exif_thumbnail_is_rejected(self):
+        """kakigori#306: the thumbnail inside the EXIF block carries its own end marker; a cut-off photo must still fail."""
+        data = jpeg_with_exif_thumbnail()
+        self.assertLess(data.find(b'\xff\xd9'), len(data) // 2, 'the trap: an end marker exists in the first half')
+        self.assertTrue(glass_check_image(self.env, b64(data)))
+        with self.assertRaises(ValidationError):
+            glass_check_image(self.env, b64(data[:len(data) // 2]))
+
+    def test_jpeg_cut_at_any_byte_is_rejected(self):
+        """Every proper prefix of a complete JPEG is incomplete; padding and appended data after the end are fine."""
+        data = jpeg_with_exif_thumbnail((24, 24))
+        self.assertTrue(_is_complete(data, 'JPEG'))
+        self.assertEqual([k for k in range(len(data)) if _is_complete(data[:k], 'JPEG')], [])
+        for k in range(1, len(data), 61):  # b"" means "remove"
+            with self.assertRaises(ValidationError):
+                glass_check_image(self.env, b64(data[:k]))
+        mp4 = b'\x00\x00\x00\x18ftypmp42' + bytes(range(256))
+        for tail in (b'\x00' * 16, mp4):
+            self.assertTrue(_is_complete(data + tail, 'JPEG'))
+        out = self._ok(data + mp4)
+        self.assertNotIn(b'ftyp', out)
+        progressive = io.BytesIO()
+        Image.new('RGB', (24, 24)).save(progressive, 'JPEG', progressive=True)
+        full = progressive.getvalue()
+        self.assertTrue(_is_complete(full, 'JPEG'))
+        self.assertEqual([k for k in range(len(full)) if _is_complete(full[:k], 'JPEG')], [])
+        self._ok(full)
+
+    def test_jpeg_walk_handles_odd_markers(self):
+        soi, sos, eoi = b'\xff\xd8', b'\xff\xda\x00\x02', b'\xff\xd9'
+        for label, data, expected in (
+            ('fill bytes before markers', soi + b'\xff\xff\xff\xda\x00\x02\x01\x02\xff\xff\xd9', True),
+            ('byte stuffing hides a fake end marker', soi + sos + b'\x12\xff\x00\xd9\x34', False),
+            ('byte stuffing then the real end', soi + sos + b'\x12\xff\x00\xd9\x34' + eoi, True),
+            ('restart markers inside the scan', soi + sos + b'\x12\xff\xd0\x34\xff\xd7\x56' + eoi, True),
+            ('restart markers, no end', soi + sos + b'\x12\xff\xd0\x34\xff\xd7\x56', False),
+            ('segment swallows the fake end marker', soi + b'\xff\xe1\x00\x06\xff\xd9ab', False),
+            ('length below 2', soi + b'\xff\xe1\x00\x01' + eoi, False),
+            ('length zero', soi + b'\xff\xe1\x00\x00' + eoi, False),
+            ('length beyond the data', soi + b'\xff\xe1\xff\xff' + eoi, False),
+            ('only the start marker', soi, False),
+            ('empty', b'', False),
+            ('start marker and one byte', soi + b'\xff', False),
+            ('nothing but 0xff', soi + b'\xff' * 100000, False),
+        ):
+            with self.subTest(label):
+                self.assertIs(_is_complete(data, 'JPEG'), expected)
+
+    def test_exif_orientation_is_applied(self):
+        exif = Image.Exif()
+        exif[0x0112] = 6  # rotate 90 degrees clockwise to display
+        buf = io.BytesIO()
+        Image.new('RGB', (20, 10), (200, 30, 30)).save(buf, 'JPEG', exif=exif)
+        self.assertEqual(Image.open(io.BytesIO(self._ok(buf.getvalue()))).size, (10, 20))
+
+    def test_cmyk_jpeg_becomes_rgb(self):
+        buf = io.BytesIO()
+        Image.new('CMYK', (8, 8), (0, 255, 255, 0)).save(buf, 'JPEG')
+        out = Image.open(io.BytesIO(self._ok(buf.getvalue())))
+        self.assertEqual((out.format, out.mode), ('JPEG', 'RGB'))
+        red, green, blue = out.getpixel((4, 4))
+        self.assertGreater(red, 240)
+        self.assertLess(max(green, blue), 15)
+
+    def test_colour_profile_is_converted_to_srgb(self):
+        """kakigori#313: pixels are converted with the embedded profile, then no profile is stored (PNG kept it before)."""
+        if not features.check('littlecms2'):
+            self.skipTest('Pillow without LittleCMS')
+        profile = swapped_profile()
+        for fmt, mode, colour in (('JPEG', 'RGB', (255, 0, 0)), ('PNG', 'RGB', (255, 0, 0)), ('PNG', 'RGBA', (255, 0, 0, 128))):
+            with self.subTest(fmt=fmt, mode=mode):
+                buf = io.BytesIO()
+                Image.new(mode, (8, 8), colour).save(buf, fmt, icc_profile=profile)
+                self.assertIn('icc_profile', Image.open(io.BytesIO(buf.getvalue())).info)
+                out = Image.open(io.BytesIO(self._ok(buf.getvalue())))
+                self.assertEqual((out.format, out.mode), (fmt, mode))
+                pixel = out.getpixel((4, 4))
+                self.assertGreater(pixel[2], 200)
+                self.assertLess(pixel[0], 60)
+                if mode == 'RGBA':
+                    self.assertEqual(pixel[3], 128)
+                self.assertNotIn('icc_profile', out.info)
+
+    def test_unusable_colour_profile_is_dropped(self):
+        for fmt, mode in (('JPEG', 'RGB'), ('PNG', 'RGB'), ('JPEG', 'CMYK')):
+            with self.subTest(fmt=fmt, mode=mode):
+                buf = io.BytesIO()
+                Image.new(mode, (8, 8)).save(buf, fmt, icc_profile=b'not a colour profile')
+                out = Image.open(io.BytesIO(self._ok(buf.getvalue())))
+                self.assertNotIn('icc_profile', out.info)
+                self.assertEqual(out.mode, 'RGB')
+
+    def test_palette_and_grey_alpha_png(self):
+        palette = Image.new('P', (8, 8), 0)
+        palette.putpalette([200, 30, 30] + [0] * 765)
+        buf = io.BytesIO()
+        palette.save(buf, 'PNG', transparency=0)
+        grey = io.BytesIO()
+        Image.new('LA', (8, 8), (100, 50)).save(grey, 'PNG')
+        for label, data, alpha in (('P', buf.getvalue(), 0), ('LA', grey.getvalue(), 50)):
+            with self.subTest(label):
+                out = Image.open(io.BytesIO(self._ok(data)))
+                self.assertEqual(out.format, 'PNG')
+                self.assertEqual(out.convert('RGBA').getpixel((4, 4))[3], alpha)
+
+    def test_animated_input_keeps_the_first_frame(self):
+        first, second = Image.new('RGB', (8, 8), (200, 30, 30)), Image.new('RGB', (8, 8), (30, 30, 200))
+        apng = io.BytesIO()
+        first.save(apng, 'PNG', save_all=True, append_images=[second])
+        sources = {'apng': apng.getvalue()}
+        if features.check('webp_anim'):
+            webp = io.BytesIO()
+            first.save(webp, 'WEBP', save_all=True, append_images=[second], lossless=True)
+            sources['webp'] = webp.getvalue()
+        for label, data in sources.items():
+            with self.subTest(label):
+                out = Image.open(io.BytesIO(self._ok(data)))
+                self.assertEqual((out.format, getattr(out, 'n_frames', 1)), ('PNG', 1))
+                self.assertGreater(out.convert('RGB').getpixel((4, 4))[0], 150)
 
     def test_empty_means_remove(self):
         for value in (False, None, '', b''):

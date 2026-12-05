@@ -13,6 +13,7 @@ from odoo.tests.common import HttpCase, TransactionCase, new_test_user
 
 from odoo.addons.kakigori_theme.models.res_company import GLASS_SELECTIONS, PWA_START_URLS
 from odoo.addons.kakigori_theme.tools import PWA_IMAGE_RULES, check_pwa_image, pwa_image_ok, sniff_image_format
+from .test_upload import make_image
 
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><script>alert(1)</script></svg>'
 HTML = b'<html><body><script>alert(1)</script></body></html>'
@@ -64,6 +65,22 @@ class TestPwaImages(TransactionCase):
         self.assertTrue(pwa_image_ok(ios, 'icon_ios'))
         self.assertFalse(pwa_image_ok(ios, 'icon'), 'stored JPEG never satisfies a PNG-only slot')
         self.assertFalse(pwa_image_ok(ios, 'icon_maskable'))
+
+    def test_slot_format_is_checked_before_decoding(self):
+        """kakigori#313: a JPEG for a PNG-only slot is refused with the slot message, even when the file is cut off."""
+        cut = png((512, 512), 'JPEG')[:200]
+        with self.assertRaises(ValidationError) as ctx:
+            self._check('icon_maskable', cut)
+        self.assertIn('must be a PNG picture', str(ctx.exception.args[0]))
+        for falsy in (False, None, ''):
+            self.assertIs(check_pwa_image(self.env, falsy, 'icon_maskable'), False)
+
+    def test_jpeg_icon_is_encoded_once(self):
+        """kakigori#313: JPEG -> PNG is a single lossless step, so the pixels are the decoded JPEG's (no second JPEG pass)."""
+        source = make_image('JPEG', (512, 512), noise=True)
+        out = base64.b64decode(self._check('icon', source))
+        self.assertEqual(sniff_image_format(out), 'PNG')
+        self.assertEqual(Image.open(io.BytesIO(out)).convert('RGB').tobytes(), Image.open(io.BytesIO(source)).convert('RGB').tobytes())
 
     def test_wrong_dimensions_are_rejected(self):
         for slot, size in (

@@ -83,6 +83,17 @@ class TestBrandingValidation(TransactionCase):
                         self._save({name: bad})
                 self.assertEqual(self.company.sudo()._glass_clean()[name], 'x' * limit)
 
+    def test_text_over_limit_is_rejected_not_truncated(self):
+        """kakigori#312: a plain write (import, settings form, RPC) must raise, never store a cut-off value."""
+        company = self.company.sudo()
+        for name, limit in GLASS_TEXT_FIELDS.items():
+            with self.subTest(name=name):
+                company.write({name: 'x' * limit})
+                with self.assertRaises(ValidationError):
+                    company.write({name: 'x' * (limit + 1)})
+                self.assertEqual(company[name], 'x' * limit)
+                self.assertIsNone(self.env['res.company']._fields[name].size, 'no size: Odoo would cut the value silently')
+
     def test_empty_text_is_allowed(self):
         result = self._save({'glass_brand_name': '', 'glass_login_headline': '   ', 'glass_login_subtext': False})
         self.assertEqual((result['brand_name'], result['login_headline'], result['login_subtext']), ('', '', ''))

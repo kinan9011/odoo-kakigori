@@ -6,7 +6,7 @@ import io
 import re
 from urllib.parse import urlsplit
 
-from PIL import Image
+from PIL import Image, ImageCms, features
 
 # Odoo only preloads the common Pillow plugins: register the WEBP reader explicitly (without it WEBP
 # uploads would be rejected as unknown files).
@@ -22,6 +22,9 @@ MAX_URL_LENGTH = 2048
 
 PNG_MAGIC = b'\x89PNG\r\n\x1a\n'
 JPEG_MAGIC = b'\xff\xd8\xff'
+
+# Colour management needs LittleCMS; without it only the profile is dropped (pixels are kept as they are).
+HAS_CMS = features.check('littlecms2')
 
 CONTROL_CHARS = re.compile(r'[\x00-\x1f\x7f-\x9f\u2028\u2029]')
 URL_FORBIDDEN = re.compile(r'[\s\x00-\x1f\x7f<>"\'\\`]')
@@ -51,8 +54,40 @@ def _is_complete(data: bytes, fmt: str) -> bool:
                 return pos <= len(data)
         return False
     if fmt == 'JPEG':
-        return data.rfind(b'\xff\xd9') > 0
+        return _jpeg_reaches_end(data)
     return len(data) >= int.from_bytes(data[4:8], 'little') + 8
+
+
+def _jpeg_reaches_end(data: bytes) -> bool:
+    """Whether the first picture of ``data`` ends with its end-of-image marker.
+
+    Walks the markers instead of searching for ``FFD9``: the EXIF thumbnail of a phone photo has its own end marker
+    inside a length-prefixed segment, which is skipped here. Entropy-coded bytes (``FF00`` stuffing, restart markers)
+    are scanned with ``find``. Every step moves forward and every length is bounds-checked: malformed means ``False``.
+    """
+    end = len(data)
+    pos = 2  # after the start-of-image marker
+    while True:
+        prefix = data.find(b'\xff', pos)
+        if prefix < 0:
+            return False
+        pos = prefix + 1
+        while pos < end and data[pos] == 0xFF:  # fill bytes
+            pos += 1
+        if pos >= end:
+            return False
+        marker = data[pos]
+        pos += 1
+        if marker == 0xD9:
+            return True
+        if marker in (0x00, 0x01, 0xD8) or 0xD0 <= marker <= 0xD7:  # stuffing, TEM, SOI, RSTn: no length
+            continue
+        if pos + 2 > end:
+            return False
+        length = int.from_bytes(data[pos:pos + 2], 'big')
+        if length < 2 or pos + length > end:
+            return False
+        pos += length
 
 
 def sniff_image_format(data: bytes) -> str | None:
@@ -70,13 +105,37 @@ def sniff_image_format(data: bytes) -> str | None:
     return None
 
 
-def glass_check_image(env, value, max_bytes: int = MAX_IMAGE_BYTES, max_side: int = MAX_IMAGE_SIDE):
+def _to_srgb(image):
+    """Return ``image`` in sRGB pixels with no colour profile left.
+
+    A profile is applied before it is dropped (Display-P3 and CMYK photos keep their look); without LittleCMS, or with
+    a profile it cannot use, the pixels stay as they are and CMYK gets core's plain RGB conversion.
+    """
+    profile = image.info.get('icc_profile')
+    if profile and HAS_CMS and image.mode in ('RGB', 'RGBA', 'CMYK'):
+        try:
+            image = ImageCms.profileToProfile(
+                image,
+                ImageCms.ImageCmsProfile(io.BytesIO(profile)),
+                ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')),
+                outputMode='RGBA' if image.mode == 'RGBA' else 'RGB',
+            )
+        except (ImageCms.PyCMSError, OSError, ValueError):
+            pass
+    if image.mode == 'CMYK':
+        image = image.convert('RGB')
+    image.info.pop('icc_profile', None)
+    return image
+
+
+def glass_check_image(env, value, max_bytes: int = MAX_IMAGE_BYTES, max_side: int = MAX_IMAGE_SIDE, output_format=None):
     """Validate an uploaded image (base64 text) and return the *re-encoded* base64 bytes.
 
     ``env`` only provides translations. Falsy ``value`` means "remove" and returns ``False``. Every failure is a value-free ``ValidationError``.
+    ``output_format`` forces ``PNG`` or ``JPEG``; by default JPEG stays JPEG and everything else becomes PNG.
     Pipeline: strict base64 -> byte cap -> magic-byte allowlist (png/jpeg/webp, never SVG) -> header
-    dimension cap (before pixels are decoded) -> full decode (truncated files fail) -> re-encode through
-    ``odoo.tools.image`` so appended or polyglot payloads and metadata do not survive.
+    dimension cap (before pixels are decoded) -> full decode (truncated files fail) -> orientation and sRGB ->
+    one re-encode through ``odoo.tools.image`` so appended or polyglot payloads and metadata do not survive.
     ``image_process`` is deliberately not used: it hands WEBP / unchanged sources back verbatim.
     """
     if value is None or value is False or value == '' or value == b'':
@@ -123,8 +182,8 @@ def glass_check_image(env, value, max_bytes: int = MAX_IMAGE_BYTES, max_side: in
         raise
     except Exception:  # noqa: BLE001 - PIL raises many types on hostile input; none is echoed
         raise invalid from None
-    image = image_fix_orientation(image)
-    output_format = 'JPEG' if fmt == 'JPEG' else 'PNG'
+    image = _to_srgb(image_fix_orientation(image))
+    output_format = output_format or ('JPEG' if fmt == 'JPEG' else 'PNG')
     params = {'quality': 90, 'optimize': True} if output_format == 'JPEG' else {'optimize': True}
     try:
         encoded = image_apply_opt(image, output_format, **params)
@@ -184,6 +243,16 @@ def pwa_image_ok(data: bytes, slot: str) -> bool:
     return _pwa_size_ok(rule, width, height)
 
 
+def _uploaded_format(value) -> str | None:
+    """Format named by the first bytes of base64 ``value``, or ``None`` when they cannot be read."""
+    if not isinstance(value, (str, bytes)):
+        return None
+    try:
+        return sniff_image_format(base64.b64decode(value[:16]))
+    except (binascii.Error, ValueError):
+        return None
+
+
 def check_pwa_image(env, value, slot: str):
     """Validate a PWA picture upload for ``slot`` and return the re-encoded base64 bytes (``False`` removes).
 
@@ -192,25 +261,19 @@ def check_pwa_image(env, value, slot: str):
     or be a large enough square (iOS). Errors name the slot and the required size, never the input.
     """
     rule = PWA_IMAGE_RULES[slot]
-    encoded = glass_check_image(env, value)
+    label = _pwa_slot_label(env, slot)
+    fmt = _uploaded_format(value)
+    if fmt is not None and fmt not in rule['formats']:  # before any decoding
+        raise ValidationError(env._('%s must be a PNG picture.', label))
+    # a slot that stores PNG only gets a JPEG upload encoded straight to PNG: one step, not JPEG then PNG
+    encoded = glass_check_image(env, value, output_format=None if 'JPEG' in rule['stored'] else 'PNG')
     if not encoded:
         return False
-    original = value.encode('ascii') if isinstance(value, str) else bytes(value)
-    fmt = sniff_image_format(base64.b64decode(original[:16]))
-    label = _pwa_slot_label(env, slot)
-    if fmt not in rule['formats']:
-        raise ValidationError(env._('%s must be a PNG picture.', label))
     with Image.open(io.BytesIO(base64.b64decode(encoded))) as image:
         width, height = image.size
         if not _pwa_size_ok(rule, width, height):
             raise ValidationError(env._('%(label)s must be %(size)s pixels.', label=label, size=_pwa_size_text(rule)))
-        if 'JPEG' not in rule['stored'] and sniff_image_format(base64.b64decode(encoded[:16])) == 'JPEG':
-            out = io.BytesIO()
-            image.convert('RGB').save(out, format='PNG', optimize=True)
-            if len(out.getvalue()) > MAX_IMAGE_BYTES:
-                raise ValidationError(env._('The image is too large (maximum %s MB).', MAX_IMAGE_BYTES // (1024 * 1024)))
-            encoded = base64.b64encode(out.getvalue())
-    return CheckedImage(encoded)
+    return encoded
 
 
 def image_mimetype(data: bytes) -> str | None:

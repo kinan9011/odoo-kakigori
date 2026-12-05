@@ -498,7 +498,6 @@ class ResCompany(models.Model):
     glass_brand_name = fields.Char(
         string='Brand name',
         default=GLASS_DEFAULTS['glass_brand_name'],
-        size=GLASS_TEXT_FIELDS['glass_brand_name'],
         help='Plain text, at most 40 characters. Replaces "Odoo" where debranding is on.',
         groups='base.group_system',
     )
@@ -600,7 +599,6 @@ class ResCompany(models.Model):
         string='Login headline',
         help='Plain text, at most 120 characters. Shown above the login form.',
         default=GLASS_DEFAULTS['glass_login_headline'],
-        size=GLASS_TEXT_FIELDS['glass_login_headline'],
         translate=True,
         groups='base.group_system',
     )
@@ -609,7 +607,6 @@ class ResCompany(models.Model):
         string='Login text',
         help='Plain text, at most 240 characters. Shown under the headline.',
         default=GLASS_DEFAULTS['glass_login_subtext'],
-        size=GLASS_TEXT_FIELDS['glass_login_subtext'],
         translate=True,
         groups='base.group_system',
     )
@@ -647,14 +644,12 @@ class ResCompany(models.Model):
 
     glass_pwa_name = fields.Char(
         string='App name',
-        size=GLASS_TEXT_FIELDS['glass_pwa_name'],
         help='Plain text, at most 60 characters. Empty keeps the Odoo web app name.',
         groups='base.group_system',
     )
 
     glass_pwa_short_name = fields.Char(
         string='App short name',
-        size=GLASS_TEXT_FIELDS['glass_pwa_short_name'],
         help='Name under the home screen icon, at most 12 characters.',
         groups='base.group_system',
     )
@@ -740,10 +735,14 @@ class ResCompany(models.Model):
         mode = name.rsplit('_', 1)[1]
         return clamp_accent(value, mode) if mode in ('light', 'dark') else value
 
+    def _glass_label(self, name: str) -> str:
+        """Field label in the user's language: ``Field.string`` is the untranslated source text."""
+        return self._fields[name]._description_string(self.env)
+
     @api.model
     def _glass_text_error(self, name: str, value):
         """Return the ``ValidationError`` of a text / URL option value, or ``None`` when it is valid."""
-        label = self._fields[name].string
+        label = self._glass_label(name)
         try:
             if name in GLASS_TEXT_FIELDS:
                 check_plain_text(self.env, value or '', GLASS_TEXT_FIELDS[name], label)
@@ -761,7 +760,7 @@ class ResCompany(models.Model):
             for name, selection in GLASS_SELECTIONS.items():
                 if company[name] not in {key for key, _label in selection}:
                     raise ValidationError(
-                        _('Invalid value for %s.', company._fields[name].string)
+                        _('Invalid value for %s.', company._glass_label(name))
                     )
             low, high = GLASS_FONT_SIZE_RANGE
             if not low <= company.glass_font_size <= high:
@@ -774,13 +773,13 @@ class ResCompany(models.Model):
                     raise ValidationError(
                         _(
                             '%s must be a hex color such as #2f5bd3.',
-                            company._fields[name].string,
+                            company._glass_label(name),
                         )
                     )
             for name in GLASS_PWA_COLOR_FIELDS:
                 if not self._glass_is_pwa_color(company[name]):
                     raise ValidationError(
-                        _('%s must be a hex color such as #2f5bd3.', company._fields[name].string)
+                        _('%s must be a hex color such as #2f5bd3.', company._glass_label(name))
                     )
             for name in (*GLASS_TEXT_FIELDS, *GLASS_URL_FIELDS):
                 if error := self._glass_text_error(name, company[name]):
@@ -840,7 +839,7 @@ class ResCompany(models.Model):
             for name in names:
                 if sizes.get((company.id, name), 0) > MAX_IMAGE_BYTES:
                     raise ValidationError(
-                        _('%(name)s is too large (maximum %(size)s MB).', name=company._fields[name].string, size=MAX_IMAGE_BYTES // (1024 * 1024))
+                        _('%(name)s is too large (maximum %(size)s MB).', name=company._glass_label(name), size=MAX_IMAGE_BYTES // (1024 * 1024))
                     )
             for name, allowed, formats in (
                 ('glass_login_bg_image', {'PNG', 'JPEG'}, _('PNG, JPEG or WEBP')),
@@ -860,7 +859,7 @@ class ResCompany(models.Model):
                     kind = 'GIF'
                 if kind not in allowed:
                     raise ValidationError(
-                        _('%(name)s must be a %(formats)s picture (SVG is not allowed).', name=company._fields[name].string, formats=formats)
+                        _('%(name)s must be a %(formats)s picture (SVG is not allowed).', name=company._glass_label(name), formats=formats)
                     )
             for slot in PWA_IMAGE_RULES:
                 value = f'glass_pwa_{slot}' in names and company[f'glass_pwa_{slot}']
@@ -872,7 +871,7 @@ class ResCompany(models.Model):
                     data = b''
                 if not pwa_image_ok(data, slot):
                     raise ValidationError(
-                        _('%s is not a valid picture for this slot (PNG or JPEG of the required size).', company._fields[f'glass_pwa_{slot}'].string)
+                        _('%s is not a valid picture for this slot (PNG or JPEG of the required size).', company._glass_label(f'glass_pwa_{slot}'))
                     )
 
     # ----------------------------------------------------------
@@ -890,7 +889,7 @@ class ResCompany(models.Model):
             return check_pwa_image(self.env, value, name.removeprefix('glass_pwa_'))
         if name in GLASS_IMAGE_FIELDS:
             return glass_check_image(self.env, value)
-        label = self._fields[name].string
+        label = self._glass_label(name)
         invalid = ValidationError(_('Invalid value for %s.', label))
         if name in GLASS_SELECTIONS:
             if not isinstance(value, str) or value not in {k for k, _l in GLASS_SELECTIONS[name]}:
