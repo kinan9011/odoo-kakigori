@@ -10,6 +10,7 @@ from odoo.tests import tagged
 from odoo.tests.common import HttpCase, new_test_user
 
 from odoo.addons.kakigori_theme.models.res_company import GLASS_SELECTIONS
+from .common import skip_if_website
 
 DESIGNS = [k for k, _l in GLASS_SELECTIONS['glass_login_design']]
 BACKGROUNDS = [k for k, _l in GLASS_SELECTIONS['glass_login_bg']]
@@ -49,6 +50,7 @@ class TestLoginDesigner(HttpCase):
 
     # ---- designs --------------------------------------------------------
 
+    @skip_if_website
     def test_every_design_and_background_renders(self):
         self._save({'glass_login_bg_image': png_b64()})
         for design in DESIGNS:
@@ -71,6 +73,7 @@ class TestLoginDesigner(HttpCase):
                     self.assertIn('name="login"', html)
                     self.assertIn('name="password"', html)
 
+    @skip_if_website
     def test_modes(self):
         for mode in MODES:
             with self.subTest(mode=mode):
@@ -83,11 +86,13 @@ class TestLoginDesigner(HttpCase):
         self.assertNotIn('<h1', html)
         self.assertNotIn('o_glass_login_hero_in"', html.replace('o_glass_login_hero o_glass_login_hero_in', 'X'))
 
+    @skip_if_website
     def test_logo_switch(self):
         self.assertIn('/web/binary/company_logo', self._page())
         self._save({'glass_login_logo': False})
         self.assertNotIn('/web/binary/company_logo', self._page())
 
+    @skip_if_website
     def test_no_inline_style_from_data(self):
         self._save({'glass_login_headline': 'x" style="color:red', 'glass_login_subtext': "x' onmouseover='1"})
         html = self._page()
@@ -96,6 +101,7 @@ class TestLoginDesigner(HttpCase):
         self.assertNotRegex(body, r'<[^>]+onmouseover')
         self.assertEqual(root_attrs(html)['data-glass-login-design'], 'card')
 
+    @skip_if_website
     def test_signup_and_reset_pages_share_the_layout(self):
         """Any page built on web.login_layout gets the same validated attributes (and no error)."""
         self._save({'glass_login_design': 'side'})
@@ -111,6 +117,7 @@ class TestLoginDesigner(HttpCase):
         self.assertIn('aria-label="Show password"', button)
         self.assertIn('aria-pressed="false"', button)
 
+    @skip_if_website
     def test_picture_background_without_picture_falls_back(self):
         self._save({'glass_login_bg': 'picture'})
         attrs = root_attrs(self._page())
@@ -119,6 +126,7 @@ class TestLoginDesigner(HttpCase):
 
     # ---- public background route -------------------------------------------
 
+    @skip_if_website
     def test_background_route(self):
         url = '/web/glass/login_background'
         # 404 until picture + stored picture
@@ -170,6 +178,7 @@ class TestLoginDesigner(HttpCase):
         response = self.url_open('/web/glass/login_background')
         self.assertEqual(response.status_code, 404)
 
+    @skip_if_website
     def test_public_login_does_not_leak_company_data(self):
         self.company.sudo().write({'email': 'secret-mail@example.com', 'phone': '+1 555 0199', 'street': 'Hidden Street 9'})
         self._save({'glass_login_bg_image': png_b64()})
@@ -194,6 +203,7 @@ class TestLoginDesigner(HttpCase):
 
     # ---- preview ----------------------------------------------------------
 
+    @skip_if_website
     def test_preview_is_for_administrators_only(self):
         self._save({'glass_login_design': 'side', 'glass_login_headline': 'Saved headline'})
         url = '/web/login?glass_preview=1'
@@ -216,6 +226,7 @@ class TestLoginDesigner(HttpCase):
         self.assertEqual(response.headers['Cache-Control'], 'no-store')
         self.assertEqual(response.headers['X-Frame-Options'], 'SAMEORIGIN')
 
+    @skip_if_website
     def test_preview_shows_the_company_anonymous_visitors_get(self):
         other = self.env['res.company'].create({'name': 'Preview Other Co'})
         self.admin.company_ids = [(4, other.id)]
@@ -228,6 +239,7 @@ class TestLoginDesigner(HttpCase):
         self.assertIn('Default company headline', html)
         self.assertNotIn('Other company headline', html)
 
+    @skip_if_website
     def test_preview_never_reads_values_from_the_url(self):
         self._save({'glass_login_design': 'card', 'glass_login_headline': 'Saved headline'})
         self.authenticate('admin', 'admin')

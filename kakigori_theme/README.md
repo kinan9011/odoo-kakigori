@@ -82,11 +82,13 @@ previews load when first used. Cold first paint is about 130 ms later than plain
 
 ## Tests
 
-574 tests across the Kakigori and MuK modules (Python and HOOT), 0 failed. Run them in a fresh database:
+523 Odoo tests across `kakigori_theme` and `kakigori_theme_ai`, 0 failed. They include two HOOT browser suites with 305 JavaScript tests (Chrome is needed; without it they are skipped). Run them in a fresh database:
 
 ```sh
-odoo -d kakigori_test -i kakigori_theme,kakigori_theme_ai --test-enable --stop-after-init
+odoo -d kakigori_test -i account,kakigori_theme,kakigori_theme_ai --test-enable --test-tags /kakigori_theme,/kakigori_theme_ai --stop-after-init
 ```
+
+CI (`.github/workflows/tests.yml`, locally `ci/run-tests.sh <base|website>`) runs this on a base database and on one with `website`, and prints the counts in the job summary. With `website` installed 21 login-page tests are skipped, because `website` replaces the login layout.
 
 The contrast report runs without Odoo: `python3 kakigori_theme/tests/contrast.py`.
 

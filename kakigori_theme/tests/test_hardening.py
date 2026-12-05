@@ -28,6 +28,7 @@ from odoo.addons.kakigori_theme.tools import glass_check_image
 
 from . import contrast
 from .test_upload import b64, make_image
+from .common import skip_if_website
 
 MODULE = Path(__file__).parents[1]
 DASHBOARD_QUERY_BUDGET = 20  # measured: 16 on an empty database (the W10 estimate was 19-22)
@@ -434,6 +435,7 @@ class TestPicturePublicRoutes(HttpCase):
         self.env.flush_all()
         self.assertEqual(self.url_open('/web/glass/pwa/icon').status_code, 404)
 
+    @skip_if_website
     def test_version_follows_the_picture_bytes_only(self):
         self._save({'glass_login_bg_image': b64(make_image('PNG')), 'glass_login_bg': 'picture'})
         first = re.search(r'/web/glass/login_background\?v=([^"&]+)', self.url_open('/web/login').text).group(1)

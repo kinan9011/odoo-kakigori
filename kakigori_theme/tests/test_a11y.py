@@ -5,6 +5,7 @@ from pathlib import Path
 
 from odoo.tests import tagged
 from odoo.tests.common import BaseCase, HttpCase, new_test_user
+from .common import skip_if_website
 
 SRC = Path(__file__).parents[1] / 'static/src'
 TEMPLATES = Path(__file__).parents[1] / 'templates'
@@ -80,6 +81,7 @@ class TestGlassA11yDocument(HttpCase):
         card = html[html.index('oe_login_form'):]
         self.assertNotRegex(card, r'tabindex="[1-9]')
 
+    @skip_if_website
     def test_login_has_the_skip_link_target(self):
         html = self.url_open('/web/login').text
         self.assertRegex(html, r'<div[^>]*\bid="wrap"[^>]*class="container|<div[^>]*class="container[^"]*"[^>]*\bid="wrap"')

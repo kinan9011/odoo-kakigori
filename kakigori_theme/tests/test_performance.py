@@ -14,6 +14,7 @@ from odoo.addons.kakigori_theme.models.res_company import (
     FONT_PRELOAD_URL,
     glass_font_preload,
 )
+from .common import skip_if_website
 
 MODULE = Path(__file__).resolve().parents[1]
 SRC = MODULE / 'static/src'
@@ -151,6 +152,7 @@ class TestGlassFontPreload(HttpCase):
             self.assertNotRegex(tags[0], r'href="(?:https?:)?//')
             self.assertEqual(self.url_open(re.search(r'href="([^"]+)"', tags[0]).group(1)).status_code, 200)
 
+    @skip_if_website
     def test_login_head_preloads_the_chosen_family_for_the_public(self):
         self.env.company.glass_font_family = 'manrope'
         self.env.flush_all()

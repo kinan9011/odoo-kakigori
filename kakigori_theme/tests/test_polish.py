@@ -8,6 +8,7 @@ from odoo.tests import tagged
 from odoo.tests.common import HttpCase, TransactionCase
 
 from odoo.addons.kakigori_theme.models.res_company import GLASS_FIELDS, GLASS_IMAGE_FIELDS
+from .common import skip_if_website
 
 MODULE = Path(__file__).parents[1]
 AI_MODULE = MODULE.parent / 'kakigori_theme_ai'
@@ -163,6 +164,7 @@ class TestGlassLoginRefinement(HttpCase):
         self.assertIn('data-glass-busy', html)
         self.assertRegex(html, r'data-glass-label="busy"[^>]*>Signing in…<')
 
+    @skip_if_website
     def test_the_tab_title_names_the_company_or_the_brand(self):
         company = self.env.company
         company.write({'name': 'Acme <Polish> & Sons'})

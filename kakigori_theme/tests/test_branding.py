@@ -15,6 +15,7 @@ from odoo.addons.kakigori_theme.models.res_company import (
     GLASS_DEFAULTS,
     GLASS_TEXT_FIELDS,
 )
+from .common import skip_if_website
 
 PAYLOADS = (
     '<script>alert(1)</script>',
@@ -231,6 +232,7 @@ class TestBrandingRendering(HttpCase):
 
     # ---- stored XSS matrix -------------------------------------------------
 
+    @skip_if_website
     def test_payloads_render_as_inert_text_on_the_login_page(self):
         for payload in PAYLOADS:
             with self.subTest(payload=payload):
@@ -269,6 +271,7 @@ class TestBrandingRendering(HttpCase):
 
     # ---- debranding switches ----------------------------------------------
 
+    @skip_if_website
     def test_login_powered_by_and_database_link(self):
         base = self._login_html()
         self.assertIn('utm_medium=auth', base)
@@ -300,6 +303,7 @@ class TestBrandingRendering(HttpCase):
         self.assertIn('oe_login_form', html)
         self.assertIn('name="csrf_token"', html)
 
+    @skip_if_website
     def test_title_switch(self):
         """W14 (BL-096): the tab title names the company instead of "Odoo"; the brand replaces it while the switch is on."""
         html = self._login_html()
@@ -313,6 +317,7 @@ class TestBrandingRendering(HttpCase):
         self._save({'glass_debrand': False})
         self.assertEqual(title_of(self._login_html()), self.company.name)
 
+    @skip_if_website
     def test_brand_is_shown_next_to_the_logo_only_when_debranded(self):
         self._save({'glass_brand_name': 'Acme', 'glass_debrand': False})
         self.assertNotIn('o_glass_login_brand', self._login_html())

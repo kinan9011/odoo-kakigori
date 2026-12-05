@@ -5,6 +5,7 @@ from pathlib import Path
 
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase, TransactionCase
+from .common import skip_if_website
 
 MODULE = Path(__file__).parents[1]
 VIEWS = MODULE / 'static/src/webclient/views'
@@ -157,6 +158,7 @@ class TestGlassLogin(HttpCase):
         self.assertEqual(response.status_code, 200)
         return response.text
 
+    @skip_if_website
     def test_login_template_reads_only_validated_values(self):
         html = self._login_page()
         root = re.search(r'<html[^>]*>', html).group(0)
@@ -186,6 +188,7 @@ class TestGlassLogin(HttpCase):
         self.assertTrue(views)
         self.assertFalse(views.filtered(lambda view: view.priority > 20), views.mapped('key'))
 
+    @skip_if_website
     def test_login_stylesheet_is_scoped_and_local(self):
         html = self._login_page()
         hrefs = [h for h in re.findall(r'href="([^"]+\.css[^"]*)"', html) if 'assets_frontend' in h]
