@@ -133,7 +133,7 @@ class TestGlassListing(TransactionCase):
         text = ' '.join(page('theme').text)
         facts = page('theme')
         self.assertGreaterEqual(len([s for s, _ in facts.images if s.startswith('screenshot_')]), 20)
-        for needle in ('Requirements and compatibility', 'Languages: en, de', 'Support', 'Optional: Kakigori Glass Theme AI',
+        for needle in ('Requirements and compatibility', 'Languages: en, de, fr, es, nl, it, pt_BR, ar (', 'Support', 'Optional: Kakigori Glass Theme AI',
                        'Community', 'list_db = False', 'off by default', 'Odoo 19.0', '3 variants', '16 accent', '16 bundled fonts'):
             self.assertIn(needle, text)
         self.assertIn('needs MuK AI Assistant', text)
@@ -223,7 +223,7 @@ class TestGlassListing(TransactionCase):
             self.assertNotRegex(index, r'you need to:\n\n(?!1\.)')
             self.assertIn('1. ', index)
             self.assertIn('4. Search for', index)
-            self.assertIn('Languages: en, de', index)
+            self.assertIn('Languages: en, de, fr, es, nl, it, pt_BR, ar (', index)
             self.assertNotIn('the design is adjusted accordingly', index)
             changelog = (root / 'doc/changelog.rst').read_text()
             self.assertNotIn('Unreleased', changelog)

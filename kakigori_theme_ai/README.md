@@ -10,7 +10,7 @@ installing this add-on adds AI to the backend on top of **MuK AI Assistant** (`m
 - Odoo 19.0 **Community**, **Kakigori Glass Theme** and **MuK AI Assistant** (`muk_ai`).
 - An **AI provider and API key** from a third party (for example OpenAI, Anthropic or Google). It is a paid service that you buy
   separately and it is not part of this add-on.
-- Kakigori works fully without this add-on. Languages: en, de, fr, es, nl (fr, es and nl are machine-assisted and need a native-speaker review). License LGPL-3; the add-on contains no third-party code, fonts or images.
+- Kakigori works fully without this add-on. Languages: en, de, fr, es, nl, it, pt_BR, ar (all but en and de are machine-assisted and need a native-speaker review; Arabic: layout not yet checked right-to-left). License LGPL-3; the add-on contains no third-party code, fonts or images.
 
 ## What it adds
 

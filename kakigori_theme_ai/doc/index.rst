@@ -9,8 +9,8 @@ chatter and a reply draft in Discuss. The theme itself does not depend on it.
 
 Requirements: Odoo 19.0 Community, Kakigori Glass Theme, MuK AI Assistant and an
 AI provider with your own API key (a paid third-party service, not included).
-Languages: en, de, fr, es, nl (fr, es and nl are machine-assisted and need a native-speaker
-review before release).
+Languages: en, de, fr, es, nl, it, pt_BR, ar (all but en and de are machine-assisted and need a
+native-speaker review before release; Arabic: layout not yet checked right-to-left).
 
 Installation
 ============

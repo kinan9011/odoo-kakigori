@@ -11,6 +11,7 @@ from odoo.addons.kakigori_theme.tests.test_i18n import LANGUAGES, check_catalog,
 from odoo.addons.kakigori_theme_ai.tools import DomainError, validate_domain
 
 MODULE = Path(__file__).parents[1]
+LANGUAGE_LIST = 'Languages: en, de, fr, es, nl, it, pt_BR, ar ('
 
 
 @tagged('post_install', '-at_install')
@@ -43,11 +44,11 @@ class TestGlassAIListing(TransactionCase):
         self.assertEqual(self._text_in(caught.exception, 'de_DE'), 'Der Assistent konnte für diese Anfrage keinen Filter erstellen.')
 
     def test_filter_error_is_translated_in_the_new_languages(self):
-        """kakigori#347: fr, es and nl reach the Python message like German does."""
+        """kakigori#347: fr, es, nl, it, pt_BR and ar reach the Python message like German does."""
         term = 'The assistant could not build a filter for this request.'
         with self.assertRaises(DomainError) as caught:
             validate_domain(self.env, 'res.partner', 'not a domain')
-        for lang in ('fr', 'es', 'nl'):
+        for lang in ('fr', 'es', 'nl', 'it', 'pt_BR', 'ar'):
             code = LANGUAGES[lang][0]
             with self.subTest(lang=lang):
                 self.env['res.lang']._activate_lang(code)
@@ -55,6 +56,10 @@ class TestGlassAIListing(TransactionCase):
                 expected = {entry.msgid: entry.msgstr for entry in read(MODULE / f'i18n/{lang}.po')}[term]
                 self.assertNotEqual(expected, term)
                 self.assertEqual(self._text_in(caught.exception, code), expected)
+
+    def test_readme_lists_every_language(self):
+        """kakigori#347: the README names the same languages as the store page (the parenthesis ends the list)."""
+        self.assertIn(LANGUAGE_LIST, (MODULE / 'README.md').read_text())
 
     def test_listing_assets_and_manifest(self):
         root = MODULE / 'static/description'
@@ -69,5 +74,6 @@ class TestGlassAIListing(TransactionCase):
         self.assertLess(text.index('Requirements'), text.index('What it adds'))
         for needle in ('MuK AI Assistant', 'API key', 'third party', 'Odoo 19.0'):
             self.assertIn(needle, text)
+        self.assertIn(LANGUAGE_LIST, text)
         self.assertEqual(len(re.findall(r'<img ', text)), len(re.findall(r'<img [^>]*alt="[^"]{12,}"', text)))
         self.assertNotRegex(text, r'https?://|<script|<style')

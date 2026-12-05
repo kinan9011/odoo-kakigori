@@ -36,7 +36,12 @@ LANGUAGES = {
     'fr': ('fr_FR', 'nplurals=2; plural=(n > 1);'),
     'es': ('es_ES', 'nplurals=2; plural=(n != 1);'),
     'nl': ('nl_NL', 'nplurals=2; plural=(n != 1);'),
+    'it': ('it_IT', 'nplurals=2; plural=(n != 1);'),
+    'pt_BR': ('pt_BR', 'nplurals=2; plural=(n > 1);'),
+    'ar': ('ar_001', 'nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;'),
 }
+# Control, non-breaking, tatweel and bidi characters: invisible in an editor, so a file must never carry them.
+HIDDEN_CHARS = re.compile(r'[\x00-\x08\x0b-\x1f\xa0\u202f\u0640\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]')
 
 
 def check_catalogs(test, folder: Path, module: str):
@@ -73,7 +78,7 @@ def check_catalog(test, pot_path: Path, po_path: Path, module: str):
             for char in '<>':
                 if char not in entry.msgid:
                     test.assertNotIn(char, entry.msgstr, 'a translation must not add markup')
-            test.assertFalse(re.search(r'[\x00-\x08\x0b-\x1f\xa0 ]', entry.msgstr), 'control or non-breaking space')
+            test.assertFalse(HIDDEN_CHARS.search(entry.msgstr), 'control, bidi or non-breaking character')
             test.assertIn(f'module: {module}', entry.comment)
     return pot, po
 
@@ -126,9 +131,18 @@ class TestGlassI18n(TransactionCase):
         self.assertCountEqual(check_catalogs(self, MODULE / 'i18n', 'kakigori_theme'), LANGUAGES)
         self.assertCountEqual(check_catalogs(self, MODULE.parent / 'kakigori_theme_ai/i18n', 'kakigori_theme_ai'), LANGUAGES)
 
+    def test_plural_forms_are_valid_and_use_every_form(self):
+        """kakigori#347: each Plural-Forms rule compiles and gives every form of nplurals (the Arabic rule has six)."""
+        import gettext
+        for lang, (_odoo_lang, header) in LANGUAGES.items():
+            with self.subTest(lang=lang):
+                count, expression = re.fullmatch(r'nplurals=(\d+); plural=(.+);', header).groups()
+                rule = gettext.c2py(expression)
+                self.assertEqual({rule(n) for n in range(1001)}, set(range(int(count))))
+
     def test_new_languages_reach_labels_messages_and_login_texts(self):
-        """kakigori#347: fr, es and nl load like German: a field label, a Python message and a template term."""
-        for lang in ('fr', 'es', 'nl'):
+        """kakigori#347: fr, es, nl, it, pt_BR and ar load like German: a field label, a Python message and a template term."""
+        for lang in ('fr', 'es', 'nl', 'it', 'pt_BR', 'ar'):
             code = LANGUAGES[lang][0]
             with self.subTest(lang=lang):
                 self.env['res.lang']._activate_lang(code)

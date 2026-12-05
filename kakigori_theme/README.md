@@ -11,7 +11,7 @@ theme drawer; nothing is loaded from outside your server.
 | Odoo | 19.0 Community (`web_enterprise` is excluded) |
 | Depends | `muk_web_theme`, `muk_web_appsbar`, `mail` (and `auth_signup`, installed with `mail`) |
 | Optional | `kakigori_theme_ai`: AI search, chatter summary and reply drafts on MuK AI Assistant |
-| Languages | en (source), de, fr, es, nl (fr, es and nl: machine-assisted, see Translations) |
+| Languages | en (source), de, fr, es, nl, it, pt_BR, ar (all but en and de: machine-assisted, see Translations) |
 | License | LGPL-3. Bundled fonts: SIL OFL 1.1 (`THIRD-PARTY.md`) |
 
 ## What you get
@@ -53,14 +53,15 @@ block in Settings. Options are saved **per company**. Every user can choose dark
 
 ## Translations
 
-`i18n/` holds the template (`kakigori_theme.pot`) and one file per language: `de`, `fr`, `es` and `nl`. German is reviewed. French,
-Spanish and Dutch are **machine-assisted translations and need a native-speaker review before release**; each file says so in its
-first line. Odoo loads `i18n/<code>.po` of an installed module on its own, so there is nothing to register.
+`i18n/` holds the template (`kakigori_theme.pot`) and one file per language: `de`, `fr`, `es`, `nl`, `it`, `pt_BR` and `ar`. German is
+reviewed. French, Spanish, Dutch, Italian, Brazilian Portuguese and Arabic are **machine-assisted translations and need a
+native-speaker review before release**; each file says so in its first line. Arabic is translated but the layout has not been checked
+right-to-left. Odoo loads `i18n/<code>.po` of an installed module on its own, so there is nothing to register.
 
 To add a language: copy `kakigori_theme.pot` to `i18n/<code>.po` (`kakigori_theme_ai` has its own `i18n/`), set `Language`,
 `Language-Team` and `Plural-Forms` in the header, translate every term, then add the code with its Odoo language and `Plural-Forms`
 to `LANGUAGES` in `tests/test_i18n.py`. The tests fail for a file that is not in that list, a missing term, a changed
-placeholder or a wrong `Language`.
+placeholder, a wrong `Language` or `Plural-Forms`, or a hidden control or direction character.
 
 ## Security
 
