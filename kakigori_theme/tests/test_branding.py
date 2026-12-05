@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import re
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from markupsafe import escape
 
@@ -16,6 +18,8 @@ from odoo.addons.kakigori_theme.models.res_company import (
     GLASS_TEXT_FIELDS,
 )
 from .common import skip_if_website
+
+RES_COMPANY = 'odoo.addons.kakigori_theme.models.res_company'
 
 PAYLOADS = (
     '<script>alert(1)</script>',
@@ -220,6 +224,29 @@ class TestBrandingValidation(TransactionCase):
         flat = repr(values)
         for secret in ('secret@example.com', '555 0100', 'Secret St'):
             self.assertNotIn(secret, flat)
+
+    def test_login_brand_is_the_brand_helper_for_every_viewer_and_never_stale(self):
+        """kakigori#334: one fallback (brand, else company name) behind the login page and the preview.
+
+        The fake request makes ``glass_request_memo`` store for real: a change between two calls, or another company,
+        must never be answered from the first call's memo.
+        """
+        other = self.env['res.company'].create({'name': 'Brand Other'})
+        with patch(f'{RES_COMPANY}.request', SimpleNamespace()):
+            for company in (self.company, other):
+                company.sudo().write({'glass_brand_name': 'Acme'})
+            for viewer in (None, self.portal):  # the real page (public) and the designer preview run as other users
+                for company in (self.company, other):
+                    shown = company.with_user(viewer) if viewer else company
+                    self.assertEqual(shown._glass_login_values()['brand'], 'Acme')
+                    self.assertEqual(shown.sudo()._glass_brand(), 'Acme')
+            self.company.sudo().write({'glass_brand_name': 'Changed'})
+            self.assertEqual(self.company._glass_login_values()['brand'], 'Changed')
+            self.assertEqual(other._glass_login_values()['brand'], 'Acme', 'the memo is not shared across companies')
+            other.sudo().write({'glass_brand_name': ''})
+            values = other._glass_login_values()
+            self.assertEqual((values['brand'], other.sudo()._glass_brand()), ('Brand Other', 'Brand Other'))
+            self.assertEqual(self.company._glass_login_values()['brand'], 'Changed')
 
 
 @tagged('post_install', '-at_install')

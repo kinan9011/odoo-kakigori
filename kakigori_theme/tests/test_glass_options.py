@@ -74,6 +74,25 @@ class TestGlassOptions(TransactionCase):
         for name, value in GLASS_PRESETS['clear'].items():
             self.assertEqual(GLASS_DEFAULTS[name], value)
 
+    def test_every_glass_field_default_comes_from_glass_defaults(self):
+        """kakigori#334: no field repeats its default as a literal; a field without a default has an empty design value."""
+        company = self.env['res.company']
+        given = company.default_get(list(GLASS_FIELDS))
+        for name in GLASS_FIELDS:
+            with self.subTest(name=name):
+                if name in given:
+                    self.assertEqual(given[name], GLASS_DEFAULTS[name])
+                    self.assertIs(type(given[name]), type(GLASS_DEFAULTS[name]))
+                else:
+                    self.assertFalse(GLASS_DEFAULTS[name])
+
+    def test_picture_constraint_checks_exactly_the_picture_names(self):
+        """kakigori#334: the favicon has its own constraint, so the shared list never carries it."""
+        names = self.env['res.company']._glass_picture_names()
+        self.assertNotIn('favicon', names)
+        self.assertEqual(set(names), set(self.env['res.company']._check_glass_images._constrains))
+        self.assertEqual(len(names), len(set(names)))
+
     def test_accent_table_equals_scss_copy(self):
         text = SCSS.read_text()
         block = re.search(r'\$glass-accent-templates:\s*\((.*?)\n\);', text, re.S).group(1)

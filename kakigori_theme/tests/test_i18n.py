@@ -112,6 +112,26 @@ class TestGlassI18n(TransactionCase):
             self.assertEqual(tools._pwa_slot_label(self.env, slot), english)
             self.assertEqual(tools._pwa_slot_label(env_de, slot), self.de[english])
 
+    def test_pwa_slot_rules_hold_no_label_and_every_slot_has_a_translated_one(self):
+        """kakigori#334: the slot name lives in ``_pwa_slot_label`` only (literals the extractor sees), not twice."""
+        for slot, rule in tools.PWA_IMAGE_RULES.items():
+            with self.subTest(slot=slot):
+                self.assertEqual(set(rule), {'formats', 'stored', 'size'})
+                self.assertIn(tools._pwa_slot_label(self.env, slot), self.de)
+
+    def test_python_files_translate_through_the_env_and_keep_their_terms(self):
+        """kakigori#334: one convention (``self.env._``, the language of the env in hand) and the same extracted terms."""
+        from babel.messages.extract import extract
+        template = {entry.msgid for entry in read(MODULE / 'i18n/kakigori_theme.pot')}
+        for path in (MODULE / 'tools.py', MODULE / 'models/res_company.py'):
+            with self.subTest(file=path.name):
+                self.assertIsNone(re.search(r'(?<![\w.])_\(', path.read_text()), 'bare _( found')
+                with open(path, 'rb') as handle:
+                    terms = {message[1] if isinstance(message[1], str) else message[1][0]
+                             for message in extract('python', handle, keywords={'_': None, '_lt': None})}
+                self.assertGreaterEqual(len(terms), 10)
+                self.assertLessEqual(terms, template)
+
     def test_validation_errors_use_translated_field_labels(self):
         """kakigori#311: the field label inside an error comes from the user's language, not the English source."""
         company = self.company.sudo().with_context(lang='de_DE')

@@ -4,7 +4,7 @@ import base64
 import hashlib
 import re
 
-from odoo import _, api, fields, models, tools
+from odoo import api, fields, models, tools
 from odoo.exceptions import AccessError, ValidationError
 from odoo.http import request
 from odoo.tools import file_open
@@ -301,7 +301,8 @@ GLASS_DEFAULTS = {
     'glass_pwa_display': 'standalone',
 }
 
-# Design ``PRESETS``: the option bundle a variant selects (used by the W5 settings UI).
+# Design ``PRESETS``: the option bundle a variant selects. ``PRESETS`` in ``drawer/options.js`` is a copy;
+# ``tests/test_save_options.py`` asserts both are equal.
 GLASS_PRESETS = {
     'clear': {
         'glass_menu': 'sidebar',
@@ -536,49 +537,49 @@ class ResCompany(models.Model):
     glass_debrand_title = fields.Boolean(
         string='Remove Odoo from the tab title',
         help='Replaces "Odoo" in the browser tab title and icon with the brand name.',
-        default=True,
+        default=GLASS_DEFAULTS['glass_debrand_title'],
         groups='base.group_system',
     )
 
     glass_debrand_powered = fields.Boolean(
         string='Remove "Powered by Odoo"',
         help='Hides "Powered by Odoo" on the login, portal and website pages.',
-        default=True,
+        default=GLASS_DEFAULTS['glass_debrand_powered'],
         groups='base.group_system',
     )
 
     glass_debrand_email = fields.Boolean(
         string='Remove "Powered by Odoo" in emails',
         help='Hides "Powered by Odoo" in the footer of outgoing emails.',
-        default=True,
+        default=GLASS_DEFAULTS['glass_debrand_email'],
         groups='base.group_system',
     )
 
     glass_debrand_menu = fields.Boolean(
         string='Remove Odoo links from menus',
         help='Hides Odoo links (documentation, support, account) in the user menu and apps.',
-        default=True,
+        default=GLASS_DEFAULTS['glass_debrand_menu'],
         groups='base.group_system',
     )
 
     glass_debrand_errors = fields.Boolean(
         string='Remove Odoo from error titles',
         help='Replaces "Odoo" in error and warning dialog titles with the brand name.',
-        default=True,
+        default=GLASS_DEFAULTS['glass_debrand_errors'],
         groups='base.group_system',
     )
 
     glass_debrand_upgrade = fields.Boolean(
         string='Remove upgrade prompts',
         help='Hides Enterprise upgrade prompts.',
-        default=True,
+        default=GLASS_DEFAULTS['glass_debrand_upgrade'],
         groups='base.group_system',
     )
 
     glass_debrand_db = fields.Boolean(
         string='Hide "Manage databases"',
         help='Hides the "Manage Databases" link on the login page. Set list_db = False in the server configuration to really disable the database manager.',
-        default=True,
+        default=GLASS_DEFAULTS['glass_debrand_db'],
         groups='base.group_system',
     )
 
@@ -778,18 +779,18 @@ class ResCompany(models.Model):
             for name, selection in GLASS_SELECTIONS.items():
                 if company[name] not in {key for key, _label in selection}:
                     raise ValidationError(
-                        _('Invalid value for %s.', company._glass_label(name))
+                        self.env._('Invalid value for %s.', company._glass_label(name))
                     )
             low, high = GLASS_FONT_SIZE_RANGE
             if not low <= company.glass_font_size <= high:
                 raise ValidationError(
-                    _('The glass font size must be between %s and %s.', low, high)
+                    self.env._('The glass font size must be between %s and %s.', low, high)
                 )
             for name in GLASS_HEX_FIELDS:
                 value = company[name]
                 if value and not self._glass_is_hex(value):
                     raise ValidationError(
-                        _(
+                        self.env._(
                             '%s must be a hex color such as #2f5bd3.',
                             company._glass_label(name),
                         )
@@ -797,7 +798,7 @@ class ResCompany(models.Model):
             for name in GLASS_PWA_COLOR_FIELDS:
                 if not self._glass_is_pwa_color(company[name]):
                     raise ValidationError(
-                        _('%s must be a hex color such as #2f5bd3.', company._glass_label(name))
+                        self.env._('%s must be a hex color such as #2f5bd3.', company._glass_label(name))
                     )
             for name in (*GLASS_TEXT_FIELDS, *GLASS_URL_FIELDS):
                 if error := self._glass_text_error(name, company[name]):
@@ -810,7 +811,7 @@ class ResCompany(models.Model):
 
     @api.model
     def _glass_picture_names(self) -> list[str]:
-        return ['glass_login_bg_image', 'favicon', *(f'glass_pwa_{slot}' for slot in PWA_IMAGE_RULES)]
+        return ['glass_login_bg_image', *(f'glass_pwa_{slot}' for slot in PWA_IMAGE_RULES)]
 
     def _glass_picture_attachments(self, names):
         """Return the attachments that store the picture fields ``names`` of these companies, without reading content.
@@ -839,7 +840,7 @@ class ResCompany(models.Model):
     @api.constrains('glass_login_bg_image', *(f'glass_pwa_{slot}' for slot in PWA_IMAGE_RULES))
     def _check_glass_images(self) -> None:
         """Whatever the write path (drawer, settings form, import, RPC, SQL), stored pictures are raster only and capped."""
-        self._glass_check_pictures([name for name in self._glass_picture_names() if name != 'favicon'])
+        self._glass_check_pictures(self._glass_picture_names())
 
     @api.constrains('favicon')
     def _check_glass_favicon(self) -> None:
@@ -857,11 +858,11 @@ class ResCompany(models.Model):
             for name in names:
                 if sizes.get((company.id, name), 0) > MAX_IMAGE_BYTES:
                     raise ValidationError(
-                        _('%(name)s is too large (maximum %(size)s MB).', name=company._glass_label(name), size=MAX_IMAGE_BYTES // (1024 * 1024))
+                        self.env._('%(name)s is too large (maximum %(size)s MB).', name=company._glass_label(name), size=MAX_IMAGE_BYTES // (1024 * 1024))
                     )
             for name, allowed, formats in (
-                ('glass_login_bg_image', {'PNG', 'JPEG'}, _('PNG, JPEG or WEBP')),
-                ('favicon', {'PNG', 'JPEG', 'WEBP', 'ICO', 'GIF'}, _('PNG, JPEG, WEBP, ICO or GIF')),
+                ('glass_login_bg_image', {'PNG', 'JPEG'}, self.env._('PNG, JPEG or WEBP')),
+                ('favicon', {'PNG', 'JPEG', 'WEBP', 'ICO', 'GIF'}, self.env._('PNG, JPEG, WEBP, ICO or GIF')),
             ):
                 value = name in names and company[name]
                 if not value:
@@ -877,7 +878,7 @@ class ResCompany(models.Model):
                     kind = 'GIF'
                 if kind not in allowed:
                     raise ValidationError(
-                        _('%(name)s must be a %(formats)s picture (SVG is not allowed).', name=company._glass_label(name), formats=formats)
+                        self.env._('%(name)s must be a %(formats)s picture (SVG is not allowed).', name=company._glass_label(name), formats=formats)
                     )
             for slot in PWA_IMAGE_RULES:
                 value = f'glass_pwa_{slot}' in names and company[f'glass_pwa_{slot}']
@@ -889,7 +890,7 @@ class ResCompany(models.Model):
                     data = b''
                 if not pwa_image_ok(data, slot):
                     raise ValidationError(
-                        _('%s is not a valid picture for this slot (PNG or JPEG of the required size).', company._glass_label(f'glass_pwa_{slot}'))
+                        self.env._('%s is not a valid picture for this slot (PNG or JPEG of the required size).', company._glass_label(f'glass_pwa_{slot}'))
                     )
 
     # ----------------------------------------------------------
@@ -908,7 +909,7 @@ class ResCompany(models.Model):
         if name in GLASS_IMAGE_FIELDS:
             return glass_check_image(self.env, value)
         label = self._glass_label(name)
-        invalid = ValidationError(_('Invalid value for %s.', label))
+        invalid = ValidationError(self.env._('Invalid value for %s.', label))
         if name in GLASS_SELECTIONS:
             if not isinstance(value, str) or value not in {k for k, _l in GLASS_SELECTIONS[name]}:
                 raise invalid
@@ -921,7 +922,7 @@ class ResCompany(models.Model):
             low, high = GLASS_FONT_SIZE_RANGE
             if type(value) is not int or not low <= value <= high:
                 raise ValidationError(
-                    _('The glass font size must be between %s and %s.', low, high)
+                    self.env._('The glass font size must be between %s and %s.', low, high)
                 )
             return value
         if name in GLASS_HEX_FIELDS:
@@ -929,12 +930,12 @@ class ResCompany(models.Model):
                 return False  # clears the custom accent: the template applies
             if not self._glass_is_hex(value):
                 raise ValidationError(
-                    _('%s must be a hex color such as #2f5bd3.', label)
+                    self.env._('%s must be a hex color such as #2f5bd3.', label)
                 )
             return self._glass_accent(name, value)
         if name in GLASS_PWA_COLOR_FIELDS:
             if not self._glass_is_pwa_color(value):
-                raise ValidationError(_('%s must be a hex color such as #2f5bd3.', label))
+                raise ValidationError(self.env._('%s must be a hex color such as #2f5bd3.', label))
             return value
         if name in GLASS_TEXT_FIELDS:
             if value is False or value is None:
@@ -966,7 +967,7 @@ class ResCompany(models.Model):
         favicon = vals.get('favicon')
         if favicon and not isinstance(favicon, CheckedImage) and len(favicon) > (MAX_IMAGE_BYTES * 4) // 3 + 8:
             # core formats (ICO, GIF) cannot go through the raster pipeline: only the size is capped here
-            raise ValidationError(_('The image is too large (maximum %s MB).', MAX_IMAGE_BYTES // (1024 * 1024)))
+            raise ValidationError(self.env._('The image is too large (maximum %s MB).', MAX_IMAGE_BYTES // (1024 * 1024)))
         return checked
 
     @api.model_create_multi
@@ -997,13 +998,13 @@ class ResCompany(models.Model):
         """
         self.ensure_one()
         if not self.env.user._is_system():
-            raise AccessError(_('Only administrators can change the theme settings.'))
+            raise AccessError(self.env._('Only administrators can change the theme settings.'))
         if self not in self.env.user.company_ids:
-            raise AccessError(_('You can only change the theme of your own companies.'))
+            raise AccessError(self.env._('You can only change the theme of your own companies.'))
         if not isinstance(vals, dict):
-            raise ValidationError(_('The theme settings must be a dictionary.'))
+            raise ValidationError(self.env._('The theme settings must be a dictionary.'))
         if any(not isinstance(key, str) or key not in GLASS_SAVE_KEYS for key in vals):
-            raise ValidationError(_('Unknown theme option.'))
+            raise ValidationError(self.env._('Unknown theme option.'))
         clean = {
             GLASS_IMAGE_FIELDS.get(name, name): self._glass_check_value(name, value)
             for name, value in vals.items()
@@ -1151,7 +1152,7 @@ class ResCompany(models.Model):
         version = self._glass_picture_versions(['glass_login_bg_image']).get('glass_login_bg_image')
         if background == 'picture' and not version:
             background = 'aurora'
-        brand = clean['glass_brand_name'] or company.name or ''
+        brand = self._glass_brand()
         return {
             'variant': clean['glass_variant'],
             'accent': clean['glass_accent_template'],

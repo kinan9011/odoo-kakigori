@@ -201,10 +201,10 @@ def glass_check_image(env, value, max_bytes: int = MAX_IMAGE_BYTES, max_side: in
 # declares ``type: image/png``); ``size`` = ('exact', w, h) or ('square_range', min, max).
 _ANY = {'PNG', 'JPEG', 'WEBP'}
 PWA_IMAGE_RULES = {
-    'icon': {'label': 'Android icon', 'formats': _ANY, 'stored': {'PNG'}, 'size': ('exact', 512, 512)},
-    'icon_maskable': {'label': 'Android adaptive icon', 'formats': {'PNG'}, 'stored': {'PNG'}, 'size': ('exact', 512, 512)},
-    'icon_ios': {'label': 'iPhone and iPad icon', 'formats': _ANY, 'stored': {'PNG', 'JPEG'}, 'size': ('square_range', 180, 1024)},
-    'splash': {'label': 'iPhone start screen', 'formats': _ANY, 'stored': {'PNG', 'JPEG'}, 'size': ('exact', 1170, 2532)},
+    'icon': {'formats': _ANY, 'stored': {'PNG'}, 'size': ('exact', 512, 512)},
+    'icon_maskable': {'formats': {'PNG'}, 'stored': {'PNG'}, 'size': ('exact', 512, 512)},
+    'icon_ios': {'formats': _ANY, 'stored': {'PNG', 'JPEG'}, 'size': ('square_range', 180, 1024)},
+    'splash': {'formats': _ANY, 'stored': {'PNG', 'JPEG'}, 'size': ('exact', 1170, 2532)},
 }
 
 
