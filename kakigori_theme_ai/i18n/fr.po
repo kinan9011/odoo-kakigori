@@ -1,0 +1,807 @@
+# Machine-assisted translation: needs a native-speaker review before release.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260817\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-15 05:48+0000\n"
+"PO-Revision-Date: 2026-11-15 05:48+0000\n"
+"Last-Translator: \n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid "(ready)"
+msgstr "(prêt)"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+msgid "A key is stored."
+msgstr "Une clé est enregistrée."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+msgid "A new key will be stored when you save."
+msgstr "Une nouvelle clé sera enregistrée à l'enregistrement."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+#: code:addons/kakigori_theme_ai/static/src/search_ai.xml:0
+msgid "AI"
+msgstr "IA"
+
+#. module: kakigori_theme_ai
+#: model:ir.model,name:kakigori_theme_ai.model_muk_ai_usage
+msgid "AI Usage"
+msgstr "Utilisation de l'IA"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/systray.js:0
+#: model_terms:ir.ui.view,arch_db:kakigori_theme_ai.view_res_config_settings_theme_drawer_ai
+msgid "AI assistant"
+msgstr "Assistant IA"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+msgid "AI budget used up"
+msgstr "Budget IA épuisé"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_res_company__glass_ai_top
+msgid "AI button in the top bar"
+msgstr "Bouton IA dans la barre supérieure"
+
+#. module: kakigori_theme_ai
+#: model_terms:ir.ui.view,arch_db:kakigori_theme_ai.view_res_config_settings_theme_drawer_ai
+msgid ""
+"AI button, AI search, chatter summaries and reply drafts: which of them are "
+"on, and which MuK AI provider answers."
+msgstr ""
+"Bouton IA, recherche IA, résumés du chatter et brouillons de réponse : "
+"lesquels sont activés et quel fournisseur MuK AI répond."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/discuss_draft.js:0
+msgid "AI draft inserted. Read it and edit it before you send."
+msgstr "Brouillon IA inséré. Lisez-le et modifiez-le avant de l'envoyer."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_res_company__glass_ai_search
+msgid "AI in the search bar"
+msgstr "IA dans la barre de recherche"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+msgid "AI is not set up"
+msgstr "L'IA n'est pas configurée"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+#: code:addons/kakigori_theme_ai/static/src/search_ai.js:0
+msgid "AI is not set up yet. Ask an administrator."
+msgstr "L'IA n'est pas encore configurée. Demandez à un administrateur."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid ""
+"AI is switched on but not active yet: no provider is ready. Choose a "
+"provider and add its key below, then save. People see \"AI is not set up "
+"yet\" until then."
+msgstr ""
+"L'IA est activée mais pas encore active : aucun fournisseur n'est prêt. "
+"Choisissez un fournisseur et ajoutez sa clé ci-dessous, puis enregistrez. "
+"D'ici là, les utilisateurs voient « L'IA n'est pas encore configurée »."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+msgid ""
+"AI is switched on, but no provider is set up yet. Choose a provider and add "
+"its key in the Kakigori theme settings (AI tab) or in MuK AI."
+msgstr ""
+"L'IA est activée, mais aucun fournisseur n'est encore configuré. Choisissez "
+"un fournisseur et ajoutez sa clé dans les paramètres du thème Kakigori "
+"(onglet IA) ou dans MuK AI."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/discuss_draft.js:0
+msgid "AI reply draft"
+msgstr "Brouillon de réponse IA"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/search_ai.js:0
+#: code:addons/kakigori_theme_ai/static/src/search_ai.xml:0
+msgid "AI search"
+msgstr "Recherche IA"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+msgid "AI summary"
+msgstr "Résumé IA"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.xml:0
+msgid "AI-generated"
+msgstr "Généré par IA"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid "API key"
+msgstr "Clé API"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.xml:0
+msgid "Add as internal note"
+msgstr "Ajouter comme note interne"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,help:kakigori_theme_ai.field_res_company__glass_ai_chatter
+msgid ""
+"Adds a Summarize button to the chatter. It sends the record messages to the "
+"AI provider."
+msgstr ""
+"Ajoute un bouton Résumer au chatter. Il envoie les messages de "
+"l'enregistrement au fournisseur d'IA."
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,help:kakigori_theme_ai.field_res_company__glass_ai_discuss
+msgid ""
+"Adds a button to Discuss that suggests a reply the person can edit before "
+"sending."
+msgstr ""
+"Ajoute à Discussion un bouton qui propose une réponse que l'utilisateur peut"
+" modifier avant de l'envoyer."
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,help:kakigori_theme_ai.field_res_company__glass_ai_top
+msgid ""
+"Adds an AI button to the top bar. Hidden while MuK AI shows its own button."
+msgstr ""
+"Ajoute un bouton IA à la barre supérieure. Masqué tant que MuK AI affiche "
+"son propre bouton."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields.selection,name:kakigori_theme_ai.selection__glass_ai_call__feature__summary
+msgid "Chatter summary"
+msgstr "Résumé du chatter"
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/res_company.py:0
+msgid "Choose a provider before entering an API key."
+msgstr "Choisissez un fournisseur avant de saisir une clé API."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+msgid "Choose a provider."
+msgstr "Choisissez un fournisseur."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/res_company.py:0
+msgid "Choose one of the available providers."
+msgstr "Choisissez l'un des fournisseurs disponibles."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.xml:0
+msgid "Close"
+msgstr "Fermer"
+
+#. module: kakigori_theme_ai
+#: model:ir.model,name:kakigori_theme_ai.model_res_company
+msgid "Companies"
+msgstr "Entreprises"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__company_id
+msgid "Company"
+msgstr "Entreprise"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.js:0
+msgid "Copied to the clipboard."
+msgstr "Copié dans le presse-papiers."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.xml:0
+msgid "Copy"
+msgstr "Copier"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+msgid "Describe a filter in plain words; AI builds the filter."
+msgstr "Décrivez un filtre avec des mots simples ; l'IA crée le filtre."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "Describe what you are looking for."
+msgstr "Décrivez ce que vous cherchez."
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields.selection,name:kakigori_theme_ai.selection__glass_ai_call__feature__draft
+msgid "Discuss reply draft"
+msgstr "Brouillon de réponse dans Discussion"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai__display_name
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__display_name
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_muk_ai_usage__display_name
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_res_company__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields.selection,name:kakigori_theme_ai.selection__glass_ai_call__status__ok
+msgid "Done"
+msgstr "Terminé"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/discuss_draft.js:0
+msgid "Draft a reply with AI"
+msgstr "Rédiger une réponse avec l'IA"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_res_company__glass_ai_discuss
+msgid "Draft replies in Discuss"
+msgstr "Rédiger des réponses dans Discussion"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields.selection,name:kakigori_theme_ai.selection__glass_ai_call__status__error
+msgid "Failed"
+msgstr "Échec"
+
+#. module: kakigori_theme_ai
+#: model_terms:ir.ui.view,arch_db:kakigori_theme_ai.view_glass_ai_call_search
+msgid "Failed or rate limited"
+msgstr "Échec ou limité"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__feature
+#: model_terms:ir.ui.view,arch_db:kakigori_theme_ai.view_glass_ai_call_search
+msgid "Feature"
+msgstr "Fonctionnalité"
+
+#. module: kakigori_theme_ai
+#: model:ir.model,name:kakigori_theme_ai.model_glass_ai
+msgid "Kakigori AI"
+msgstr "Kakigori AI"
+
+#. module: kakigori_theme_ai
+#: model:ir.model,name:kakigori_theme_ai.model_glass_ai_call
+msgid "Kakigori AI Call"
+msgstr "Appel IA Kakigori"
+
+#. module: kakigori_theme_ai
+#: model:ir.actions.act_window,name:kakigori_theme_ai.action_glass_ai_call
+#: model:ir.ui.menu,name:kakigori_theme_ai.menu_glass_ai_call
+msgid "Kakigori AI Calls"
+msgstr "Appels IA Kakigori"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai__id
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__id
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_muk_ai_usage__id
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_res_company__id
+msgid "ID"
+msgstr "ID"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__input_tokens
+msgid "Input Tokens"
+msgstr "Jetons d'entrée"
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "Invalid conversation."
+msgstr "Conversation non valide."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/res_company.py:0
+msgid "Invalid value for %s."
+msgstr "Valeur non valide pour %s."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid "Keep the stored key"
+msgstr "Conserver la clé enregistrée"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,help:kakigori_theme_ai.field_res_company__glass_ai_search
+msgid "Lets people describe a filter in plain words."
+msgstr "Permet aux utilisateurs de décrire un filtre avec des mots simples."
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__model_name
+msgid "Model"
+msgstr "Modèle"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields.selection,name:kakigori_theme_ai.selection__glass_ai_call__feature__search
+msgid "Natural language search"
+msgstr "Recherche en langage naturel"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+msgid "No key needed."
+msgstr "Aucune clé nécessaire."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+msgid "No key stored yet."
+msgstr "Aucune clé enregistrée pour l'instant."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid "No provider is available. Add one in MuK AI first."
+msgstr ""
+"Aucun fournisseur n'est disponible. Ajoutez-en d'abord un dans MuK AI."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/res_company.py:0
+msgid "Only administrators can change the theme settings."
+msgstr "Seuls les administrateurs peuvent modifier les paramètres du thème."
+
+#. module: kakigori_theme_ai
+#: model_terms:ir.ui.view,arch_db:kakigori_theme_ai.view_res_config_settings_theme_drawer_ai
+msgid "Open AI settings"
+msgstr "Ouvrir les paramètres IA"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+msgid "Open MuK AI"
+msgstr "Ouvrir MuK AI"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+msgid ""
+"Opens the AI assistant from anywhere. Hidden while MuK AI shows its own "
+"button."
+msgstr ""
+"Ouvre l'assistant IA depuis n'importe où. Masqué tant que MuK AI affiche son"
+" propre bouton."
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__output_tokens
+msgid "Output Tokens"
+msgstr "Jetons de sortie"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid "Paste a new key to replace the stored one"
+msgstr "Collez une nouvelle clé pour remplacer celle qui est enregistrée"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields.selection,name:kakigori_theme_ai.selection__glass_ai_call__status__pending
+msgid "Pending"
+msgstr "En attente"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+msgid "Please wait"
+msgstr "Veuillez patienter"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__provider
+msgid "Provider"
+msgstr "Fournisseur"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields.selection,name:kakigori_theme_ai.selection__glass_ai_call__status__limited
+msgid "Rate limited"
+msgstr "Limité"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields.selection,name:kakigori_theme_ai.selection__glass_ai_call__status__refused
+msgid "Refused"
+msgstr "Refusé"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.xml:0
+msgid "Regenerate"
+msgstr "Régénérer"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid "Remove the stored key"
+msgstr "Supprimer la clé enregistrée"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.js:0
+msgid "Retry"
+msgstr "Réessayer"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.js:0
+msgid "Retry in %s s"
+msgstr "Réessayer dans %s s"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+msgid "Send the messages to the AI provider?"
+msgstr "Envoyer les messages au fournisseur d'IA ?"
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__status
+msgid "Status"
+msgstr "Statut"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.xml:0
+msgid "Stop"
+msgstr "Arrêter"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.js:0
+msgid "Stopped. The request may still finish on the server."
+msgstr "Arrêté. La requête peut encore se terminer sur le serveur."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+msgid "Suggests a reply you can edit before sending."
+msgstr "Propose une réponse que vous pouvez modifier avant de l'envoyer."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.xml:0
+msgid "Summarize"
+msgstr "Résumer"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_res_company__glass_ai_chatter
+msgid "Summarize in the chatter"
+msgstr "Résumer dans le chatter"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+msgid ""
+"Summarize sends the record messages to the AI provider. Off by default."
+msgstr ""
+"Résumer envoie les messages de l'enregistrement au fournisseur d'IA. "
+"Désactivé par défaut."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+msgid ""
+"Summarize sends up to the last %(messages)s messages (%(chars)s characters) "
+"of this record that you can read to the AI provider your administrator set "
+"up. The theme stores nothing, and the call is logged without its content."
+msgstr ""
+"Résumer envoie au fournisseur d'IA configuré par votre administrateur "
+"jusqu'aux %(messages)s derniers messages (%(chars)s caractères) de cet "
+"enregistrement que vous pouvez lire. Le thème ne stocke rien, et l'appel est"
+" consigné sans son contenu."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+msgid ""
+"Summarize with AI: sends the recent messages of this record to the AI "
+"provider"
+msgstr ""
+"Résumer avec l'IA : envoie les derniers messages de cet enregistrement au "
+"fournisseur d'IA"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+msgid "Summary"
+msgstr "Résumé"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+msgid "Summary of up to the last %s messages you can read."
+msgstr "Résumé des %s derniers messages que vous pouvez lire, au maximum."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/res_company.py:0
+msgid "The API key is not valid."
+msgstr "La clé API n'est pas valide."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+msgid "The assistant could not answer"
+msgstr "L'assistant n'a pas pu répondre"
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/tools/domain.py:0
+msgid "The assistant could not build a filter for this request."
+msgstr "L'assistant n'a pas pu créer de filtre pour cette demande."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "The assistant did not answer. Try again later."
+msgstr "L'assistant n'a pas répondu. Réessayez plus tard."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "The assistant is for internal users."
+msgstr "L'assistant est réservé aux utilisateurs internes."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "The assistant is not set up yet. Ask an administrator."
+msgstr "L'assistant n'est pas encore configuré. Demandez à un administrateur."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid ""
+"The assistant model has no price in the catalogue. Ask an administrator."
+msgstr ""
+"Le modèle de l'assistant n'a pas de prix dans le catalogue. Demandez à un "
+"administrateur."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+msgid "The assistant request failed. Try again later."
+msgstr "La requête à l'assistant a échoué. Réessayez plus tard."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid ""
+"The key is kept on the server in the MuK AI provider. It is never shown "
+"again and never sent to the browser."
+msgstr ""
+"La clé est conservée sur le serveur dans le fournisseur MuK AI. Elle n'est "
+"plus jamais affichée et jamais envoyée au navigateur."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid "The key may only contain letters, digits and symbols, without spaces."
+msgstr ""
+"La clé ne peut contenir que des lettres, des chiffres et des symboles, sans "
+"espaces."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "The monthly AI budget is used up. Ask an administrator."
+msgstr "Le budget IA mensuel est épuisé. Demandez à un administrateur."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid ""
+"The provider and key below are MuK AI's own provider record: choosing or "
+"changing them here changes it there too, it is not a second setup. Every "
+"call runs with the rights of the person who asks, is limited per user and is"
+" logged without its content."
+msgstr ""
+"Le fournisseur et la clé ci-dessous sont l'enregistrement de fournisseur "
+"propre à MuK AI : les choisir ou les modifier ici les modifie aussi là-bas, "
+"ce n'est pas une seconde configuration. Chaque appel s'exécute avec les "
+"droits de la personne qui le demande, est limité par utilisateur et est "
+"consigné sans son contenu."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.xml:0
+msgid "The providers could not be loaded."
+msgstr "Les fournisseurs n'ont pas pu être chargés."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "The request is too long."
+msgstr "La requête est trop longue."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai_tab.js:0
+msgid "The stored key will be removed when you save."
+msgstr "La clé enregistrée sera supprimée à l'enregistrement."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+msgid ""
+"The summary belongs to another record. Open that record to add it as a note."
+msgstr ""
+"Le résumé appartient à un autre enregistrement. Ouvrez cet enregistrement "
+"pour l'ajouter comme note."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/chatter_summary.js:0
+msgid "The summary could not be loaded. Check the connection and try again."
+msgstr "Le résumé n'a pas pu être chargé. Vérifiez la connexion et réessayez."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.js:0
+msgid "The text could not be copied."
+msgstr "Le texte n'a pas pu être copié."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "There is nothing to reply to yet."
+msgstr "Il n'y a encore rien à répondre."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "There is nothing to summarize yet."
+msgstr "Il n'y a encore rien à résumer."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+msgid "This AI feature is turned off"
+msgstr "Cette fonctionnalité IA est désactivée"
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "This assistant feature is turned off."
+msgstr "Cette fonctionnalité de l'assistant est désactivée."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+msgid "Too many assistant requests. Try again in %s seconds."
+msgstr "Trop de requêtes à l'assistant. Réessayez dans %s secondes."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/glass_ai.py:0
+msgid "Too many assistant requests. Try again in a moment."
+msgstr "Trop de requêtes à l'assistant. Réessayez dans un instant."
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/ai.js:0
+msgid "Too many requests"
+msgstr "Trop de requêtes"
+
+#. module: kakigori_theme_ai
+#: model_terms:ir.ui.view,arch_db:kakigori_theme_ai.view_glass_ai_call_list
+msgid "Total"
+msgstr "Total"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/search_ai.js:0
+msgid "Turn this text into a filter with AI"
+msgstr "Transformer ce texte en filtre avec l'IA"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/search_ai.js:0
+msgid "Type what you are looking for, then press AI to turn it into a filter."
+msgstr ""
+"Saisissez ce que vous cherchez, puis appuyez sur IA pour le transformer en "
+"filtre."
+
+#. module: kakigori_theme_ai
+#: model:ir.model.fields,field_description:kakigori_theme_ai.field_glass_ai_call__user_id
+#: model_terms:ir.ui.view,arch_db:kakigori_theme_ai.view_glass_ai_call_search
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.xml:0
+msgid "Writing…"
+msgstr "Rédaction en cours…"
+
+#. module: kakigori_theme_ai
+#. odoo-javascript
+#: code:addons/kakigori_theme_ai/static/src/result_dialog.xml:0
+msgid ""
+"Written by an AI assistant from the messages you can read. Check it before "
+"you rely on it."
+msgstr ""
+"Rédigé par un assistant IA à partir des messages que vous pouvez lire. "
+"Vérifiez-le avant de vous y fier."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/models/res_company.py:0
+msgid "You can only change the theme of your own companies."
+msgstr "Vous ne pouvez modifier que le thème de vos propres entreprises."
+
+#. module: kakigori_theme_ai
+#. odoo-python
+#: code:addons/kakigori_theme_ai/tools/domain.py:0
+msgid "You cannot search this data."
+msgstr "Vous ne pouvez pas effectuer de recherche dans ces données."

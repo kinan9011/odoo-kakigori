@@ -7,7 +7,7 @@ from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
-from odoo.addons.kakigori_theme.tests.test_i18n import check_catalog
+from odoo.addons.kakigori_theme.tests.test_i18n import LANGUAGES, check_catalog, check_catalogs, read
 from odoo.addons.kakigori_theme_ai.tools import DomainError, validate_domain
 
 MODULE = Path(__file__).parents[1]
@@ -23,6 +23,10 @@ class TestGlassAIListing(TransactionCase):
         for term in ('The assistant could not build a filter for this request.', 'AI-generated', 'Summarize', 'Retry in %s s'):
             self.assertIn(term, {e.msgid for e in pot})
 
+    def test_every_catalog_is_complete_and_safe(self):
+        """kakigori#347: every language of the list has a finished file for this addon, and no file is left out."""
+        self.assertCountEqual(check_catalogs(self, MODULE / 'i18n', 'kakigori_theme_ai'), LANGUAGES)
+
     @staticmethod
     def _text_in(error, lang: str) -> str:
         context = {'lang': lang}  # the lazy term looks for a local named `context` first, as a request would
@@ -37,6 +41,20 @@ class TestGlassAIListing(TransactionCase):
         self.assertIsInstance(caught.exception, UserError)
         self.assertEqual(self._text_in(caught.exception, 'en_US'), 'The assistant could not build a filter for this request.')
         self.assertEqual(self._text_in(caught.exception, 'de_DE'), 'Der Assistent konnte für diese Anfrage keinen Filter erstellen.')
+
+    def test_filter_error_is_translated_in_the_new_languages(self):
+        """kakigori#347: fr, es and nl reach the Python message like German does."""
+        term = 'The assistant could not build a filter for this request.'
+        with self.assertRaises(DomainError) as caught:
+            validate_domain(self.env, 'res.partner', 'not a domain')
+        for lang in ('fr', 'es', 'nl'):
+            code = LANGUAGES[lang][0]
+            with self.subTest(lang=lang):
+                self.env['res.lang']._activate_lang(code)
+                self.env['ir.module.module']._load_module_terms(['kakigori_theme_ai'], [code], overwrite=True)
+                expected = {entry.msgid: entry.msgstr for entry in read(MODULE / f'i18n/{lang}.po')}[term]
+                self.assertNotEqual(expected, term)
+                self.assertEqual(self._text_in(caught.exception, code), expected)
 
     def test_listing_assets_and_manifest(self):
         root = MODULE / 'static/description'

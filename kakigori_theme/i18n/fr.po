@@ -1,0 +1,3187 @@
+# Machine-assisted translation: needs a native-speaker review before release.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20260817\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-15 05:48+0000\n"
+"PO-Revision-Date: 2026-11-15 05:48+0000\n"
+"Last-Translator: \n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_pwa_bg_color
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_pwa_theme_color
+msgid "#rrggbb"
+msgstr "#rrggbb"
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/tools.py:0
+msgid "%(label)s is too long (maximum %(max)s characters)."
+msgstr "%(label)s est trop long (maximum %(max)s caractères)."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/tools.py:0
+msgid "%(label)s must be %(size)s pixels."
+msgstr "%(label)s doit faire %(size)s pixels."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "%(name)s is too large (maximum %(size)s MB)."
+msgstr "%(name)s est trop volumineux (maximum %(size)s Mo)."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "%(name)s must be a %(formats)s picture (SVG is not allowed)."
+msgstr "%(name)s doit être une image %(formats)s (le SVG n'est pas autorisé)."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/bar_chart.js:0
+msgid "%s by week, last %s weeks"
+msgstr "%s par semaine, %s dernières semaines"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "%s changes have not been saved."
+msgstr "%s modifications n'ont pas été enregistrées."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/tools.py:0
+msgid "%s contains invalid characters."
+msgstr "%s contient des caractères non valides."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "%s could not be loaded. The figures shown are still those of %s."
+msgstr ""
+"%s n'a pas pu être chargé. Les chiffres affichés sont toujours ceux de %s."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "%s d late"
+msgstr "%s j de retard"
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid ""
+"%s is not a valid picture for this slot (PNG or JPEG of the required size)."
+msgstr ""
+"%s n'est pas une image valide pour cet emplacement (PNG ou JPEG de la taille"
+" requise)."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/tools.py:0
+msgid "%s must be a PNG picture."
+msgstr "%s doit être une image PNG."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "%s must be a hex color such as #2f5bd3."
+msgstr "%s doit être une couleur hexadécimale, par exemple #2f5bd3."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/tools.py:0
+msgid "%s must be an https:// address."
+msgstr "%s doit être une adresse https://."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/tools.py:0
+msgid "%s must be text."
+msgstr "%s doit être du texte."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "%s overdue"
+msgstr "%s en retard"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "%s unsaved changes"
+msgstr "%s modifications non enregistrées"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "%s waiting for the customer"
+msgstr "%s en attente du client"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "%s%% vs previous period"
+msgstr "%s%% par rapport à la période précédente"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "(saved with Save)"
+msgstr "(enregistré avec Enregistrer)"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ". 2 MB at most (re-encoded on save, never SVG)."
+msgstr ". 2 Mo au maximum (réencodée à l'enregistrement, jamais en SVG)."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ". Dark mode and bookmarks are personal: each person sets their own."
+msgstr ""
+". Le mode sombre et les signets sont personnels : chaque personne règle les "
+"siens."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+". Switch company to brand another one. Debranding is cosmetic only: it does "
+"not hide anything security relevant."
+msgstr ""
+". Changez d'entreprise pour personnaliser une autre. La suppression de la "
+"marque est purement cosmétique : elle ne masque rien de sensible pour la "
+"sécurité."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "1 change has not been saved."
+msgstr "1 modification n'a pas été enregistrée."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "1 unsaved change"
+msgstr "1 modification non enregistrée"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "12 px"
+msgstr "12 px"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "14 px"
+msgstr "14 px"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "15 px"
+msgstr "15 px"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "16 px"
+msgstr "16 px"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_pwa_icon_maskable
+msgid "512 x 512 PNG with the logo inside the middle 80%."
+msgstr "PNG de 512 x 512 avec le logo dans les 80 % centraux."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid ""
+"A Preview button at the end of each list row opens the record beside the "
+"list."
+msgstr ""
+"Un bouton « Aperçu » à la fin de chaque ligne de liste ouvre "
+"l'enregistrement à côté de la liste."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/glass_bookmark.py:0
+msgid "A bookmark can only be created for yourself."
+msgstr "Un signet ne peut être créé que pour vous-même."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/glass_bookmark.py:0
+msgid "A bookmark cannot be handed over to another user."
+msgstr "Un signet ne peut pas être transmis à un autre utilisateur."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"A look also sets the menu layout and the top bar. Pick the look first, then "
+"the layout."
+msgstr ""
+"Un look définit aussi la disposition du menu et la barre supérieure. "
+"Choisissez d'abord le look, puis la disposition."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "A picture is set."
+msgstr "Une image est définie."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid ""
+"A search box above form lines (order lines, invoice lines) filters them as "
+"you type."
+msgstr ""
+"Un champ de recherche au-dessus des lignes de formulaire (lignes de "
+"commande, lignes de facture) les filtre pendant la saisie."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Aa"
+msgstr "Aa"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_accent_template
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_accent_template
+msgid "Accent color template"
+msgstr "Modèle de couleur d'accent"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Accent color templates, custom accent colors and the dashboard color."
+msgstr ""
+"Modèles de couleur d'accent, couleurs d'accent personnalisées et couleur du "
+"tableau de bord."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__action_id
+msgid "Action"
+msgstr "Action"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Activities due today"
+msgstr "Activités à échéance aujourd'hui"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Activities in the next 7 days"
+msgstr "Activités dans les 7 prochains jours"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Activities overdue"
+msgstr "Activités en retard"
+
+#. module: kakigori_theme
+#: model:ir.model.fields.selection,name:kakigori_theme.selection__glass_bookmark__view_type__activity
+msgid "Activity"
+msgstr "Activité"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_rec_preview
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_rec_preview
+msgid ""
+"Adds a Preview button to each list row that opens the record beside the "
+"list."
+msgstr ""
+"Ajoute un bouton Aperçu à chaque ligne de liste, qui ouvre l'enregistrement "
+"à côté de la liste."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_line_search
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_line_search
+msgid "Adds a search box above form lines (order lines, invoice lines)."
+msgstr ""
+"Ajoute un champ de recherche au-dessus des lignes de formulaire (lignes de "
+"commande, lignes de facture)."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_bookmarks
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_bookmarks
+msgid ""
+"Adds bookmarks to the top bar so users can save and reopen menus, lists and "
+"records."
+msgstr ""
+"Ajoute des signets à la barre supérieure pour que les utilisateurs puissent "
+"enregistrer et rouvrir des menus, des listes et des enregistrements."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"All fonts are bundled with the theme: nothing is loaded from other websites."
+msgstr ""
+"Toutes les polices sont incluses dans le thème : rien n'est chargé depuis "
+"d'autres sites web."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Amount"
+msgstr "Montant"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Amounts in other currencies are converted to the company currency"
+msgstr ""
+"Les montants dans d'autres devises sont convertis dans la devise de "
+"l'entreprise"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "An icon is set."
+msgstr "Une icône est définie."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#. odoo-python
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: code:addons/kakigori_theme/tools.py:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_pwa_icon_maskable
+msgid "Android adaptive icon"
+msgstr "Icône adaptative Android"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#. odoo-python
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: code:addons/kakigori_theme/tools.py:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_pwa_icon
+msgid "Android icon"
+msgstr "Icône Android"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_popup_anim
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_popup_anim
+msgid ""
+"Animation of menus and dialogs. Ignored when the user asks for reduced "
+"motion."
+msgstr ""
+"Animation des menus et des boîtes de dialogue. Ignorée si l'utilisateur "
+"demande une réduction des animations."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "App install"
+msgstr "Installation de l'application"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.js:0
+msgid "App menu"
+msgstr "Menu des applications"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_pwa_name
+msgid "App name"
+msgstr "Nom de l'application"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_pwa_start
+msgid "App opens on"
+msgstr "L'application s'ouvre sur"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_pwa_short_name
+msgid "App short name"
+msgstr "Nom court de l'application"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_pwa_bg_color
+msgid "App start screen color"
+msgstr "Couleur de l'écran de démarrage de l'application"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_pwa_theme_color
+msgid "App top bar color"
+msgstr "Couleur de la barre supérieure de l'application"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_pwa_display
+msgid "App window"
+msgstr "Fenêtre d'application"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Appearance"
+msgstr "Apparence"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.js:0
+msgid "Applications"
+msgstr "Applications"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Applies to"
+msgstr "S'applique à"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"Applies to the login, sign-up and password reset pages of the default "
+"company. Preview opens the page as last saved, so save first to see your "
+"changes."
+msgstr ""
+"S'applique aux pages de connexion, d'inscription et de réinitialisation du "
+"mot de passe de l'entreprise par défaut. L'aperçu ouvre la page telle "
+"qu'elle a été enregistrée en dernier ; enregistrez donc d'abord pour voir "
+"vos modifications."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Aurora"
+msgstr "Aurora"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Away"
+msgstr "Absent"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Back"
+msgstr "Retour"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Background"
+msgstr "Arrière-plan"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_login_bg
+msgid ""
+"Background art of the login page. \"My picture\" needs an uploaded picture, "
+"otherwise soft blobs are shown."
+msgstr ""
+"Illustration d'arrière-plan de la page de connexion. « Mon image » nécessite"
+" une image téléversée, sinon des taches douces s'affichent."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_font_size
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_font_size
+msgid "Base font size in px (12 to 16)."
+msgstr "Taille de police de base en px (12 à 16)."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/features.xml:0
+msgid "Bookmark this page"
+msgstr "Ajouter cette page aux signets"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/bookmarks.js:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_bookmarks
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_bookmarks
+msgid "Bookmarks"
+msgstr "Signets"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Bookmarks in the top bar"
+msgstr "Signets dans la barre supérieure"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Boxed"
+msgstr "Encadré"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_brand_name
+msgid "Brand name"
+msgstr "Nom de la marque"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid ""
+"Brand name, logo, browser tab icon, and what to remove from Odoo's own "
+"branding."
+msgstr ""
+"Nom de la marque, logo, icône de l'onglet du navigateur et éléments à "
+"retirer de l'image de marque d'Odoo."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Branding"
+msgstr "Image de marque"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Browser tab icon"
+msgstr "Icône de l'onglet du navigateur"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Browser tab title and icon"
+msgstr "Titre et icône de l'onglet du navigateur"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Busy"
+msgstr "Occupé"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_buttons
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_buttons
+msgid "Button shape"
+msgstr "Forme des boutons"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Buttons"
+msgstr "Boutons"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: model:ir.model.fields.selection,name:kakigori_theme.selection__glass_bookmark__view_type__calendar
+msgid "Calendar"
+msgstr "Calendrier"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Call"
+msgstr "Appeler"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Centered card"
+msgstr "Carte centrée"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Changes show live. Save applies them for all users of %s."
+msgstr ""
+"Les modifications s'affichent en direct. « Enregistrer » les applique à tous"
+" les utilisateurs de %s."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/chatter_position.js:0
+msgid "Chatter moved below the form."
+msgstr "Le chatter est maintenant sous le formulaire."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/chatter_position.js:0
+msgid "Chatter moved beside the form."
+msgstr "Le chatter est maintenant à côté du formulaire."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/empty_search.xml:0
+msgid "Check the spelling or loosen the filter."
+msgstr "Vérifiez l'orthographe ou assouplissez le filtre."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/form_errors.js:0
+msgid "Check these fields: %s"
+msgstr "Vérifiez ces champs : %s"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/form_errors.js:0
+msgid "Check these fields: %s and %s more"
+msgstr "Vérifiez ces champs : %s et %s autres"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_checkbox
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_checkbox
+msgid "Checkbox style"
+msgstr "Style des cases à cocher"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Checkboxes"
+msgstr "Cases à cocher"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Circle"
+msgstr "Cercle"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Clear"
+msgstr "Clear"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/empty_search.xml:0
+msgid "Clear filters"
+msgstr "Effacer les filtres"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+#: code:addons/kakigori_theme/static/src/webclient/features/preview_panels.xml:0
+msgid "Close"
+msgstr "Fermer"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/preview_panels.xml:0
+msgid "Close preview"
+msgstr "Fermer l'aperçu"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Collapse sidebar"
+msgstr "Réduire la barre latérale"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Color mode"
+msgstr "Mode de couleur"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Color templates"
+msgstr "Modèles de couleurs"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Colors"
+msgstr "Couleurs"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"Colors the date and the bars of the weekly chart on the dashboard. Empty "
+"follows the accent. It is adjusted per light and dark mode so it stays "
+"readable, so the dashboard can show a darker or lighter shade than the one "
+"you pick. Avoid red and green: the dashboard uses them for down and up."
+msgstr ""
+"Colore la date et les barres du graphique hebdomadaire du tableau de bord. "
+"Vide, la couleur d'accent est utilisée. Elle est ajustée pour les modes "
+"clair et sombre afin de rester lisible ; le tableau de bord peut donc "
+"afficher une teinte plus foncée ou plus claire que celle choisie. Évitez le "
+"rouge et le vert : le tableau de bord les utilise pour la baisse et la "
+"hausse."
+
+#. module: kakigori_theme
+#: model:ir.model,name:kakigori_theme.model_res_company
+msgid "Companies"
+msgstr "Entreprises"
+
+#. module: kakigori_theme
+#: model:ir.model,name:kakigori_theme.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Contacts"
+msgstr "Contacts"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Controls"
+msgstr "Contrôles"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_buttons
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_buttons
+msgid "Corner shape of buttons."
+msgstr "Forme des coins des boutons."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_accent_custom_dark
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_accent_custom_dark
+msgid "Custom accent (dark mode)"
+msgstr "Couleur d'accent personnalisée (mode sombre)"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_accent_custom_light
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_accent_custom_light
+msgid "Custom accent (light mode)"
+msgstr "Couleur d'accent personnalisée (mode clair)"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Custom colors"
+msgstr "Couleurs personnalisées"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Customers who are late to pay"
+msgstr "Clients en retard de paiement"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Dark"
+msgstr "Sombre"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.xml:0
+msgid "Dark mode"
+msgstr "Mode sombre"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_accent_custom_dash
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_accent_custom_dash
+msgid "Dashboard color"
+msgstr "Couleur du tableau de bord"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Default"
+msgstr "Par défaut"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/dialogs.js:0
+msgid "Delete"
+msgstr "Supprimer"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Design"
+msgstr "Design"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid ""
+"Design, background, headline and colors of the login, sign-up and password "
+"reset pages."
+msgstr ""
+"Design, arrière-plan, titre et couleurs des pages de connexion, "
+"d'inscription et de réinitialisation du mot de passe."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Discard changes"
+msgstr "Abandonner les modifications"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Discard changes?"
+msgstr "Abandonner les modifications ?"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Discuss"
+msgstr "Discussion"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__display_name
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_dashboard__display_name
+#: model:ir.model.fields,field_description:kakigori_theme.field_ir_http__display_name
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__display_name
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_users__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Dot"
+msgstr "Point"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/preview_panels.xml:0
+msgid "Download"
+msgstr "Télécharger"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/preview_panels.xml:0
+msgid "Email"
+msgstr "E-mail"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.xml:0
+msgid "Email followers"
+msgstr "Notifier les abonnés par e-mail"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.login_refine
+msgid "Email or username"
+msgstr "E-mail ou nom d'utilisateur"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Embedded actions"
+msgstr "Actions intégrées"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.login_refine
+msgid "Enter your email or username"
+msgstr "Saisissez votre e-mail ou votre nom d'utilisateur"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Enterprise upgrade prompts"
+msgstr "Invitations à passer à Enterprise"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Expand sidebar"
+msgstr "Développer la barre latérale"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.xml:0
+msgid "External message"
+msgstr "Message externe"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Fade"
+msgstr "Fondu"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Features"
+msgstr "Fonctionnalités"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_field
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_field
+msgid "Field style"
+msgstr "Style des champs"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Fields"
+msgstr "Champs"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Filled"
+msgstr "Rempli"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Filter"
+msgstr "Filtre"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Follow the accent"
+msgstr "Suivre la couleur d'accent"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Font"
+msgstr "Police"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_font_family
+msgid "Font family"
+msgstr "Famille de polices"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Fonts"
+msgstr "Polices"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/drawer_service.xml:0
+msgid "For all users"
+msgstr "Pour tous les utilisateurs"
+
+#. module: kakigori_theme
+#: model:ir.model.fields.selection,name:kakigori_theme.selection__glass_bookmark__view_type__form
+msgid "Form"
+msgstr "Formulaire"
+
+#. module: kakigori_theme
+#: model:ir.model,name:kakigori_theme.model_glass_bookmark
+msgid "Kakigori Bookmark"
+msgstr "Signet Kakigori"
+
+#. module: kakigori_theme
+#: model:ir.model,name:kakigori_theme.model_glass_dashboard
+msgid "Kakigori Dashboard"
+msgstr "Tableau de bord Kakigori"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard_action.js:0
+#: model:ir.actions.client,name:kakigori_theme.action_glass_dashboard
+#: model:ir.ui.menu,name:kakigori_theme.menu_glass_dashboard
+msgid "Kakigori overview"
+msgstr "Vue d'ensemble Kakigori"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_muk_theme_pointer
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Kakigori theme"
+msgstr "Thème Kakigori"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Full picture"
+msgstr "Image pleine"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Full screen"
+msgstr "Plein écran"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Glass pill"
+msgstr "Pilule vitrée"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
+msgid "Good afternoon"
+msgstr "Bon après-midi"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
+msgid "Good afternoon, %s"
+msgstr "Bon après-midi, %s"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
+msgid "Good evening"
+msgstr "Bonsoir"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
+msgid "Good evening, %s"
+msgstr "Bonsoir, %s"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
+msgid "Good morning"
+msgstr "Bonjour"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
+msgid "Good morning, %s"
+msgstr "Bonjour, %s"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Gradient"
+msgstr "Dégradé"
+
+#. module: kakigori_theme
+#: model:ir.model.fields.selection,name:kakigori_theme.selection__glass_bookmark__view_type__graph
+msgid "Graph"
+msgstr "Graphique"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Graphite"
+msgstr "Graphite"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Grid"
+msgstr "Grille"
+
+#. module: kakigori_theme
+#: model:ir.model,name:kakigori_theme.model_ir_http
+msgid "HTTP Routing"
+msgstr "Routage HTTP"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Headline"
+msgstr "Titre"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_help_url
+msgid "Help link"
+msgstr "Lien d'aide"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Here is what needs your attention today."
+msgstr "Voici ce qui demande votre attention aujourd'hui."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_accent_custom_dash
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_accent_custom_dash
+msgid ""
+"Hex color (#rgb or #rrggbb) of the dashboard. Empty follows the accent."
+msgstr ""
+"Couleur hexadécimale (#rgb ou #rrggbb) du tableau de bord. Vide, la couleur "
+"d'accent est utilisée."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_accent_custom_dark
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_accent_custom_light
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_accent_custom_dark
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_accent_custom_light
+msgid "Hex color (#rgb or #rrggbb). Empty uses the accent template."
+msgstr ""
+"Couleur hexadécimale (#rgb ou #rrggbb). Vide, le modèle d'accent est "
+"utilisé."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_debrand_db
+msgid "Hide \"Manage databases\""
+msgstr "Masquer « Gérer les bases de données »"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.login_password_toggle
+msgid "Hide password"
+msgstr "Masquer le mot de passe"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_debrand_email
+msgid "Hides \"Powered by Odoo\" in the footer of outgoing emails."
+msgstr "Masque « Powered by Odoo » dans le pied de page des e-mails sortants."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_debrand_powered
+msgid "Hides \"Powered by Odoo\" on the login, portal and website pages."
+msgstr ""
+"Masque « Powered by Odoo » sur les pages de connexion, du portail et du site"
+" web."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_debrand_upgrade
+msgid "Hides Enterprise upgrade prompts."
+msgstr "Masque les invitations à passer à Enterprise."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_debrand_menu
+msgid ""
+"Hides Odoo links (documentation, support, account) in the user menu and "
+"apps."
+msgstr ""
+"Masque les liens Odoo (documentation, support, compte) dans le menu "
+"utilisateur et les applications."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_debrand_db
+msgid ""
+"Hides the \"Manage Databases\" link on the login page. Set list_db = False "
+"in the server configuration to really disable the database manager."
+msgstr ""
+"Masque le lien « Gérer les bases de données » sur la page de connexion. "
+"Définissez list_db = False dans la configuration du serveur pour désactiver "
+"réellement le gestionnaire de bases de données."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Home"
+msgstr "Accueil"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_pwa_display
+msgid ""
+"How the installed app is shown: app window, full screen, or with browser "
+"buttons."
+msgstr ""
+"Comment l'application installée s'affiche : fenêtre d'application, plein "
+"écran ou avec les boutons du navigateur."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__id
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_dashboard__id
+#: model:ir.model.fields,field_description:kakigori_theme.field_ir_http__id
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__id
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__id
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_users__id
+msgid "ID"
+msgstr "ID"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Icon bar + panel"
+msgstr "Barre d'icônes + panneau"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Icons and start screen"
+msgstr "Icônes et écran de démarrage"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Identity"
+msgstr "Identité"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "In use"
+msgstr "En cours d'utilisation"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.xml:0
+msgid "Internal message"
+msgstr "Message interne"
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "Invalid value for %s."
+msgstr "Valeur non valide pour %s."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Invoiced"
+msgstr "Facturé"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Invoiced revenue"
+msgstr "Chiffre d'affaires facturé"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Invoiced: %(from)s to %(to)s"
+msgstr "Facturé : du %(from)s au %(to)s"
+
+#. module: kakigori_theme
+#: model:ir.model.fields.selection,name:kakigori_theme.selection__glass_bookmark__view_type__kanban
+msgid "Kanban"
+msgstr "Kanban"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Keep editing"
+msgstr "Continuer la modification"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Keep it short so it fits under the icon. Empty uses the default name."
+msgstr ""
+"Gardez-le court pour qu'il tienne sous l'icône. Vide, le nom par défaut est "
+"utilisé."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/lang_switch.js:0
+msgid "Language"
+msgstr "Langue"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_lang_switch
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_lang_switch
+msgid "Language switcher"
+msgstr "Sélecteur de langue"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Language switcher in the top bar"
+msgstr "Sélecteur de langue dans la barre supérieure"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Last 7 days"
+msgstr "7 derniers jours"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Last 8 weeks, confirmed sales, without taxes"
+msgstr "8 dernières semaines, ventes confirmées, hors taxes"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Last 8 weeks, invoiced, without taxes"
+msgstr "8 dernières semaines, facturé, hors taxes"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Last month"
+msgstr "Le mois dernier"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_login_design
+msgid ""
+"Layout of the login, sign-up and password reset pages of the default "
+"company."
+msgstr ""
+"Disposition des pages de connexion, d'inscription et de réinitialisation du "
+"mot de passe de l'entreprise par défaut."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Light"
+msgstr "Clair"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Light mode"
+msgstr "Mode clair"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_login_mode
+msgid "Light, dark, or follow the visitor's device."
+msgstr "Clair, sombre ou selon l'appareil du visiteur."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_line_search
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_line_search
+msgid "Line search"
+msgstr "Recherche de lignes"
+
+#. module: kakigori_theme
+#: model:ir.model.fields.selection,name:kakigori_theme.selection__glass_bookmark__view_type__list
+msgid "List"
+msgstr "Liste"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.xml:0
+msgid "Log note"
+msgstr "Enregistrer une note"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_login_bg
+msgid "Login background"
+msgstr "Arrière-plan de la connexion"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_login_bg_image
+msgid "Login background picture"
+msgstr "Image d'arrière-plan de la connexion"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_login_mode
+msgid "Login color mode"
+msgstr "Mode de couleur de la connexion"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_login_design
+msgid "Login design"
+msgstr "Design de connexion"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_login_headline
+msgid "Login headline"
+msgstr "Titre de la connexion"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Login page"
+msgstr "Page de connexion"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_login_subtext
+msgid "Login text"
+msgstr "Texte de la connexion"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_variant
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_variant
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Look"
+msgstr "Look"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_field
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_field
+msgid "Look of input fields: filled, outlined or underline."
+msgstr "Aspect des champs de saisie : rempli, avec contour ou souligné."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_debrand
+msgid ""
+"Master switch: the \"Remove from\" options below only apply while it is on. "
+"Cosmetic only, it hides nothing security relevant."
+msgstr ""
+"Interrupteur principal : les options « Supprimer de » ci-dessous ne "
+"s'appliquent que lorsqu'il est activé. Purement cosmétique, rien de sensible"
+" pour la sécurité n'est masqué."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Match device"
+msgstr "Comme l'appareil"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.xml:0
+msgid "Menu"
+msgstr "Menu"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_menu
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_menu
+msgid "Menu layout"
+msgstr "Disposition du menu"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Mesh"
+msgstr "Dégradé maillé"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Message actions"
+msgstr "Actions du message"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Minimal"
+msgstr "Minimal"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/form_errors.js:0
+msgid "Missing required fields"
+msgstr "Champs obligatoires manquants"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__res_model
+msgid "Model"
+msgstr "Modèle"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "My activities"
+msgstr "Mes activités"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "My day"
+msgstr "Ma journée"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "My picture"
+msgstr "Mon image"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_pwa_short_name
+msgid "Name under the home screen icon, at most 12 characters."
+msgstr "Nom sous l'icône de l'écran d'accueil, 12 caractères au maximum."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Name under the icon"
+msgstr "Nom sous l'icône"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid ""
+"Name, icons, colors and start screen of the installable app (PWA, "
+"Progressive Web App)."
+msgstr ""
+"Nom, icônes, couleurs et écran de démarrage de l'application installable "
+"(PWA, Progressive Web App)."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "New Contact"
+msgstr "Nouveau contact"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "New Invoice"
+msgstr "Nouvelle facture"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "New Lead"
+msgstr "Nouvelle piste"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "New Quotation"
+msgstr "Nouveau devis"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "New:"
+msgstr "Nouveau :"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/record_preview_panel.js:0
+msgid "No"
+msgstr "Non"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "No activity yet"
+msgstr "Aucune activité pour l'instant"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/features.xml:0
+msgid "No bookmarks yet"
+msgstr "Aucun signet pour l'instant"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "No changes"
+msgstr "Aucune modification"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No confirmed sales between %(from)s and %(to)s."
+msgstr "Aucune vente confirmée entre le %(from)s et le %(to)s."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/empty_search.xml:0
+msgid "No data to display"
+msgstr "Aucune donnée à afficher"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "No invoices yet, showing confirmed sales"
+msgstr "Aucune facture pour l'instant, les ventes confirmées sont affichées"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.xml:0
+msgid "No matching app or menu"
+msgstr "Aucune application ni aucun menu correspondant"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No open invoice. Everything is paid."
+msgstr "Aucune facture ouverte. Tout est payé."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No open opportunity."
+msgstr "Aucune opportunité ouverte."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No open quotation."
+msgstr "Aucun devis ouvert."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No posted invoices between %(from)s and %(to)s."
+msgstr "Aucune facture comptabilisée entre le %(from)s et le %(to)s."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "No previous period"
+msgstr "Aucune période précédente"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "None"
+msgstr "Aucun"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Nothing due: you are all caught up."
+msgstr "Rien à échéance : vous êtes à jour."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/empty_search.js:0
+msgid "Nothing matches %s."
+msgstr "Rien ne correspond à %s."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Nothing overdue"
+msgstr "Rien en retard"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Nothing to look at yet. Start with a quotation or an invoice."
+msgstr "Rien à voir pour l'instant. Commencez par un devis ou une facture."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid ""
+"Nothing to show for this period yet. Figures and the weekly chart appear as "
+"soon as there are sales or invoices."
+msgstr ""
+"Rien à afficher pour cette période pour l'instant. Les chiffres et le "
+"graphique hebdomadaire apparaissent dès qu'il y a des ventes ou des "
+"factures."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Nothing was invoiced in these 8 weeks yet."
+msgstr "Rien n'a encore été facturé pendant ces 8 semaines."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.xml:0
+msgid "Notify internal followers only"
+msgstr "Notifier uniquement les abonnés internes"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/branding/branding.js:0
+msgid "Odoo Session Expired"
+msgstr "Session Odoo expirée"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Odoo default"
+msgstr "Odoo par défaut"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Odoo links in the user menu and apps"
+msgstr "Liens Odoo dans le menu utilisateur et les applications"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Offline"
+msgstr "Hors ligne"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "One bar"
+msgstr "Une seule barre"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_accent_template
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_accent_template
+msgid "One of 16 accent colors. A custom accent overrides it."
+msgstr ""
+"L'une des 16 couleurs d'accent. Une couleur d'accent personnalisée a la "
+"priorité."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_font_family
+msgid ""
+"One of the 16 bundled font families. Nothing is loaded from other websites."
+msgstr ""
+"L'une des 16 familles de polices incluses. Rien n'est chargé depuis d'autres"
+" sites web."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Online"
+msgstr "En ligne"
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "Only administrators can change the theme settings."
+msgstr "Seuls les administrateurs peuvent modifier les paramètres du thème."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.xml:0
+msgid "Only for you"
+msgstr "Pour vous uniquement"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_muk_theme_pointer
+msgid "Open Kakigori theme settings"
+msgstr "Ouvrir les paramètres du thème Kakigori"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Open app install settings"
+msgstr "Ouvrir les paramètres d'installation de l'application"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Open branding settings"
+msgstr "Ouvrir les paramètres de l'image de marque"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Open color settings"
+msgstr "Ouvrir les paramètres de couleur"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Open feature settings"
+msgstr "Ouvrir les paramètres des fonctionnalités"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Open font settings"
+msgstr "Ouvrir les paramètres des polices"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Open login page settings"
+msgstr "Ouvrir les paramètres de la page de connexion"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Open look settings"
+msgstr "Ouvrir les paramètres du look"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Open quotations"
+msgstr "Devis ouverts"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/preview_panels.xml:0
+msgid "Open record"
+msgstr "Ouvrir l'enregistrement"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/drawer_service.js:0
+msgid "Open theme settings"
+msgstr "Ouvrir les paramètres du thème"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Open: %s"
+msgstr "Ouvrir : %s"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Opens on"
+msgstr "S'ouvre sur"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"Opens on a screen only when its app is installed; otherwise Home. Changes "
+"apply after the app is installed again."
+msgstr ""
+"S'ouvre sur un écran précis uniquement si son application est installée, "
+"sinon sur l'accueil. Les modifications s'appliquent après une nouvelle "
+"installation de l'application."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Optional columns"
+msgstr "Colonnes facultatives"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Outlined"
+msgstr "Avec contour"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid ""
+"Overall look (Clear, Aurora, Graphite), menu layout, top bar, tabs, buttons,"
+" checkboxes and fields for every user. Light or dark mode is each user's own"
+" choice, in the Appearance menu."
+msgstr ""
+"Look général (Clear, Aurora, Graphite), disposition du menu, barre "
+"supérieure, onglets, boutons, cases à cocher et champs pour tous les "
+"utilisateurs. Le mode clair ou sombre est le choix de chaque utilisateur, "
+"dans le menu Apparence."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_variant
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_variant
+msgid ""
+"Overall look: Clear, Aurora or Graphite. Selecting one applies its preset of"
+" shell and control styles."
+msgstr ""
+"Look général : Clear, Aurora ou Graphite. Le choix applique son préréglage "
+"de style de l'interface et des contrôles."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Overdue invoices"
+msgstr "Factures en retard"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "PNG, 512 × 512, logo inside the middle 80%"
+msgstr "PNG, 512 × 512, logo dans les 80 % centraux"
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "PNG, JPEG or WEBP"
+msgstr "PNG, JPEG ou WEBP"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"PNG, JPEG or WEBP, 2 MB at most (re-encoded on save, never SVG). Without a "
+"picture the login page shows soft blobs until you upload one."
+msgstr ""
+"PNG, JPEG ou WEBP, 2 Mo au maximum (réencodée à l'enregistrement, jamais en "
+"SVG). Sans image, la page de connexion affiche des taches douces jusqu'à ce "
+"que vous en téléversiez une."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "PNG, JPEG, WEBP, ICO or GIF"
+msgstr "PNG, JPEG, WEBP, ICO ou GIF"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Period"
+msgstr "Période"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid "Pick one of the 16 bundled fonts and the text size."
+msgstr "Choisissez l'une des 16 polices incluses et la taille du texte."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"Picking a custom color overrides the template. Click a template to go back."
+msgstr ""
+"Choisir une couleur personnalisée remplace le modèle. Cliquez sur un modèle "
+"pour revenir en arrière."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Pill"
+msgstr "Pilule"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Pills"
+msgstr "Pilules"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Pipeline"
+msgstr "Pipeline"
+
+#. module: kakigori_theme
+#: model:ir.model.fields.selection,name:kakigori_theme.selection__glass_bookmark__view_type__pivot
+msgid "Pivot"
+msgstr "Pivot"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_login_headline
+msgid "Plain text, at most 120 characters. Shown above the login form."
+msgstr ""
+"Texte brut, 120 caractères au maximum. Affiché au-dessus du formulaire de "
+"connexion."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_login_subtext
+msgid "Plain text, at most 240 characters. Shown under the headline."
+msgstr "Texte brut, 240 caractères au maximum. Affiché sous le titre."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_brand_name
+msgid ""
+"Plain text, at most 40 characters. Replaces \"Odoo\" where debranding is on."
+msgstr ""
+"Texte brut, 40 caractères au maximum. Remplace « Odoo » là où la suppression"
+" de la marque est activée."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_pwa_name
+msgid "Plain text, at most 60 characters. Empty keeps the Odoo web app name."
+msgstr ""
+"Texte brut, 60 caractères au maximum. Vide, le nom de l'application web Odoo"
+" est conservé."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Plain text; markup is shown as typed."
+msgstr "Texte brut ; le balisage est affiché tel que saisi."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_popup_anim
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_popup_anim
+msgid "Popup animation"
+msgstr "Animation des fenêtres contextuelles"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_pwa_splash
+msgid "Portrait 1170 x 2532 picture."
+msgstr "Image en portrait de 1170 x 2532."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Portrait PNG, 1170 × 2532"
+msgstr "PNG en portrait, 1170 × 2532"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Presence"
+msgstr "Présence"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/features.xml:0
+msgid "Preview"
+msgstr "Aperçu"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/features.xml:0
+msgid "Preview (Shift+Enter on the row)"
+msgstr "Aperçu (Maj+Entrée sur la ligne)"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Preview login page"
+msgstr "Aperçu de la page de connexion"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.login_layout
+msgid "Preview of the saved login settings"
+msgstr "Aperçu des paramètres de connexion enregistrés"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/preview_panels.xml:0
+msgid "Print"
+msgstr "Imprimer"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: code:addons/kakigori_theme/static/src/webclient/features/preview_panels.xml:0
+#: code:addons/kakigori_theme/static/src/webclient/features/print_preview.js:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_print_preview
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_print_preview
+msgid "Print preview"
+msgstr "Aperçu avant impression"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_print_preview
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_print_preview
+msgid ""
+"Printing opens a preview with letterhead, text size, print, download and "
+"email."
+msgstr ""
+"L'impression ouvre un aperçu avec en-tête, taille du texte, impression, "
+"téléchargement et e-mail."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid ""
+"Puts back the layout, control styles and colors of the chosen look, and "
+"clears custom colors. Text size, font, popup animation, features, branding, "
+"login and app settings stay as they are."
+msgstr ""
+"Rétablit la disposition, les styles de contrôles et les couleurs du look "
+"choisi, et efface les couleurs personnalisées. La taille du texte, la "
+"police, l'animation des fenêtres contextuelles, les fonctionnalités, l'image"
+" de marque, la connexion et les paramètres de l'application restent "
+"inchangés."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_radio
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_radio
+msgid "Radio button style"
+msgstr "Style des boutons radio"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Radio buttons"
+msgstr "Boutons radio"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.xml:0
+msgid "Recent"
+msgstr "Récents"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.xml:0
+msgid "Recently used"
+msgstr "Utilisés récemment"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__res_id
+msgid "Record ID"
+msgstr "ID de l'enregistrement"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: code:addons/kakigori_theme/static/src/webclient/features/record_preview_panel.js:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_rec_preview
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_rec_preview
+msgid "Record preview"
+msgstr "Aperçu de l'enregistrement"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_theme_drawer
+msgid ""
+"Record preview, print preview, line search, bookmarks and the language "
+"switcher in the top bar."
+msgstr ""
+"Aperçu de l'enregistrement, aperçu avant impression, recherche de lignes, "
+"signets et sélecteur de langue dans la barre supérieure."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Remove"
+msgstr "Supprimer"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_debrand_powered
+msgid "Remove \"Powered by Odoo\""
+msgstr "Supprimer « Powered by Odoo »"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_debrand_email
+msgid "Remove \"Powered by Odoo\" in emails"
+msgstr "Supprimer « Powered by Odoo » dans les e-mails"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_debrand
+msgid "Remove Odoo branding"
+msgstr "Supprimer l'image de marque d'Odoo"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_debrand_errors
+msgid "Remove Odoo from error titles"
+msgstr "Supprimer Odoo des titres d'erreur"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_debrand_title
+msgid "Remove Odoo from the tab title"
+msgstr "Supprimer Odoo du titre de l'onglet"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_debrand_menu
+msgid "Remove Odoo links from menus"
+msgstr "Supprimer les liens Odoo des menus"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/features.xml:0
+msgid "Remove bookmark"
+msgstr "Supprimer le signet"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Remove from"
+msgstr "Supprimer de"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/features.xml:0
+msgid "Remove this bookmark"
+msgstr "Supprimer ce signet"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_debrand_upgrade
+msgid "Remove upgrade prompts"
+msgstr "Supprimer les invitations à passer à Enterprise"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Replace"
+msgstr "Remplacer"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_debrand_errors
+msgid "Replaces \"Odoo\" in error and warning dialog titles with the brand name."
+msgstr ""
+"Remplace « Odoo » dans les titres des boîtes de dialogue d'erreur et "
+"d'avertissement par le nom de la marque."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_debrand_title
+msgid "Replaces \"Odoo\" in the browser tab title and icon with the brand name."
+msgstr ""
+"Remplace « Odoo » dans le titre et l'icône de l'onglet du navigateur par le "
+"nom de la marque."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/print_preview.js:0
+msgid "Report"
+msgstr "Rapport"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Reset to %s defaults"
+msgstr "Rétablir les valeurs par défaut de %s"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.login_refine
+msgid "Reset your password"
+msgstr "Réinitialiser votre mot de passe"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Retry"
+msgstr "Réessayer"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/bar_chart.js:0
+msgid "Revenue"
+msgstr "Chiffre d'affaires"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Revenue by week"
+msgstr "Chiffre d'affaires par semaine"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Right now"
+msgstr "En ce moment"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Ring"
+msgstr "Anneau"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Rounded"
+msgstr "Arrondi"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Sales"
+msgstr "Ventes"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Sales: %(from)s to %(to)s"
+msgstr "Ventes : du %(from)s au %(to)s"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Save"
+msgstr "Enregistrer"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Save any menu, list or record and reopen it in one click."
+msgstr ""
+"Enregistrez n'importe quel menu, liste ou enregistrement et rouvrez-le en un"
+" clic."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/features.xml:0
+msgid "Saved"
+msgstr "Enregistré"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/chatter_position.js:0
+msgid "Saved. Reload the page to apply the new chatter position."
+msgstr ""
+"Enregistré. Rechargez la page pour appliquer la nouvelle position du "
+"chatter."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.xml:0
+msgid "Schedule activity"
+msgstr "Planifier une activité"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_pwa_start
+msgid ""
+"Screen the installed app opens on. Falls back to Home when its app is not "
+"installed."
+msgstr ""
+"Écran sur lequel s'ouvre l'application installée. Retour à l'accueil si son "
+"application n'est pas installée."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Search"
+msgstr "Rechercher"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.xml:0
+msgid "Search apps and menus"
+msgstr "Rechercher des applications et des menus"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.xml:0
+msgid "Search apps and menus…"
+msgstr "Rechercher des applications et des menus…"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/features.xml:0
+msgid "Search lines"
+msgstr "Rechercher dans les lignes"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/features.xml:0
+msgid "Search lines…"
+msgstr "Rechercher dans les lignes…"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Search or jump to…"
+msgstr "Rechercher ou aller à…"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Section"
+msgstr "Section"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Segmented"
+msgstr "Segmenté"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Select all records"
+msgstr "Sélectionner tous les enregistrements"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Select record"
+msgstr "Sélectionner l'enregistrement"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Selected period"
+msgstr "Période sélectionnée"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Send SMS"
+msgstr "Envoyer un SMS"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_checkbox
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_checkbox
+msgid "Shape of checkboxes."
+msgstr "Forme des cases à cocher."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_radio
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_radio
+msgid "Shape of radio buttons."
+msgstr "Forme des boutons radio."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Shell"
+msgstr "Interface"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.login_password_toggle
+msgid "Show password"
+msgstr "Afficher le mot de passe"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/chatter_position.js:0
+msgid "Show the chatter below the form"
+msgstr "Afficher le chatter sous le formulaire"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/chatter_position.js:0
+msgid "Show the chatter beside the form"
+msgstr "Afficher le chatter à côté du formulaire"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Show the company logo"
+msgstr "Afficher le logo de l'entreprise"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_login_logo
+msgid "Show the company logo on the login page"
+msgstr "Afficher le logo de l'entreprise sur la page de connexion"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Showing %s, %s"
+msgstr "Affichage : %s, %s"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Shown when more than one language is installed."
+msgstr "Affiché lorsque plusieurs langues sont installées."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"Shown wherever Odoo's name was. Empty uses the company name. Plain text, 40 "
+"characters at most."
+msgstr ""
+"Affiché partout où figurait le nom d'Odoo. Vide, le nom de l'entreprise est "
+"utilisé. Texte brut, 40 caractères au maximum."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_lang_switch
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_lang_switch
+msgid ""
+"Shows a language switcher in the top bar when more than one language is "
+"installed."
+msgstr ""
+"Affiche un sélecteur de langue dans la barre supérieure lorsque plusieurs "
+"langues sont installées."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_login_logo
+msgid "Shows the company logo above the login form."
+msgstr "Affiche le logo de l'entreprise au-dessus du formulaire de connexion."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Side panel"
+msgstr "Panneau latéral"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Sidebar"
+msgstr "Barre latérale"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.login_refine
+msgid "Signing in…"
+msgstr "Connexion en cours…"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.xml:0
+msgid "Skip to app menu"
+msgstr "Aller au menu des applications"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/shell.xml:0
+msgid "Skip to content"
+msgstr "Aller au contenu"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Slide right"
+msgstr "Glisser depuis la droite"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Slide up"
+msgstr "Glisser depuis le bas"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Soft"
+msgstr "Doux"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Soft blobs"
+msgstr "Taches douces"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Split"
+msgstr "Divisé"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Square"
+msgstr "Carré"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_pwa_icon
+msgid "Square 512 x 512 picture (PNG, JPEG or WEBP, re-encoded). Never SVG."
+msgstr ""
+"Image carrée de 512 x 512 (PNG, JPEG ou WEBP, réencodée). Jamais en SVG."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Square PNG, 180 to 1024 pixels"
+msgstr "PNG carré, de 180 à 1024 pixels"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Square PNG, 512 × 512"
+msgstr "PNG carré, 512 × 512"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Square PNG, JPEG or WEBP, 2 MB at most."
+msgstr "PNG, JPEG ou WEBP carré, 2 Mo au maximum."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_pwa_icon_ios
+msgid "Square picture, 180 x 180 up to 1024 x 1024."
+msgstr "Image carrée, de 180 x 180 à 1024 x 1024."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Start screen"
+msgstr "Écran de démarrage"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_tabs
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_tabs
+msgid "Style of form and settings tabs."
+msgstr "Style des onglets des formulaires et des paramètres."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_topbar
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_topbar
+msgid "Style of the top bar: glass pill, one bar, or tiles."
+msgstr "Style de la barre supérieure : pilule vitrée, barre unique ou tuiles."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Switch"
+msgstr "Interrupteur"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Switch to dark mode"
+msgstr "Passer en mode sombre"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+msgid "Switch to light mode"
+msgstr "Passer en mode clair"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "Switch view"
+msgstr "Changer de vue"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Tabs"
+msgstr "Onglets"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_tabs
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_tabs
+msgid "Tabs style"
+msgstr "Style des onglets"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_font_size
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_font_size
+msgid "Text size"
+msgstr "Taille du texte"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Text under the headline"
+msgstr "Texte sous le titre"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.view_res_config_settings_muk_theme_pointer
+msgid ""
+"The Kakigori look takes its accent color and fonts from the Kakigori theme "
+"block, not from the MuK colors below. The browser tab icon is the same field"
+" in both places."
+msgstr ""
+"Le look Kakigori reprend sa couleur d'accent et ses polices du bloc « Thème "
+"Kakigori », pas des couleurs MuK ci-dessous. L'icône de l'onglet du "
+"navigateur est le même champ aux deux endroits."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"The app people install from their browser (Install App in the user menu). "
+"Applies to"
+msgstr ""
+"L'application que les utilisateurs installent depuis leur navigateur "
+"(Installer l'application dans le menu utilisateur). S'applique à"
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/glass_bookmark.py:0
+msgid "The bookmark name must have 1 to %s characters."
+msgstr "Le nom du signet doit comporter de 1 à %s caractères."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/chatter_position.js:0
+msgid "The chatter position could not be saved."
+msgstr "La position du chatter n'a pas pu être enregistrée."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "The dashboard could not be loaded for %s."
+msgstr "Le tableau de bord n'a pas pu être chargé pour %s."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/glass_dashboard.py:0
+msgid "The dashboard is for internal users."
+msgstr "Le tableau de bord est réservé aux utilisateurs internes."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "The file could not be read."
+msgstr "Le fichier n'a pas pu être lu."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "The glass font size must be between %s and %s."
+msgstr "La taille de police doit être comprise entre %s et %s."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/tools.py:0
+msgid "The image dimensions must not exceed %(side)s x %(side)s pixels."
+msgstr ""
+"Les dimensions de l'image ne doivent pas dépasser %(side)s x %(side)s "
+"pixels."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+#: code:addons/kakigori_theme/tests/test_i18n.py:0
+#: code:addons/kakigori_theme/tools.py:0
+msgid "The image is too large (maximum %s MB)."
+msgstr "L'image est trop volumineuse (maximum %s Mo)."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "The image is too large (maximum 2 MB)."
+msgstr "L'image est trop volumineuse (maximum 2 Mo)."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/tools.py:0
+msgid "The image must be a valid PNG, JPEG or WEBP file."
+msgstr "L'image doit être un fichier PNG, JPEG ou WEBP valide."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_users.py:0
+msgid "The language %s is not available."
+msgstr "La langue %s n'est pas disponible."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "The link must start with https."
+msgstr "Le lien doit commencer par https."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "The look also changed the layout, control styles and accent template."
+msgstr ""
+"Le look a aussi modifié la disposition, les styles de contrôles et le modèle"
+" d'accent."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/record_preview_panel.js:0
+msgid "The preview could not be loaded."
+msgstr "L'aperçu n'a pas pu être chargé."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/record_preview.js:0
+msgid "The preview could not be loaded. Check the connection and try again."
+msgstr "L'aperçu n'a pas pu être chargé. Vérifiez la connexion et réessayez."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "The theme could not be saved."
+msgstr "Le thème n'a pas pu être enregistré."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/drawer_service.js:0
+msgid ""
+"The theme settings could not be loaded. Check the connection and try again."
+msgstr ""
+"Les paramètres du thème n'ont pas pu être chargés. Vérifiez la connexion et "
+"réessayez."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "The theme settings must be a dictionary."
+msgstr "Les paramètres du thème doivent être un dictionnaire."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Theme saved for all users of %s."
+msgstr "Thème enregistré pour tous les utilisateurs de %s."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/drawer_service.js:0
+#: code:addons/kakigori_theme/static/src/webclient/drawer/drawer_service.xml:0
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Theme settings"
+msgstr "Paramètres du thème"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Theme settings sections"
+msgstr "Sections des paramètres du thème"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "These switches apply to every user of"
+msgstr "Ces commutateurs s'appliquent à tous les utilisateurs de"
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/glass_bookmark.py:0
+msgid "This bookmark points to something that is not available."
+msgstr "Ce signet pointe vers un élément qui n'est pas disponible."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "This color is too dark to read on the dark theme. Pick a lighter one."
+msgstr ""
+"Cette couleur est trop sombre pour être lisible sur le thème sombre. "
+"Choisissez-en une plus claire."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "This color is too light to read on the light theme. Pick a darker one."
+msgstr ""
+"Cette couleur est trop claire pour être lisible sur le thème clair. "
+"Choisissez-en une plus foncée."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "This field is required"
+msgstr "Ce champ est obligatoire"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "This month"
+msgstr "Ce mois-ci"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/core/lazy.js:0
+msgid "This page could not be loaded. Check the connection and reload."
+msgstr ""
+"Cette page n'a pas pu être chargée. Vérifiez la connexion et rechargez."
+
+#. module: kakigori_theme
+#: model:ir.model.constraint,message:kakigori_theme.constraint_glass_bookmark_glass_bookmark_unique
+msgid "This page is already bookmarked."
+msgstr "Cette page est déjà dans les signets."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/record_preview_panel.js:0
+msgid "This record is not available."
+msgstr "Cet enregistrement n'est pas disponible."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/a11y/a11y.js:0
+msgid "This value is not valid"
+msgstr "Cette valeur n'est pas valide"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "This year"
+msgstr "Cette année"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Tiles"
+msgstr "Tuiles"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "To collect"
+msgstr "À encaisser"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Today"
+msgstr "Aujourd'hui"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Top bar"
+msgstr "Barre supérieure"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_topbar
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_config_settings__glass_topbar
+msgid "Top bar style"
+msgstr "Style de la barre supérieure"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Top menu"
+msgstr "Menu supérieur"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/empty_search.xml:0
+msgid ""
+"Try to add some records, or make sure that there is no\n"
+"                        active filter in the search bar."
+msgstr ""
+"Essayez d'ajouter des enregistrements ou assurez-vous qu'il n'y a pas\n"
+"                        de filtre actif dans la barre de recherche."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Underline"
+msgstr "Souligné"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Undo"
+msgstr "Annuler"
+
+#. module: kakigori_theme
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.mail_notification_layout
+#: model_terms:ir.ui.view,arch_db:kakigori_theme.mail_notification_light
+msgid "Unfollow"
+msgstr "Se désabonner"
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/glass_dashboard.py:0
+msgid "Unknown dashboard range."
+msgstr "Plage du tableau de bord inconnue."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "Unknown theme option."
+msgstr "Option de thème inconnue."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Unread messages"
+msgstr "Messages non lus"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Upload"
+msgstr "Téléverser"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Upload picture"
+msgstr "Téléverser une image"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Use a PNG image."
+msgstr "Utilisez une image PNG."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Use a PNG, JPEG or WEBP image."
+msgstr "Utilisez une image PNG, JPEG ou WEBP."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
+msgid "Use a hex color such as #2f5bd3."
+msgstr "Utilisez une couleur hexadécimale, par exemple #2f5bd3."
+
+#. module: kakigori_theme
+#: model:ir.model,name:kakigori_theme.model_res_users
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__user_id
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_login_bg_image
+msgid ""
+"Validated and re-encoded PNG or JPEG (see tools.glass_check_image). Never "
+"SVG."
+msgstr ""
+"PNG ou JPEG validé et réencodé (voir tools.glass_check_image). Jamais en "
+"SVG."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,field_description:kakigori_theme.field_glass_bookmark__view_type
+msgid "View"
+msgstr "Vue"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "View all"
+msgstr "Tout afficher"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Waves"
+msgstr "Vagues"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Web address"
+msgstr "Adresse web"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Week"
+msgstr "Semaine"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid ""
+"Where Help in the user menu points. Empty hides it when Odoo links are "
+"removed."
+msgstr ""
+"Destination du lien Aide dans le menu utilisateur. Vide, il est masqué "
+"lorsque les liens Odoo sont supprimés."
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_menu
+#: model:ir.model.fields,help:kakigori_theme.field_res_config_settings__glass_menu
+msgid "Where the app menu lives: sidebar, icon bar with panel, or top menu."
+msgstr ""
+"Emplacement du menu des applications : barre latérale, barre d'icônes avec "
+"panneau ou menu supérieur."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Window"
+msgstr "Fenêtre"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "With browser buttons"
+msgstr "Avec les boutons du navigateur"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/record_preview_panel.js:0
+msgid "Yes"
+msgstr "Oui"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+msgid "Yesterday"
+msgstr "Hier"
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/glass_bookmark.py:0
+msgid "You can keep at most %s bookmarks."
+msgstr "Vous pouvez conserver %s signets au maximum."
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "You can only change the theme of your own companies."
+msgstr "Vous ne pouvez modifier que le thème de vos propres entreprises."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/branding/branding.js:0
+msgid "Your Odoo session expired. The current page is about to be refreshed."
+msgstr "Votre session Odoo a expiré. La page actuelle va être actualisée."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "Zoom"
+msgstr "Zoom"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/preview_panels.xml:0
+msgid "Zoom in"
+msgstr "Agrandir"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/features/preview_panels.xml:0
+msgid "Zoom out"
+msgstr "Réduire"
+
+#. module: kakigori_theme
+#. odoo-python
+#: code:addons/kakigori_theme/models/res_company.py:0
+msgid "favicon"
+msgstr "favicon"
+
+#. module: kakigori_theme
+#: model:ir.model.fields,help:kakigori_theme.field_res_company__glass_help_url
+msgid ""
+"https:// address the Help entry of the user menu points to. Empty keeps the "
+"default link, or hides it while \"Remove Odoo branding\" covers the user "
+"menu."
+msgstr ""
+"Adresse https:// vers laquelle pointe l'entrée Aide du menu utilisateur. "
+"Vide, le lien par défaut est conservé, ou l'entrée est masquée tant que « "
+"Supprimer l'image de marque d'Odoo » couvre le menu utilisateur."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#. odoo-python
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: code:addons/kakigori_theme/tools.py:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_pwa_icon_ios
+msgid "iPhone and iPad icon"
+msgstr "Icône iPhone et iPad"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#. odoo-python
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+#: code:addons/kakigori_theme/tools.py:0
+#: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_pwa_splash
+msgid "iPhone start screen"
+msgstr "Écran de démarrage iPhone"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/views/empty_search.js:0
+msgid "or"
+msgstr "ou"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "“Manage databases” link on the login page"
+msgstr "Lien « Gérer les bases de données » sur la page de connexion"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "“Odoo” in error and warning titles"
+msgstr "« Odoo » dans les titres d'erreur et d'avertissement"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "“Powered by Odoo” in emails"
+msgstr "« Powered by Odoo » dans les e-mails"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
+msgid "“Powered by Odoo” on login, portal and website"
+msgstr "« Powered by Odoo » sur la connexion, le portail et le site web"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Make it yours"
+msgstr "Faites-en le vôtre"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid ""
+"Pick a look, an accent color and a font, and add your logo. Changes show "
+"live and apply to everyone in your company."
+msgstr ""
+"Choisissez un look, une couleur d'accent et une police, et ajoutez votre "
+"logo. Les modifications s'affichent en direct et s'appliquent à tous les "
+"membres de votre entreprise."
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.xml:0
+msgid "Dismiss"
+msgstr "Ignorer"

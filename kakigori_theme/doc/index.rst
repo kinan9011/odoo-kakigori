@@ -9,7 +9,7 @@ light and dark mode, 16 accent templates, 16 bundled fonts and three menu layout
 drawer; branding, a login page designer and the progressive web app manifest are
 configured per company. Nothing is loaded from outside the server.
 
-Compatibility: Odoo 19.0 Community. The module excludes ``web_enterprise``. Languages: en, de.
+Compatibility: Odoo 19.0 Community. The module excludes ``web_enterprise``. Languages: en, de, fr, es, nl (fr, es and nl need a native-speaker review).
 
 Installation
 ============

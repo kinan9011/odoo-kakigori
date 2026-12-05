@@ -413,6 +413,23 @@ MuK modules already provide:
 - Names (menus, companies, users) are only rendered with ``t-esc``; app icons only come from ``data:image/*;base64``
   (``web_icon_data``) or same-origin core paths (``glassIconSrc``); logout is core's.
 
+Translations
+~~~~~~~~~~~~
+
+``i18n/kakigori_theme.pot`` is the template and ``i18n/<code>.po`` the translation of one language (``kakigori_theme_ai`` has the same
+layout). Languages: ``en`` (source), ``de``, ``fr``, ``es``, ``nl``. German is reviewed. French, Spanish and Dutch are machine-assisted
+and need a native-speaker review before release; the first line of each file says so. Odoo loads ``i18n/<code>.po`` of an installed
+module by itself, so a new language needs no manifest change.
+
+To add a language:
+
+1. Copy the ``.pot`` to ``i18n/<code>.po`` in each addon, set ``Language``, ``Language-Team`` and ``Plural-Forms`` in the header and
+   translate every term. Keep the placeholders (``%s``, ``%(name)s``, ``%%``, ``{x}``), the leading and trailing spaces and the
+   markup-free text of the source.
+2. Add the code to ``LANGUAGES`` in ``kakigori_theme/tests/test_i18n.py`` (Odoo language and ``Plural-Forms``).
+3. Run the tests. ``check_catalogs`` fails for a ``.po`` that is not in the list, a language without a file in either addon, a missing
+   term, a changed placeholder, a wrong ``Language`` or ``Plural-Forms``, a fuzzy or empty entry, and added markup.
+
 Tests
 ~~~~~
 

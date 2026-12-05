@@ -30,13 +30,38 @@ def png(size: int) -> str:
     return base64.b64encode(out.getvalue()).decode()
 
 
+# Language code (the file name) -> (Odoo language, Plural-Forms). A new i18n/<code>.po joins this list, or the tests fail.
+LANGUAGES = {
+    'de': ('de_DE', 'nplurals=2; plural=(n != 1);'),
+    'fr': ('fr_FR', 'nplurals=2; plural=(n > 1);'),
+    'es': ('es_ES', 'nplurals=2; plural=(n != 1);'),
+    'nl': ('nl_NL', 'nplurals=2; plural=(n != 1);'),
+}
+
+
+def check_catalogs(test, folder: Path, module: str):
+    """Every i18n/*.po of an addon is a listed language, every listed language has a file, each one passes check_catalog."""
+    test.assertEqual({path.stem for path in folder.glob('*.po')}, set(LANGUAGES), f'{module}: i18n/*.po and LANGUAGES differ')
+    checked = []
+    for lang in LANGUAGES:
+        with test.subTest(module=module, lang=lang):
+            check_catalog(test, folder / f'{module}.pot', folder / f'{lang}.po', module)
+            checked.append(lang)
+    return checked
+
+
 def check_catalog(test, pot_path: Path, po_path: Path, module: str):
-    """Shared by both addons: the template is complete and the German file is a safe, finished translation."""
+    """Shared by both addons: the template is complete and each translation is a safe, finished one."""
     pot, po = read(pot_path), read(po_path)
-    test.assertEqual(po.metadata.get('Language'), 'de')
+    lang = po_path.stem
+    test.assertIn(lang, LANGUAGES, f'{po_path.name} is not in LANGUAGES')
+    test.assertEqual(po.metadata.get('Language'), lang)
+    test.assertEqual(po.metadata.get('Plural-Forms'), LANGUAGES[lang][1])
+    test.assertIn('charset=UTF-8', po.metadata.get('Content-Type', ''))
     template = {entry.msgid for entry in pot}
     translated = {entry.msgid: entry for entry in po}
-    test.assertEqual(template, set(translated), 'de.po and the template list the same terms')
+    test.assertEqual(template, set(translated), f'{lang}.po and the template list the same terms')
+    test.assertEqual(len(po), len(pot), 'a term appears twice')
     test.assertEqual(po.percent_translated(), 100)
     for entry in po:
         with test.subTest(term=entry.msgid[:60]):
@@ -48,7 +73,7 @@ def check_catalog(test, pot_path: Path, po_path: Path, module: str):
             for char in '<>':
                 if char not in entry.msgid:
                     test.assertNotIn(char, entry.msgstr, 'a translation must not add markup')
-            test.assertFalse(re.search(r'[\x00-\x08\x0b-\x1f]', entry.msgstr))
+            test.assertFalse(re.search(r'[\x00-\x08\x0b-\x1f\xa0 ]', entry.msgstr), 'control or non-breaking space')
             test.assertIn(f'module: {module}', entry.comment)
     return pot, po
 
@@ -95,6 +120,30 @@ class TestGlassI18n(TransactionCase):
         pot, po = check_catalog(self, MODULE / 'i18n/kakigori_theme.pot', MODULE / 'i18n/de.po', 'kakigori_theme')
         self.assertGreaterEqual(len(po), 400)
         self.assertEqual(len(po), len(pot))
+
+    def test_every_catalog_is_complete_and_safe(self):
+        """kakigori#347: every language of the list passes the same checks in both addons, and no file is left out."""
+        self.assertCountEqual(check_catalogs(self, MODULE / 'i18n', 'kakigori_theme'), LANGUAGES)
+        self.assertCountEqual(check_catalogs(self, MODULE.parent / 'kakigori_theme_ai/i18n', 'kakigori_theme_ai'), LANGUAGES)
+
+    def test_new_languages_reach_labels_messages_and_login_texts(self):
+        """kakigori#347: fr, es and nl load like German: a field label, a Python message and a template term."""
+        for lang in ('fr', 'es', 'nl'):
+            code = LANGUAGES[lang][0]
+            with self.subTest(lang=lang):
+                self.env['res.lang']._activate_lang(code)
+                self.env['ir.module.module']._load_module_terms(['kakigori_theme'], [code], overwrite=True)
+                catalog = {entry.msgid: entry.msgstr for entry in read(MODULE / f'i18n/{lang}.po')}
+                label = self.env['res.company'].with_context(lang=code).fields_get(['glass_menu'])['glass_menu']['string']
+                self.assertEqual(label, catalog['Menu layout'])
+                self.assertNotEqual(label, 'Menu layout')
+                env_lang = self.env(context={**self.env.context, 'lang': code})
+                size = 'The image is too large (maximum %s MB).'
+                self.assertEqual(env_lang._(size, 2), catalog[size] % 2)
+                self.assertNotEqual(env_lang._(size, 2), size % 2)
+                arch = self.env.ref('kakigori_theme.login_password_toggle').with_context(lang=code).arch
+                self.assertIn(catalog['Show password'], arch)
+                self.assertIn(catalog['Hide password'], arch)
 
     def test_german_terms_reach_labels_and_messages(self):
         fields = self.env['res.company'].with_context(lang='de_DE').fields_get(['glass_menu'])
