@@ -442,8 +442,6 @@ export const PWA_KEYS = Object.freeze([
     'pwa_start',
     'pwa_display',
 ]);
-/** Kept by layout presets / reset: everything that is not part of a layout. */
-export const NON_PRESET_KEYS = Object.freeze(['font_family', 'accent_custom_dash', ...BRANDING_KEYS, ...LOGIN_KEYS, ...PWA_KEYS]);
 /** Upload key (draft) -> server key. Sent only when the admin picked or removed a file. */
 export const UPLOAD_KEYS = Object.freeze({
     favicon: 'glass_favicon',
@@ -539,6 +537,16 @@ export function expandHex(value) {
 export function presetValues(variant) {
     const key = Object.hasOwn(PRESETS, variant) ? variant : DEFAULTS.variant;
     return { ...DEFAULTS, variant: key, ...PRESETS[key] };
+}
+
+/**
+ * The only options a look change and "Reset look" write: the look and the layout / control styles / accent template of its
+ * preset. Every other option (text size, popup animation, features, font, branding, login, app) is kept, so a new option is
+ * never reset by accident.
+ */
+export function lookValues(variant) {
+    const key = Object.hasOwn(PRESETS, variant) ? variant : DEFAULTS.variant;
+    return { variant: key, ...PRESETS[key] };
 }
 
 /** Copy of the options the drawer edits (only known keys, normalized). */

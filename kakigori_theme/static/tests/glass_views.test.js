@@ -1,3 +1,4 @@
+import { markup } from '@odoo/owl';
 import { after, describe, expect, test } from '@odoo/hoot';
 import { animationFrame } from '@odoo/hoot-mock';
 import { click, queryAll, queryFirst, waitFor } from '@odoo/hoot-dom';
@@ -14,7 +15,10 @@ import {
     onRpc,
     patchTranslations,
     patchWithCleanup,
+    toggleMenuItem,
+    toggleSearchBarMenu,
 } from '@web/../tests/web_test_helpers';
+import { clearProcessedTemplates, registerTemplate, registerTemplateExtension } from '@web/core/templates';
 
 import {
     SIZES,
@@ -390,4 +394,92 @@ test('after the toggle the new button holds the focus and a notification says wh
     expect(document.activeElement).toBe(queryFirst('.o-isInFormSheetBg .o_glass_chatter_pos'));
     expect('.o_notification').toHaveCount(1);
     expect(queryFirst('.o_notification').textContent).toInclude('below the form');
+});
+
+// ---------------------------------------------------------------------------
+// Empty state: first-use help versus "Nothing matches" (kakigori#316)
+// ---------------------------------------------------------------------------
+
+class EmptyItem extends models.Model {
+    _name = 'empty.item';
+
+    name = fields.Char();
+}
+defineModels([EmptyItem]);
+
+const HELP = markup('<p class="o_view_nocontent_smiling_face">Create your first item</p>');
+const EMPTY_SEARCH = `
+    <search>
+        <filter name="mine" string="Mine" domain="[('id', '=', 0)]"/>
+        <filter name="other" string="Other" domain="[('id', '=', 0)]"/>
+    </search>`;
+
+async function mountEmptyList(context = {}) {
+    await mountView({
+        type: 'list',
+        resModel: 'empty.item',
+        arch: `<list><field name="name"/></list>`,
+        searchViewArch: EMPTY_SEARCH,
+        noContentHelp: HELP,
+        context,
+    });
+}
+
+test.tags('kakigori_theme');
+test('an action that opens with a default filter keeps the first-use help (kakigori#316)', async () => {
+    await mountEmptyList({ search_default_mine: 1 });
+    expect('.o_searchview_facet').toHaveCount(1);
+    expect('.o_view_nocontent').toHaveCount(1);
+    expect('.o_nocontent_help').toHaveText('Create your first item');
+    expect('.o_glass_no_match').toHaveCount(0);
+});
+
+test.tags('kakigori_theme');
+test('a filter the user adds shows "Nothing matches" with the facet separator (kakigori#316)', async () => {
+    await mountEmptyList({ search_default_mine: 1 });
+    await toggleSearchBarMenu();
+    await toggleMenuItem('Other');
+    await animationFrame();
+    expect('.o_glass_no_match').toHaveCount(1);
+    expect('.o_glass_no_match_title').toHaveText('Nothing matches Mine or Other.');
+    expect('.o_glass_no_match').toHaveText(/Nothing matches/);
+    expect('.o_nocontent_help').toHaveCount(0); // core's block is hidden, not replaced
+    expect('.o_view_nocontent_smiling_face').toHaveCount(0);
+    await click('.o_glass_no_match_clear');
+    await animationFrame();
+    expect('.o_glass_no_match').toHaveCount(0);
+    expect('.o_nocontent_help').toHaveText('Create your first item');
+});
+
+test.tags('kakigori_theme');
+test('a filter chosen by hand on a list without default filters shows "Nothing matches" (kakigori#316)', async () => {
+    await mountEmptyList();
+    expect('.o_glass_no_match').toHaveCount(0);
+    expect('.o_nocontent_help').toHaveText('Create your first item');
+    await toggleSearchBarMenu();
+    await toggleMenuItem('Mine');
+    await animationFrame();
+    expect('.o_glass_no_match_title').toHaveText('Nothing matches Mine.');
+    expect('.o_nocontent_help').toHaveCount(0);
+});
+
+test.tags('kakigori_theme');
+test("another module's inherit on the o_nocontent_help block still applies (kakigori#316)", async () => {
+    // an xpath on core's own branches: it only finds them while the theme leaves the block as core wrote it
+    const template = `
+        <t t-inherit="web.ActionHelper" t-inherit-mode="extension">
+            <xpath expr="//div[hasclass('o_nocontent_help')]/t[@t-if='showDefaultHelper']" position="before">
+                <p class="o_other_module">Added by another module</p>
+            </xpath>
+        </t>`;
+    // core parses the extensions of a block once: a new template starts a new block for the one registered after it;
+    // the test runner only keeps templates of the modules the test depends on, so the url is a web one
+    const url = '/web/static/src/other_module.xml';
+    after(registerTemplate('other_module.Anchor', url, '<t t-name="other_module.Anchor"/>'));
+    after(registerTemplateExtension('web.ActionHelper', url, template));
+    clearProcessedTemplates();
+    after(() => clearProcessedTemplates());
+    await mountEmptyList({ search_default_mine: 1 });
+    expect('.o_other_module').toHaveCount(1);
+    expect('.o_nocontent_help').toHaveText(/Create your first item/);
 });

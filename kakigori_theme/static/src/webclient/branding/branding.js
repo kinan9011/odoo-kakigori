@@ -1,4 +1,5 @@
 import { browser } from '@web/core/browser/browser';
+import { Dialog } from '@web/core/dialog/dialog';
 import {
     ErrorDialog,
     RPCErrorDialog,
@@ -10,6 +11,7 @@ import { _t } from '@web/core/l10n/translation';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 import { patch } from '@web/core/utils/patch';
+import { ActionDialog } from '@web/webclient/actions/action_dialog';
 
 import { isHttpsUrl } from '../shell/utils';
 
@@ -110,9 +112,23 @@ if (accountFactory) {
 patch(ErrorDialog.prototype, {
     setup() {
         super.setup(...arguments);
-        this.title = rebrand(this.title || this.constructor.title);
+        // off: core's own fallback (`title or constructor.title`) applies, nothing is set here
+        if (debrandOn('errors')) {
+            this.title = rebrand(this.title || this.constructor.title);
+        }
     },
 });
+
+// A dialog opened without a title falls back to core's default "Odoo". `defaultProps` is read for every dialog (OWL
+// `applyDefaultProps`), so a getter follows the saved options; ActionDialog copied the object when core loaded.
+for (const component of [Dialog, ActionDialog]) {
+    const coreTitle = component.defaultProps.title;
+    Object.defineProperty(component.defaultProps, 'title', {
+        enumerable: true,
+        configurable: true,
+        get: () => (debrandOn('errors') ? brandName() || coreTitle : coreTitle),
+    });
+}
 
 patch(RPCErrorDialog.prototype, {
     inferTitle() {

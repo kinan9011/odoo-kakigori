@@ -790,14 +790,19 @@ test('a Look says it also sets the layout and top bar (W17)', async () => {
 });
 
 test.tags('kakigori_theme');
-test('Reset restores defaults plus the preset of the current layout', async () => {
+test('Reset restores the look of the current layout and keeps text size, popup animation and the five switches (kakigori#314)', async () => {
     await openDrawer();
     await tap(tile('variant:graphite'));
     await openSection('controls');
     await tap(tile('buttons:soft'));
     await tap(tile('tabs:segmented'));
+    await tap(tile('popup_anim:zoom'));
     await openSection('fonts');
     await tap(tile('font_size:16'));
+    await openSection('features');
+    for (const key of ['rec_preview', 'print_preview', 'line_search', 'bookmarks', 'lang_switch']) {
+        await tap(`.o_glass_toggle input[id=o_glass_toggle_${key}]`); // all five default to on: switch them off
+    }
     await openSection('colors');
     await tap('#o_glass_hex_light');
     await edit('#654321');
@@ -811,12 +816,61 @@ test('Reset restores defaults plus the preset of the current layout', async () =
         glassTabs: 'boxed',
         glassButtons: 'square',
         glassAccent: 'emerald',
-        glassFontSize: '13',
+        glassFontSize: '16',
+        glassPopupAnim: 'zoom',
     });
     expect(ROOT.style.getPropertyValue('--glass-acc-light')).toBe('');
     expect('#o_glass_hex_light').toHaveValue('');
+    await openSection('features');
+    for (const key of ['rec_preview', 'print_preview', 'line_search', 'bookmarks', 'lang_switch']) {
+        expect(`.o_glass_toggle input[id=o_glass_toggle_${key}]`).not.toBeChecked();
+    }
     expect('.o_glass_drawer').toHaveCount(1); // Reset only edits the draft
     expect(saved).toHaveLength(0);
+});
+
+test.tags('kakigori_theme');
+test('the Reset help says exactly what is kept (kakigori#314)', async () => {
+    await openDrawer();
+    const help = queryFirst('.o_glass_drawer_reset').getAttribute('title');
+    for (const word of ['Text size', 'popup animation', 'features']) {
+        expect(help).toInclude(word);
+    }
+});
+
+test.tags('kakigori_theme');
+test('a look keeps the custom accent and Undo puts the previous draft back (kakigori#317)', async () => {
+    await openDrawer();
+    await openSection('colors');
+    await tap('#o_glass_hex_light');
+    await edit('#654321');
+    await animationFrame();
+    await openSection('controls');
+    await tap(tile('buttons:soft'));
+    await openSection('shell');
+    expect('.o_glass_undo').toHaveCount(0);
+    await tap(tile('variant:aurora'));
+    expectAttrs({ glassVariant: 'aurora', glassMenu: 'iconbar', glassButtons: 'pill' });
+    expect(ROOT.style.getPropertyValue('--glass-acc-light')).toBe('#654321'); // the custom accent survives
+    await openSection('colors');
+    expect('#o_glass_hex_light').toHaveValue('#654321');
+    await openSection('shell');
+    expect('.o_glass_undo_note').toHaveAttribute('role', 'status');
+    expect('.o_glass_undo').toHaveCount(1);
+    await tap('.o_glass_undo');
+    expectAttrs({ glassVariant: 'clear', glassMenu: 'sidebar', glassButtons: 'soft', glassAccent: 'ocean' });
+    expect(ROOT.style.getPropertyValue('--glass-acc-light')).toBe('#654321');
+    expect('.o_glass_undo').toHaveCount(0);
+    expect('.o_glass_drawer_dirty').toHaveText('2 unsaved changes'); // custom accent + buttons: back to the state before the look
+});
+
+test.tags('kakigori_theme');
+test('Reset clears the Undo offer of the last look change (kakigori#317)', async () => {
+    await openDrawer();
+    await tap(tile('variant:aurora'));
+    expect('.o_glass_undo').toHaveCount(1);
+    await tap('.o_glass_drawer_reset');
+    expect('.o_glass_undo').toHaveCount(0);
 });
 
 test.tags('kakigori_theme');

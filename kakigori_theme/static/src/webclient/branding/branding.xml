@@ -6,7 +6,8 @@
     <t t-inherit="web.SessionExpiredDialog" t-inherit-mode="extension">
         <xpath expr="//Dialog" position="attributes">
             <attribute name="title.translate"/>
-            <attribute name="title">sessionTitle</attribute>
+            <!-- a getter of the component, not text: t-translation="off" keeps it out of the translation template -->
+            <attribute name="title" t-translation="off">sessionTitle</attribute>
         </xpath>
         <xpath expr="//p" position="replace">
             <p class="text-prewrap" t-esc="sessionMessage"/>

@@ -76,6 +76,10 @@
         gap: 6px;
         text-align: center;
         pointer-events: auto;
+        max-width: 650px; // core's `o-nocontent-empty` box, which this block no longer inherits through `o_nocontent_help`
+        margin: auto;
+        padding: 15px;
+        z-index: 1000;
         color: var(--fg);
         p { margin: 0; }
     }

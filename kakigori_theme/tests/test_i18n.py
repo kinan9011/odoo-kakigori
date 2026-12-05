@@ -82,6 +82,15 @@ class TestGlassI18n(TransactionCase):
         self.assertIn('model:ir.model.fields', places)
         self.assertIn('model_terms:ir.ui.view', places)
 
+    def test_code_expressions_in_owl_templates_are_not_extracted(self):
+        """kakigori#318: `sessionTitle` is a getter of the component, it must never reach the translators."""
+        from odoo.tools.translate import babel_extract_qweb
+        with open(MODULE / 'static/src/webclient/branding/branding.xml', 'rb') as handle:
+            terms = {term for _line, _func, term, _comments in babel_extract_qweb(handle, [], [], {})}
+        self.assertNotIn('sessionTitle', terms)
+        for catalog in ('kakigori_theme.pot', 'de.po'):
+            self.assertNotIn('sessionTitle', {entry.msgid for entry in read(MODULE / 'i18n' / catalog)}, catalog)
+
     def test_german_file_is_complete_and_safe(self):
         pot, po = check_catalog(self, MODULE / 'i18n/kakigori_theme.pot', MODULE / 'i18n/de.po', 'kakigori_theme')
         self.assertGreaterEqual(len(po), 400)

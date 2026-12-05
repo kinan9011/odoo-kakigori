@@ -107,6 +107,8 @@
             'kakigori_theme/static/src/webclient/features/record_preview_panel.js',
             'kakigori_theme/static/src/webclient/features/print_preview.js',
             'kakigori_theme/static/src/webclient/features/preview_panels.xml',
+            # the login script ships in the frontend bundle only: the HOOT page needs it to test the busy state
+            'kakigori_theme/static/src/login/login_a11y.js',
             'kakigori_theme/static/tests/**/*.test.js',
         ],
     },

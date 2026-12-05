@@ -1,12 +1,15 @@
+import { Component, xml } from '@odoo/owl';
 import { afterEach, beforeEach, describe, expect, test } from '@odoo/hoot';
 import { click, queryAllTexts } from '@odoo/hoot-dom';
 import { animationFrame } from '@odoo/hoot-mock';
 
 import { browser } from '@web/core/browser/browser';
-import { RPCErrorDialog, SessionExpiredDialog, WarningDialog } from '@web/core/errors/error_dialogs';
+import { Dialog } from '@web/core/dialog/dialog';
+import { ErrorDialog, RPCErrorDialog, SessionExpiredDialog, WarningDialog } from '@web/core/errors/error_dialogs';
 import { MainComponentsContainer } from '@web/core/main_components_container';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
+import { ActionDialog } from '@web/webclient/actions/action_dialog';
 
 import { getMockEnv, getService, mountWithCleanup, patchWithCleanup } from '@web/../tests/web_test_helpers';
 import { defineMailModels } from '@mail/../tests/mail_test_helpers';
@@ -241,6 +244,77 @@ test('session expired dialog keeps the Odoo wording when debranding is off', asy
     await animationFrame();
     expect('.modal-title').toHaveText('Odoo Session Expired');
     expect('.modal-body').toHaveText(/Your Odoo session expired/);
+});
+
+class PlainDialog extends Component {
+    static template = xml`<Dialog>Body</Dialog>`;
+    static components = { Dialog };
+    static props = ['*'];
+}
+
+test.tags('kakigori_theme');
+test('an error dialog keeps core title handling while the error switch is off (kakigori#322)', async () => {
+    setCompany({ debrand_errors: false });
+    const titles = [];
+    patchWithCleanup(ErrorDialog.prototype, {
+        setup() {
+            super.setup(...arguments);
+            titles.push(this.title);
+        },
+    });
+    await mountWithCleanup(MainComponentsContainer);
+    getService('dialog').add(ErrorDialog, { name: 'n', message: 'm', traceback: 't' });
+    await animationFrame();
+    expect(titles).toEqual([undefined]); // core falls back to its own static title; we must not set one
+    await click('.o_error_dialog button.btn-link');
+    await animationFrame();
+    expect(queryAllTexts('.o_error_detail b')).toEqual(['Odoo Error']);
+});
+
+test.tags('kakigori_theme');
+test('an error dialog title is branded while the error switch is on (kakigori#322)', async () => {
+    setCompany({ brand_name: 'Acme' });
+    await mountWithCleanup(MainComponentsContainer);
+    getService('dialog').add(ErrorDialog, { name: 'n', message: 'm', traceback: 't' });
+    await animationFrame();
+    await click('.o_error_dialog button.btn-link');
+    await animationFrame();
+    expect(queryAllTexts('.o_error_detail b')).toEqual(['Acme Error']);
+});
+
+test.tags('kakigori_theme');
+test('a dialog without a title shows the brand, and "Odoo" when debranding is off (kakigori#322)', async () => {
+    setCompany({ brand_name: 'Acme' });
+    await mountWithCleanup(MainComponentsContainer);
+    getService('dialog').add(PlainDialog);
+    await animationFrame();
+    expect('.modal-title').toHaveText('Acme');
+    expect(Dialog.defaultProps.title).toBe('Acme');
+    expect(ActionDialog.defaultProps.title).toBe('Acme');
+    // a Save in the drawer applies at once: the default follows the options, it is not frozen at load
+    company.glass.debrand = false;
+    expect(Dialog.defaultProps.title).toBe('Odoo');
+    expect(ActionDialog.defaultProps.title).toBe('Odoo');
+    getService('dialog').add(PlainDialog);
+    await animationFrame();
+    expect(queryAllTexts('.modal-title')).toEqual(['Acme', 'Odoo']);
+});
+
+test.tags('kakigori_theme');
+test('an action dialog without a title shows the brand only while the error switch is on (kakigori#322)', async () => {
+    class Body extends Component {
+        static template = xml`<div class="o_body">Hi</div>`;
+        static props = ['*'];
+    }
+    setCompany({ brand_name: 'Acme' });
+    await mountWithCleanup(MainComponentsContainer);
+    getService('dialog').add(ActionDialog, { ActionComponent: Body, actionProps: {} });
+    await animationFrame();
+    expect('.modal-title').toHaveText('Acme');
+    company.glass.debrand_errors = false;
+    getService('dialog').add(ActionDialog, { ActionComponent: Body, actionProps: {} });
+    await animationFrame();
+    expect(queryAllTexts('.modal-title')).toEqual(['Acme', 'Odoo']);
 });
 
 // ----------------------------------------------------------------------

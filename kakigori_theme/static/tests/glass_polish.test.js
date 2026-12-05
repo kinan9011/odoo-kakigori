@@ -10,7 +10,7 @@ import { mountWithCleanup, patchTranslations, patchWithCleanup } from '@web/../t
 
 import { defineMailModels } from '@mail/../tests/mail_test_helpers';
 
-import { filterFacetNames } from '@kakigori_theme/webclient/views/empty_search';
+import { filterFacetNames, searchChanged } from '@kakigori_theme/webclient/views/empty_search';
 import { MAX_LISTED_FIELDS, invalidFieldsMessage } from '@kakigori_theme/webclient/views/form_errors';
 import { GlassAppearance } from '@kakigori_theme/webclient/shell/patches';
 import {
@@ -102,11 +102,30 @@ test('choosing the theme row closes the Appearance menu and opens the drawer on 
 
 test.tags('kakigori_theme');
 test('facet names for the empty-search state skip group-bys and non-text values (BL-103)', () => {
+    patchTranslations(); // the fallback separator is `_t('or')`
     expect(filterFacetNames([])).toEqual([]);
     expect(filterFacetNames(undefined)).toEqual([]);
     expect(filterFacetNames([{ type: 'filter', values: ['Name: bob'] }, { type: 'groupBy', values: ['Country'] }])).toEqual(['Name: bob']);
     expect(filterFacetNames([{ type: 'field', values: ['a', 'b'] }])).toEqual(['a or b']);
     expect(filterFacetNames([{ type: 'filter', values: [1, null] }, null, { type: 'filter' }])).toEqual([]);
+    // the facet brings its own (translated) separator (kakigori#316)
+    expect(filterFacetNames([{ type: 'field', values: ['a', 'b'], separator: 'oder' }])).toEqual(['a oder b']);
+});
+
+test.tags('kakigori_theme');
+test('searchChanged compares the active search items with the default ones (kakigori#316)', () => {
+    const item = (type, isDefault) => ({ type, isDefault });
+    const model = (query, items) => ({ query: query.map((id) => ({ searchItemId: id })), searchItems: items });
+    const items = { 1: item('filter', true), 2: item('filter', false), 3: item('groupBy', true) };
+    expect(searchChanged(model([1], items))).toBe(false); // only the default filter
+    expect(searchChanged(model([1, 3], items))).toBe(false); // group-bys are ignored
+    expect(searchChanged(model([1, 2], items))).toBe(true); // one more filter
+    expect(searchChanged(model([], items))).toBe(true); // the default was removed
+    const withFavorite = { ...items, 4: item('favorite', true) };
+    expect(searchChanged(model([4], withFavorite))).toBe(false); // a default favorite replaces the default filters
+    expect(searchChanged(model([1], withFavorite))).toBe(true);
+    expect(searchChanged(model([2], { ...items, 4: item('favorite', false) }))).toBe(true);
+    expect(searchChanged(undefined)).toBe(false);
 });
 
 test.tags('kakigori_theme');

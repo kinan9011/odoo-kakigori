@@ -1980,7 +1980,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
 msgid ""
-"Puts the shell and control styles back to those of the chosen look. Font, "
+"Puts back the layout, control styles and colors of the chosen look, and "
+"clears custom colors. Text size, font, popup animation, features, "
 "branding, login and app settings stay as they are."
 msgstr ""
 
@@ -2612,6 +2613,12 @@ msgstr ""
 
 #. module: kakigori_theme
 #. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "The look also changed the layout, control styles and accent template."
+msgstr ""
+
+#. module: kakigori_theme
+#. odoo-javascript
 #: code:addons/kakigori_theme/static/src/webclient/features/record_preview_panel.js:0
 msgid "The preview could not be loaded."
 msgstr ""
@@ -2774,6 +2781,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
 msgid "Underline"
+msgstr ""
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Undo"
 msgstr ""
 
 #. module: kakigori_theme
@@ -2981,8 +2994,8 @@ msgstr ""
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/branding/branding.xml:0
-msgid "sessionTitle"
+#: code:addons/kakigori_theme/static/src/webclient/views/empty_search.js:0
+msgid "or"
 msgstr ""
 
 #. module: kakigori_theme

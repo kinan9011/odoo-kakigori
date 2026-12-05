@@ -19,7 +19,6 @@ import {
     FONT_FAMILIES,
     HAS_FLAGS,
     LOGIN_PREVIEW_URL,
-    NON_PRESET_KEYS,
     SECTION_TAB,
     SHELL_KEYS,
     TEMPLATES,
@@ -33,8 +32,8 @@ import {
     isHttpsUrl,
     isPlainText,
     loginSections,
+    lookValues,
     pickOptions,
-    presetValues,
     pwaSections,
     rectStyle,
     resolveSection,
@@ -55,11 +54,6 @@ function readBase64(file) {
         reader.onerror = () => reject(reader.error);
         reader.readAsDataURL(file);
     });
-}
-
-/** The options a layout preset / reset must not touch: font family, branding, login and app are not part of a preset. */
-function keepNonPreset(draft) {
-    return Object.fromEntries(NON_PRESET_KEYS.map((key) => [key, draft[key]]));
 }
 
 /** One value per upload key (`undefined` = unchanged for `uploads`). */
@@ -156,6 +150,8 @@ export class ThemeDrawer extends Component {
             },
             ext: { ...this.extInitial },
             error: '',
+            // what a look change overwrote, for its one-step Undo (kakigori#317); null when there is nothing to undo
+            undo: null,
             saving: false,
             // uploads (W6, W7): undefined = unchanged, false = remove, text = new picture (base64)
             uploads: perUpload(undefined),
@@ -219,14 +215,16 @@ export class ThemeDrawer extends Component {
         return count === 1 ? _t('1 unsaved change') : _t('%s unsaved changes', count);
     }
 
-    /** "Reset look to Clear defaults": says what is reset (layout and control styles of the chosen look, not font, branding, login or app). */
+    /** "Reset look to Clear defaults": says what is reset (layout, control styles and colors of the chosen look; the rest is kept). */
     get resetLabel() {
         const look = styleSections()[0].options.find(([id]) => id === this.state.draft.variant);
         return _t('Reset to %s defaults', look ? look[1] : '');
     }
 
     get resetHelp() {
-        return _t('Puts the shell and control styles back to those of the chosen look. Font, branding, login and app settings stay as they are.');
+        return _t(
+            'Puts back the layout, control styles and colors of the chosen look, and clears custom colors. Text size, font, popup animation, features, branding, login and app settings stay as they are.'
+        );
     }
 
     get subtitle() {
@@ -384,26 +382,29 @@ export class ThemeDrawer extends Component {
     setOption(key, value) {
         const draft = this.state.draft;
         if (key === 'variant') {
-            // a layout applies its whole preset and goes back to the template accent
-            Object.assign(draft, presetValues(value), {
-                font_size: draft.font_size,
-                popup_anim: draft.popup_anim,
-                rec_preview: draft.rec_preview,
-                print_preview: draft.print_preview,
-                line_search: draft.line_search,
-                bookmarks: draft.bookmarks,
-                lang_switch: draft.lang_switch,
-                ...keepNonPreset(draft),
-            });
-            this.clearCustom();
+            // a look writes its preset only; a custom accent stays, and Undo puts the overwritten options back
+            const next = lookValues(value);
+            this.state.undo = Object.fromEntries(Object.keys(next).map((name) => [name, draft[name]]));
+            Object.assign(draft, next);
         } else {
             draft[key] = value;
+            if (this.state.undo && key in this.state.undo) {
+                this.state.undo = null; // an edit after the look: Undo would drop it
+            }
         }
         this.state.error = '';
         this.preview();
     }
 
+    undoLook() {
+        Object.assign(this.state.draft, this.state.undo);
+        this.state.undo = null;
+        this.state.error = '';
+        this.preview();
+    }
+
     setTemplate(id) {
+        this.state.undo = null;
         this.state.draft.accent_template = id;
         this.clearCustom();
         this.state.error = '';
@@ -493,7 +494,8 @@ export class ThemeDrawer extends Component {
     }
 
     reset() {
-        Object.assign(this.state.draft, presetValues(this.state.draft.variant), keepNonPreset(this.state.draft));
+        Object.assign(this.state.draft, lookValues(this.state.draft.variant));
+        this.state.undo = null;
         this.clearCustom();
         this.state.draft.accent_custom_dash = '';
         this.state.hex.dash = '';

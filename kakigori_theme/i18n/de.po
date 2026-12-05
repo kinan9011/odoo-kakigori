@@ -2070,12 +2070,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.js:0
 msgid ""
-"Puts the shell and control styles back to those of the chosen look. Font, "
+"Puts back the layout, control styles and colors of the chosen look, and "
+"clears custom colors. Text size, font, popup animation, features, "
 "branding, login and app settings stay as they are."
 msgstr ""
-"Setzt die Stile für Oberfläche und Steuerelemente auf die des gewählten "
-"Looks zurück. Schrift, Branding, Anmeldung und App-Einstellungen bleiben "
-"unverändert."
+"Stellt Layout, Steuerelementstile und Farben des gewählten Looks wieder "
+"her und entfernt eigene Farben. Textgröße, Schrift, Popup-Animation, "
+"Funktionen, Branding, Anmeldung und App-Einstellungen bleiben unverändert."
 
 #. module: kakigori_theme
 #: model:ir.model.fields,field_description:kakigori_theme.field_res_company__glass_radio
@@ -2728,6 +2729,13 @@ msgstr "Der Link muss mit https beginnen."
 
 #. module: kakigori_theme
 #. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "The look also changed the layout, control styles and accent template."
+msgstr ""
+"Der Look hat auch Layout, Steuerelementstile und Akzentvorlage geändert."
+
+#. module: kakigori_theme
+#. odoo-javascript
 #: code:addons/kakigori_theme/static/src/webclient/features/record_preview_panel.js:0
 msgid "The preview could not be loaded."
 msgstr "Die Vorschau konnte nicht geladen werden."
@@ -2901,6 +2909,12 @@ msgstr ""
 #: code:addons/kakigori_theme/static/src/webclient/drawer/options.js:0
 msgid "Underline"
 msgstr "Unterstrichen"
+
+#. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/webclient/drawer/theme_drawer.xml:0
+msgid "Undo"
+msgstr "Rückgängig"
 
 #. module: kakigori_theme
 #: model_terms:ir.ui.view,arch_db:kakigori_theme.mail_notification_layout
@@ -3117,9 +3131,9 @@ msgstr "iPhone-Startbildschirm"
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/branding/branding.xml:0
-msgid "sessionTitle"
-msgstr "sessionTitle"
+#: code:addons/kakigori_theme/static/src/webclient/views/empty_search.js:0
+msgid "or"
+msgstr "oder"
 
 #. module: kakigori_theme
 #. odoo-javascript

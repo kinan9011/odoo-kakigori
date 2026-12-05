@@ -71,6 +71,10 @@
                                 <span class="o_glass_tile_label" t-esc="opt[1]"/>
                             </button>
                         </div>
+                        <!-- always rendered, so assistive technology announces the text when a look is picked -->
+                        <p t-if="section.key === 'variant'" class="o_glass_drawer_hint o_glass_undo_note" role="status">
+                            <t t-if="state.undo">The look also changed the layout, control styles and accent template. <button type="button" class="o_glass_undo" t-on-click="undoLook">Undo</button></t>
+                        </p>
                     </section>
                 </t>
 

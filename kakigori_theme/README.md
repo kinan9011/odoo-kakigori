@@ -42,7 +42,7 @@ block in Settings. Options are saved **per company**. Every user can choose dark
 - The menu layout is read when the web client starts (a reload is needed after saving it).
 - The login design applies to the default company of the login page. The headline and text typed in the drawer are the default for every
   language; the two fields are translatable, but there is no input screen for other languages yet (use a data import with a language).
-- Debranding does not cover the portal "Powered by" line or the default `Dialog` title, and does not hide the database selector.
+- Debranding does not cover the portal "Powered by" line, and does not hide the database selector.
 - Made and tested with Chrome. Firefox and Safari are not tested yet. No screen reader pass has been done.
 - Community only. Not compatible with Enterprise.
 - With the `website` app installed, the login designer does not apply: `website` replaces the whole login layout with the website

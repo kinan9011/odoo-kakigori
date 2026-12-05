@@ -179,6 +179,16 @@
         color: var(--muted);
         font-size: calc(12px * var(--fz));
     }
+    .o_glass_undo {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--acc);
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+        &:focus-visible { @include glass-focus-ring; }
+    }
 
     // Option tiles
     .o_glass_tiles {

@@ -13,7 +13,7 @@ import { registry } from '@web/core/registry';
 export class GlassLoginA11y extends Interaction {
     static selector = '.oe_login_form';
     dynamicContent = {
-        _root: { 't-on-submit': () => this.onSubmit() },
+        _root: { 't-on-submit': (ev) => this.onSubmit(ev) },
         '.o_show_password': {
             't-on-click': () => (this.revealed = !this.revealed),
             't-att-aria-pressed': () => (this.revealed ? 'true' : 'false'),
@@ -33,27 +33,40 @@ export class GlassLoginA11y extends Interaction {
     /**
      * BL-097: once submitted, the button says "Signing in…" and the fields stop taking input (the page is about to be
      * replaced). The label comes from the template (`data-glass-label="busy"`); a back / forward cache restore puts everything back.
+     * Like core's login interaction, a submit that is already cancelled is left alone, and a handler that cancels it later
+     * (captcha, passkey) gets the idle state back through `preventDefault`.
      */
-    onSubmit() {
+    onSubmit(ev) {
         const button = this.el.querySelector('button[type="submit"][data-glass-busy]');
-        if (!button || this.busy) {
+        if (!button || this.busy || ev.defaultPrevented) {
             return;
         }
         this.busy = true;
-        this.idleLabel = button.textContent;
-        button.textContent = this.label(button, 'busy') || button.textContent;
+        // the label sits in its own span: core's spinner (`addLoadingEffect`) stays in the button
+        this.idleNodes = [...button.childNodes].filter((node) => !node.classList?.contains('fa-spin'));
+        const label = document.createElement('span');
+        label.className = 'o_glass_busy_label';
+        label.textContent = this.label(button, 'busy') || button.textContent;
+        this.idleNodes.forEach((node) => node.remove());
+        button.append(label);
         this.el.setAttribute('aria-busy', 'true');
         for (const field of this.el.querySelectorAll('input[name="login"], input[name="password"]')) {
             field.readOnly = true;
         }
         // `addListener`: removed with the interaction (a raw listener on `window` would outlive it)
-        this.addListener(this.el, 'glass-idle', () => this.onIdle(button), { once: true });
-        this.addListener(window, 'pageshow', (ev) => ev.persisted && this.el.dispatchEvent(new Event('glass-idle')), { once: true });
+        this.addListener(this.el, 'glass-idle', () => this.onIdle(button, label), { once: true });
+        this.addListener(window, 'pageshow', (pageshow) => pageshow.persisted && this.el.dispatchEvent(new Event('glass-idle')), { once: true });
+        const preventDefault = ev.preventDefault.bind(ev);
+        ev.preventDefault = () => {
+            this.el.dispatchEvent(new Event('glass-idle'));
+            preventDefault();
+        };
     }
 
-    onIdle(button) {
+    onIdle(button, label) {
         this.busy = false;
-        button.textContent = this.idleLabel;
+        label.remove();
+        button.append(...this.idleNodes);
         this.el.removeAttribute('aria-busy');
         for (const field of this.el.querySelectorAll('input[readonly]')) {
             field.readOnly = false;
