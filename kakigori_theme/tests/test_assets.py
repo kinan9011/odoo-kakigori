@@ -311,3 +311,97 @@ class TestGlassScssCompiled(HttpCase):
         self.assertIn('@media (max-width: 1099.98px)', backend)
         for query in ('@media (max-width: 575.98px)', '@media (max-width: 899.98px)', '@media (min-width: 900px)', '@media (min-width: 1280px)'):
             self.assertIn(query, lazy)
+
+
+def _specificity(selector: str) -> tuple[int, int]:
+    """(ids, classes + attributes + pseudo-classes) of one compound selector; elements and pseudo-elements do not matter here."""
+    bare = re.sub(r'\[[^\]]*\]', '[]', selector)
+    pseudo_elements = len(re.findall(r'::[\w-]+', bare))
+    return (
+        len(re.findall(r'#[\w-]+', bare)),
+        len(re.findall(r'\.[\w-]+|\[\]|:[\w-]+', bare)) - pseudo_elements,
+    )
+
+
+def _split_media(css: str, prefix: str) -> tuple[list[str], str]:
+    """The bodies of every ``prefix { ... }`` group of ``css`` (braces matched) and what is left outside them."""
+    groups, rest, i = [], '', 0
+    while (start := css.find(prefix, i)) >= 0:
+        rest += css[i:start]
+        depth, end = 0, css.index('{', start)
+        while True:
+            depth += (css[end] == '{') - (css[end] == '}')
+            end += 1
+            if not depth:
+                break
+        groups.append(css[css.index('{', start) + 1:end - 1])
+        i = end
+    return groups, rest + css[i:]
+
+
+@tagged('post_install', '-at_install')
+class TestGlassPrintStyles(HttpCase):
+    """#358: one ``@media print`` block flattens the glass chrome of a plain browser print, light and dark."""
+
+    def _compile(self, name: str) -> str:
+        bundle = self.env['ir.qweb']._get_asset_bundle(name, css=True, js=False, debug_assets=True)
+        css = bundle.preprocess_css()
+        self.assertFalse(bundle.css_errors, bundle.css_errors)
+        return re.sub(r'\s+', ' ', css)
+
+    def test_print_block_flattens_both_bundles(self):
+        sheet = (MODULE / 'static/src/webclient/glass.scss').read_text()
+        self.assertIn('body.o_web_client::before {', sheet, 'the blob layer the print block hides')
+        for name in ('web.assets_web', 'web.assets_web_dark'):
+            with self.subTest(bundle=name):
+                css = self._compile(name)
+                groups, _outside = _split_media(css, '@media print')
+                ours = [g for g in groups if 'data-glass-variant' in g]  # core and Bootstrap have print groups of their own
+                self.assertEqual(len(ours), 1, 'one @media print group of the glass theme')
+                block = ours[0]
+                for declaration in (
+                    'box-shadow: none !important', 'text-shadow: none !important',
+                    'backdrop-filter: none !important', '-webkit-backdrop-filter: none !important',
+                    '--glass-bf: none', '--blob-o: 0', '--glass: var(--solid)', '--card: var(--solid)', '--pop: var(--solid)',
+                ):
+                    self.assertIn(declaration, block)
+                self.assertRegex(block, r':root\[data-glass-variant\] body\.o_web_client::before ?\{ ?display: none')
+                # same specificity as the variants' translucent --glass: the solid surfaces must come after them
+                self.assertGreater(block.rindex('--glass: var(--solid)'), block.rindex('--glass: oklch('))
+                self.assertRegex(block, r'\*::before, :root\[data-glass-variant\] \*::after ?\{')
+
+    def test_print_tokens_win_over_the_dark_tokens(self):
+        """The cascade the dark-mode print relies on: higher specificity than every glass token rule, not source order."""
+        light_fg, dark_fg = 'oklch(.22 .012 265)', 'oklch(.96 .004 265)'
+        for name in ('web.assets_web', 'web.assets_web_dark'):
+            with self.subTest(bundle=name):
+                groups, outside = _split_media(self._compile(name), '@media print')
+                for at_rule in ('@media', '@supports'):  # the solid fallbacks live in their own conditions and say so with .glass-no-blur
+                    outside = _split_media(outside, at_rule)[1]
+                outside = re.sub(r'/\*.*?\*/', '', outside)  # the per-file markers of the debug bundle
+                block = next(g for g in groups if 'data-glass-variant' in g)
+                printed = {head.strip(): body for head, body in re.findall(r'([^{}]+)\{([^{}]*)\}', block) if f'--fg: {light_fg}' in body}
+                self.assertTrue(printed, 'the print block re-points --fg to the light palette')
+                self.assertIn(':root:root[data-glass-variant]', printed)
+                print_spec = min(_specificity(s) for head in printed for s in head.split(','))
+                tokens = [
+                    (head.strip(), body) for head, body in re.findall(r'([^{}]+)\{([^{}]*)\}', outside)
+                    if 'data-glass-variant' in head and 'glass-no-blur' not in head and re.search(r'--(fg|bg|glass|card|pop|blob-o):', body)
+                ]
+                self.assertTrue(tokens)
+                if name.endswith('_dark'):
+                    self.assertTrue(any(f'--fg: {dark_fg}' in body for _head, body in tokens), 'the dark token rule is in the bundle')
+                for head, _body in tokens:
+                    for selector in head.split(','):
+                        self.assertLess(_specificity(selector), print_spec, f'{selector.strip()} must lose to the print tokens')
+
+    def test_print_block_source_keeps_important_inside_and_the_dialog_alone(self):
+        source = (MODULE / 'static/src/webclient/print.scss').read_text()
+        code = re.sub(r'//[^\n]*', '', source)
+        self.assertEqual(len(re.findall(r'@media print\s*\{', code)), 1)
+        inside, outside = _split_media(code, '@media print')
+        self.assertIn('!important', inside[0])
+        self.assertNotIn('!important', outside)
+        self.assertNotIn('o_glass_print', code, 'the record print preview dialog is not restyled by the print block')
+        lazy = self._compile('kakigori_theme.assets_lazy')
+        self.assertFalse([g for g in _split_media(lazy, '@media print')[0] if 'data-glass-variant' in g], 'the lazy bundle (print dialog) has no print rules')

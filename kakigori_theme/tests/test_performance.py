@@ -50,7 +50,7 @@ def strip_comments(text: str) -> str:
 
 def active_blur(path: Path) -> list[str]:
     """Unprefixed ``backdrop-filter`` values of a SCSS file that are not ``none``."""
-    return [v.strip() for v in BACKDROP.findall(path.read_text()) if v.strip() != 'none']
+    return [v.strip() for v in BACKDROP.findall(path.read_text()) if v.strip() not in ('none', 'none !important')]  # #358: the print reset
 
 
 @tagged('post_install', '-at_install')
@@ -126,6 +126,17 @@ class TestGlassFontPreload(HttpCase):
                 ranges = re.search(r'unicode-range:\s*([^;]+);', block)
                 self.assertTrue(not ranges or 'U+0000-00FF' in ranges.group(1), 'the latin face, not latin-ext')
                 self.assertIn('font-display: swap', block)
+
+    def test_preload_is_never_an_extra_subset_or_italic(self):
+        """#357: the subsets and italics added later are lazy; the head preloads the latin normal file of the family only."""
+        scss = (SRC / 'scss/fonts.scss').read_text()
+        for key, path in FONT_PRELOAD.items():
+            with self.subTest(key=key):
+                self.assertNotRegex(path.rsplit('/', 1)[-1], r'italic|cyrillic|greek|vietnamese|latin-ext')
+                block = next(b for b in re.findall(r'@font-face\s*\{(.*?)\}', scss, re.S) if path in b)
+                self.assertIn('font-style: normal', block)
+                ranges = re.search(r'unicode-range:\s*([^;]+);', block)
+                self.assertTrue(not ranges or ranges.group(1).startswith('U+0000-00FF'), 'the latin range')
 
     def test_unknown_keys_fall_back_to_the_default_family(self):
         default = FONT_PRELOAD_URL + FONT_PRELOAD['geist']

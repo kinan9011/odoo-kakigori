@@ -68,13 +68,53 @@
     "ibm_plex_sans": {
       "family": "IBM Plex Sans",
       "files": {
+        "ibm-plex-sans-cyrillic-ext-wght-italic.woff2": {
+          "bytes": 26832,
+          "sha256": "a2d42695992c09c9ea546a48cbcae7b7d140d0e8e163c7cccf0e9bc86c54b5b3"
+        },
+        "ibm-plex-sans-cyrillic-ext-wght-normal.woff2": {
+          "bytes": 23568,
+          "sha256": "7d0037a170882a49e65a45c38ef195237bb07b1cc791d078379f0ac0d7ae1935"
+        },
+        "ibm-plex-sans-cyrillic-wght-italic.woff2": {
+          "bytes": 32632,
+          "sha256": "e71db60f3419842ad61305fcb22100fc0ea34f6aaa98d1f028de948751f08d88"
+        },
+        "ibm-plex-sans-cyrillic-wght-normal.woff2": {
+          "bytes": 29512,
+          "sha256": "9409ee21811f0f5272b7e1d828fe8838005b0573481ef906e7e55b63f6610ab0"
+        },
+        "ibm-plex-sans-greek-wght-italic.woff2": {
+          "bytes": 21752,
+          "sha256": "f1fae68d3ec66f93b54f951d1b1e3ff91250d0201c74d0904b9b76f842b6dcb1"
+        },
+        "ibm-plex-sans-greek-wght-normal.woff2": {
+          "bytes": 19500,
+          "sha256": "f598dd0700f155e2facfaa8ecfacace397d4c2c153e9ce37ab7ad310e8505bc2"
+        },
+        "ibm-plex-sans-latin-ext-wght-italic.woff2": {
+          "bytes": 33900,
+          "sha256": "bf44b77cc751203b2f0ce95c048a9d8f984313f84b58106c7c4410ca50314016"
+        },
         "ibm-plex-sans-latin-ext-wght-normal.woff2": {
           "bytes": 30964,
           "sha256": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81"
         },
+        "ibm-plex-sans-latin-wght-italic.woff2": {
+          "bytes": 50184,
+          "sha256": "4363757d2695c7633f98472855849f7c30528eba869d7968ee35b58c87cf14c1"
+        },
         "ibm-plex-sans-latin-wght-normal.woff2": {
           "bytes": 45712,
           "sha256": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470"
+        },
+        "ibm-plex-sans-vietnamese-wght-italic.woff2": {
+          "bytes": 14868,
+          "sha256": "7077db90dd878de58b87c5d6762658b04ab940e644104211945b58203856a9ca"
+        },
+        "ibm-plex-sans-vietnamese-wght-normal.woff2": {
+          "bytes": 13160,
+          "sha256": "73e7f7b1c980416ae0c2461268b14c7cfcce0668e683dc43fbb11a82a227b9f2"
         }
       },
       "license": "OFL-1.1",
@@ -140,13 +180,53 @@
     "noto_sans": {
       "family": "Noto Sans",
       "files": {
+        "noto-sans-cyrillic-ext-wght-italic.woff2": {
+          "bytes": 81936,
+          "sha256": "2907d33a0d8e888e8812ba12c1c4d9140dfbd3f554b37fa6dafe004afcd7f854"
+        },
+        "noto-sans-cyrillic-ext-wght-normal.woff2": {
+          "bytes": 70680,
+          "sha256": "82ff72b28e6610f2c62de49d0f295c160a157b2718fa814bb6c512ebfdebb31d"
+        },
+        "noto-sans-cyrillic-wght-italic.woff2": {
+          "bytes": 24976,
+          "sha256": "d8a605c2fbcf22a5145f1b1bc05ff7f0f697f37feabf1da6848d4e4adb1a09c4"
+        },
+        "noto-sans-cyrillic-wght-normal.woff2": {
+          "bytes": 20080,
+          "sha256": "6ab64433de6077ca5ad31b05420450ce986a616a4ea47b6ad16f3217055dafc3"
+        },
+        "noto-sans-greek-wght-italic.woff2": {
+          "bytes": 24592,
+          "sha256": "5fc57904a663de085c84ba9d2adef65a9bc4abe0d756c1b445679a3302782029"
+        },
+        "noto-sans-greek-wght-normal.woff2": {
+          "bytes": 21776,
+          "sha256": "7f655207c2f6c140c327d6bd263bccc7a11833084f4fb0c51d9a24b7cd753651"
+        },
+        "noto-sans-latin-ext-wght-italic.woff2": {
+          "bytes": 189372,
+          "sha256": "7eccdb25aca0edb020461eff7ce779debc787c08b1e7d2abbd7d1c4ee18ff816"
+        },
         "noto-sans-latin-ext-wght-normal.woff2": {
           "bytes": 167960,
           "sha256": "6d5a79315528df191b9d86f97b0c4272a8b588fcb166773fe6588ac795de0613"
         },
+        "noto-sans-latin-wght-italic.woff2": {
+          "bytes": 39520,
+          "sha256": "b21ff49befe2af5b88a3b622b3446e83199229f15ea7571a9313b15ed706298b"
+        },
         "noto-sans-latin-wght-normal.woff2": {
           "bytes": 35820,
           "sha256": "51ca196f49a33e79e7870ff88ebd2829a3f627a51e7d690986618f0e7ad2b52d"
+        },
+        "noto-sans-vietnamese-wght-italic.woff2": {
+          "bytes": 16472,
+          "sha256": "86f13bd2e264d08fb5448312a972f2264a44d1e90d95dfabbfa3d42a3dcc8938"
+        },
+        "noto-sans-vietnamese-wght-normal.woff2": {
+          "bytes": 14456,
+          "sha256": "791e3f213c155a5b1f4bbe4cbf8e33f321cfb7f46248a5ed11077dc79209a63c"
         }
       },
       "license": "OFL-1.1",
@@ -188,13 +268,53 @@
     "open_sans": {
       "family": "Open Sans",
       "files": {
+        "open-sans-cyrillic-ext-wght-italic.woff2": {
+          "bytes": 54944,
+          "sha256": "f2d92a95ae369af994faeba39e2f987974e7cb1f3f3a984e6538d535f1ff9e9b"
+        },
+        "open-sans-cyrillic-ext-wght-normal.woff2": {
+          "bytes": 49268,
+          "sha256": "95dd03b930aca04ab393f625101f7367e3abc83b3b09e6074de1fc081ba6fd1c"
+        },
+        "open-sans-cyrillic-wght-italic.woff2": {
+          "bytes": 32016,
+          "sha256": "9dbf8ed5c11ef7e7e80a08cb18d7f7e0e93eea2f77345ee8a73d6e08e122c36e"
+        },
+        "open-sans-cyrillic-wght-normal.woff2": {
+          "bytes": 26588,
+          "sha256": "2809606237a64bd9c1461e727f369ddfd77a350e4900fffe64e8bfe16a2b3454"
+        },
+        "open-sans-greek-wght-italic.woff2": {
+          "bytes": 22920,
+          "sha256": "90e5211e2fa04327726f93c19dc01dffebc18d8def23931848be1213dc826ac3"
+        },
+        "open-sans-greek-wght-normal.woff2": {
+          "bytes": 21332,
+          "sha256": "08ea4cf0a7c61077656395aa7dc728a6d184ee4bdae03a1bc34c17ee97e8f31c"
+        },
+        "open-sans-latin-ext-wght-italic.woff2": {
+          "bytes": 37752,
+          "sha256": "a6fa0e8ac2a665c121a19c2e2434fb286e3afdef7b9288739a73c7cb6849108c"
+        },
         "open-sans-latin-ext-wght-normal.woff2": {
           "bytes": 35156,
           "sha256": "d5bab8e28732fe3d10dcef4f77b9c248605bbb2a87d289a2539251ceafab536a"
         },
+        "open-sans-latin-wght-italic.woff2": {
+          "bytes": 50216,
+          "sha256": "186836b74ceac07b2764c07c0379420e3014efb30fe918461c235e0ef6cbc4a2"
+        },
         "open-sans-latin-wght-normal.woff2": {
           "bytes": 48320,
           "sha256": "d8e4fe0452aa2076429a9bb5d8757d00a994dd95986cf950e9a1a371b9a072a0"
+        },
+        "open-sans-vietnamese-wght-italic.woff2": {
+          "bytes": 17212,
+          "sha256": "7a79d808ca680f3d672a68aa28098ad9ca9d4a93ae24a04b4b00c07f4ab67d40"
+        },
+        "open-sans-vietnamese-wght-normal.woff2": {
+          "bytes": 16496,
+          "sha256": "cc762462ea67b7815649ea3cc005699e3b95b3244b59eb2ce2d22e3ad33497c2"
         }
       },
       "license": "OFL-1.1",
@@ -236,9 +356,33 @@
     "rubik": {
       "family": "Rubik",
       "files": {
+        "rubik-cyrillic-ext-wght-italic.woff2": {
+          "bytes": 13676,
+          "sha256": "86b49c65aab61a0aa22e180c532c038f01cae4f1fc06a0801ddbb3c06ae10ce5"
+        },
+        "rubik-cyrillic-ext-wght-normal.woff2": {
+          "bytes": 12388,
+          "sha256": "35e30483bb79be6fd8de0fec4e038fda9e637fc7337f6ff61418c7d08077878b"
+        },
+        "rubik-cyrillic-wght-italic.woff2": {
+          "bytes": 16488,
+          "sha256": "e9f7ede725761fea79102f5256a581eb4693dbaff21e61db15974eec2dfb226a"
+        },
+        "rubik-cyrillic-wght-normal.woff2": {
+          "bytes": 15112,
+          "sha256": "bdb2b33ab916e9e7b42edb61f8aea5f5dd83ad773d6ee4e9b55665daf8954ce8"
+        },
+        "rubik-latin-ext-wght-italic.woff2": {
+          "bytes": 21152,
+          "sha256": "51999fc7e45d93d8d34d3c0f1c32e58f85ae6e69d8dfb700771062e5c3945e49"
+        },
         "rubik-latin-ext-wght-normal.woff2": {
           "bytes": 19400,
           "sha256": "09472f217ad1ebb61a7669cf532f9f2f80685e07652ee862fde9a79665aef479"
+        },
+        "rubik-latin-wght-italic.woff2": {
+          "bytes": 36616,
+          "sha256": "4d9f552c4b0a7f02f231e56198d80aed8550bdfb7e7541260b2b20455b14fb88"
         },
         "rubik-latin-wght-normal.woff2": {
           "bytes": 35348,
@@ -283,5 +427,5 @@
     }
   },
   "generated_by": "one-time import from @fontsource npm tarballs (see doc/developer.rst)",
-  "total_bytes": 1414464
+  "total_bytes": 2628408
 }

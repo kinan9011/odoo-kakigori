@@ -9,7 +9,7 @@ from odoo.tests.common import BaseCase, HttpCase
 MODULE = Path(__file__).parents[1]
 SRC = MODULE / 'static/src'
 BACKDROP = re.compile(r'(?m)^\s*(?:-webkit-)?backdrop-filter:\s*([^;]+);')
-ALLOWED_BACKDROP = re.compile(r'^(none|var\(--(glass-bf|scrim-bf|lg-card-bf)\))$')
+ALLOWED_BACKDROP = re.compile(r'^(none( !important)?|var\(--(glass-bf|scrim-bf|lg-card-bf)\))$')  # #358: the print reset is `none !important`
 
 
 @tagged('post_install', '-at_install')

@@ -30,6 +30,33 @@ def faces(scss: str):
         )
 
 
+def face_blocks(scss: str):
+    """Every @font-face of ``fonts.scss`` as a dict of its declarations (``src`` is the url)."""
+    for block in re.findall(r'@font-face\s*\{(.*?)\}', scss, re.S):
+        decls = dict(re.findall(r'([\w-]+):\s*([^;]+);', block))
+        decls['src'] = re.search(r"url\('([^']+)'\)", block).group(1)
+        decls['family'] = decls['font-family'].strip("'")
+        yield decls
+
+
+# #357: the four families that also ship cyrillic / greek / vietnamese and italics: (file prefix, normal subsets, italic subsets).
+# Rubik's package has no greek and no vietnamese subset. Every other family stays latin + latin-ext, normal only.
+EXTENDED = {
+    'noto_sans': ('noto-sans', ('cyrillic', 'cyrillic-ext', 'greek', 'vietnamese'), ('latin', 'latin-ext', 'cyrillic', 'cyrillic-ext', 'greek', 'vietnamese')),
+    'open_sans': ('open-sans', ('cyrillic', 'cyrillic-ext', 'greek', 'vietnamese'), ('latin', 'latin-ext', 'cyrillic', 'cyrillic-ext', 'greek', 'vietnamese')),
+    'ibm_plex_sans': ('ibm-plex-sans', ('cyrillic', 'cyrillic-ext', 'greek', 'vietnamese'), ('latin', 'latin-ext', 'cyrillic', 'cyrillic-ext', 'greek', 'vietnamese')),
+    'rubik': ('rubik', ('cyrillic', 'cyrillic-ext'), ('latin', 'latin-ext', 'cyrillic', 'cyrillic-ext')),
+}
+# one codepoint range that identifies each subset (copied from the package CSS)
+SUBSET_RANGE = {'cyrillic': 'U+0400-045F', 'cyrillic-ext': 'U+0460-052F', 'greek': 'U+0370-0377', 'vietnamese': 'U+1EA0-1EF9', 'latin': 'U+0000-00FF', 'latin-ext': 'U+0100-02BA'}
+
+
+def extended_files(key: str) -> set[str]:
+    prefix, normal, italic = EXTENDED[key]
+    base = {f'{prefix}-latin-wght-normal.woff2', f'{prefix}-latin-ext-wght-normal.woff2'}
+    return base | {f'{prefix}-{s}-wght-normal.woff2' for s in normal} | {f'{prefix}-{s}-wght-italic.woff2' for s in italic}
+
+
 @tagged('post_install', '-at_install')
 class TestBundledFonts(TransactionCase):
     """Sixteen families, all served from this addon: files, checksums, licenses, size budget, no remote loader."""
@@ -99,9 +126,36 @@ class TestBundledFonts(TransactionCase):
             with self.subTest(family=name):
                 entries = [r for family, _s, r in faces(self.scss) if family == name]
                 self.assertTrue(entries)
-                if name not in ('Geist', 'Lato'):
+                key = next(k for k, n in FONT_FAMILIES if n == name)
+                if key in EXTENDED:
+                    self.assertEqual(len(entries), len(extended_files(key)))
+                    self.assertTrue(all(entries), 'unicode-range keeps the faces lazy')
+                elif name not in ('Geist', 'Lato'):
                     self.assertEqual(len(entries), 2, 'latin + latin-ext only')
                     self.assertTrue(all(entries), 'unicode-range keeps the faces lazy')
+
+    def test_four_families_ship_cyrillic_greek_vietnamese_and_italics(self):
+        """#357: exact file sets, one lazy face per file with the package's range, italics declared as italic."""
+        blocks = list(face_blocks(self.scss))
+        for key, (prefix, _normal, _italic) in EXTENDED.items():
+            expected = extended_files(key)
+            info = self.manifest['families'][key]
+            with self.subTest(family=key):
+                self.assertEqual(set(info['files']), expected)
+                self.assertEqual({p.name for p in (FONTS / key).glob('*.woff2')}, expected)
+                mine = {Path(b['src']).name: b for b in blocks if b['family'] == info['family']}
+                self.assertEqual(set(mine), expected)
+                weights = {b['font-weight'] for b in mine.values()}
+                self.assertEqual(len(weights), 1, 'one weight axis for normal and italic')
+                for name, block in mine.items():
+                    subset = re.search(rf'{prefix}-([a-z-]+?)-wght-(normal|italic)\.woff2', name)
+                    self.assertEqual(block['font-style'], subset.group(2), name)
+                    self.assertEqual(block['font-display'], 'swap', name)
+                    self.assertIn(SUBSET_RANGE[subset.group(1)], block['unicode-range'], name)
+        for key, _name in FONT_FAMILIES:
+            if key not in EXTENDED:
+                with self.subTest(family=key):
+                    self.assertFalse([n for n in self.manifest['families'][key]['files'] if re.search(r'italic|cyrillic|greek|vietnamese', n)])
 
     def test_family_rules_are_generated_from_the_constant_map(self):
         scss = (MODULE / 'static/src/scss/font_families.scss').read_text()

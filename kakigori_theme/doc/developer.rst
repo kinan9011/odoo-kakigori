@@ -128,12 +128,23 @@ family). There is **no runtime fetch** and **no free-text font field**: the comp
 ``$glass-font-families`` (``scss/font_families.scss``), i.e. no database value is ever written into CSS.
 
 - ``static/fonts/MANIFEST.json``: package@version, license, file names, sha256 and size of every file
-  (``tests/test_fonts.py`` checks them). Total **1.35 MB** of woff2 (budget 4 MB), latin + latin-ext
-  subsets only, normal style only, variable ``wght`` builds (Lato: static 400 / 700).
-- ``scss/fonts.scss``: one ``@font-face`` per file with its ``unicode-range``; faces are fetched only when text
-  uses them, so a page loads only the chosen family (verified per family in Chrome: one latin file, Geist
-  Mono for code, origin ``127.0.0.1`` only). The Fonts tab of the drawer previews every family, so opening
-  that tab loads the 15 latin files (about 0.7 MB) once.
+  (``tests/test_fonts.py`` checks them). Total **2.51 MB** of woff2 in 74 files (2,628,408 bytes, budget 4 MB =
+  4,194,304 bytes), variable ``wght`` builds (Lato: static 400 / 700). Twelve families ship ``latin`` +
+  ``latin-ext``, normal style only. Noto Sans, Open Sans and IBM Plex Sans also ship ``cyrillic``,
+  ``cyrillic-ext``, ``greek`` and ``vietnamese`` (normal) and the italic style of all six subsets (12 files each).
+  Rubik ships ``cyrillic`` and ``cyrillic-ext`` (normal) and the italic style of ``latin``, ``latin-ext``,
+  ``cyrillic`` and ``cyrillic-ext`` (8 files): its package has **no** ``greek`` and **no** ``vietnamese`` subset,
+  so Greek and Vietnamese text in Rubik falls back to the next family of the stack. ``greek-ext`` is not bundled.
+  The other twelve families have no Cyrillic, Greek, Vietnamese or italic files (Cyrillic users of those get
+  the system fallback font).
+- ``scss/fonts.scss``: one ``@font-face`` per file with its ``unicode-range`` (copied from the package CSS); faces are
+  fetched only when text uses them, so a page loads only the chosen family (verified per family in Chrome: one
+  latin file, Geist Mono for code, origin ``127.0.0.1`` only; a Cyrillic string adds the one cyrillic file). The
+  new normal faces come before the old latin faces so codepoints shared by two subsets (``U+0304``, ``U+0308``,
+  ``U+0329``) still resolve to the files that were bundled before. The Fonts tab of the drawer previews every
+  family, so opening that tab loads the 15 latin files (about 0.7 MB) once.
+- The page head still preloads one file only: the latin normal file of the chosen family (``FONT_PRELOAD``);
+  the new subsets and the italics are never preloaded.
 - Files were obtained one time (implementation, not at runtime) from the npm registry tarballs
   ``@fontsource-variable/<family>`` 5.3.x (``@fontsource/lato`` 5.3.0) and Geist from the ``geist`` package 1.9.2;
   ``package`` + ``sha256`` per file are in ``MANIFEST.json``. To add a family: add it to ``FONT_FAMILIES``
@@ -199,6 +210,19 @@ or disappears at once after *Save*, without a reload. Everything uses core route
    * - Language switcher
      - "EN" badge in the top bar, shown with more than one active language. Writes the user's own ``lang`` (self-writeable in core; ``res.users`` rejects inactive languages) and reloads.
 
+
+**Browser print** (Ctrl+P of a list or form, not the *Print preview* switch above): ``static/src/webclient/print.scss`` is one
+``@media print`` block in the backend bundle (light and dark). It turns the ambient blobs off (``body.o_web_client::before``),
+makes the glass surfaces solid (the ``glass-solid-surfaces`` tokens of ``scss/fallbacks.scss``) and removes ``box-shadow``,
+``text-shadow`` and ``backdrop-filter`` everywhere (``!important``, only inside this block). In dark mode it also re-points the
+colour tokens to the light palette, because a printer drops backgrounds and the dark palette would print light text on white
+paper. The block wins by specificity (``:root:root[data-glass-variant]``, one class more than every glass token rule), not by
+position: the file is globbed before the shell and view partials and the dark rules come after it. The record print preview is
+untouched: it prints its own report document (``/report/html/...``), which does not load this bundle.
+Limit: only the theme's tokens are re-pointed. A colour that core or Bootstrap compile into their own ``*.dark.scss`` (not through
+``--fg`` / ``--bs-body-color``) stays in the dark palette in print and can print light on white. Checked in Chrome with print
+emulation on the users list in dark mode: no visible text below 3:1 against white (screen: 22 of 28 text nodes below 3:1; print: 0 of 11),
+but views other than that list were not audited.
 
 Also: the **presence picker** is the shell control over core's manual status (``/mail/set_manual_im_status``,
 which core 19 provides; there is no limitation), and the home launcher shows up to four **recently used apps**.

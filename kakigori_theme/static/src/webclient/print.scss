@@ -1,0 +1,31 @@
+// Kakigori glass theme #358: plain browser print (Ctrl+P) of a list or form comes out flat, in light and in dark mode.
+// Not the record print preview: that dialog prints its own report document (/report/html/...), which does not load this bundle.
+// The bundle globs this file before the shell and view partials (and the dark rules come after it), so nothing here relies on
+// source order: the tokens use :root:root (higher specificity than every glass token rule) and the flattening uses !important.
+
+@media print {
+    // Printers drop backgrounds, so the dark palette would print light text on white paper: use the light palette in print.
+    // Colour tokens only (not glass-tokens(): it also re-emits the font, accent hue and size tokens of the options).
+    :root:root[data-glass-variant] {
+        @include glass-emit($glass-tokens-light);
+        --glass-chk: #{glass-glyph($glass-check-path, $glass-glyph-light)};
+        --glass-ind: #{glass-glyph($glass-dash-path, $glass-glyph-light)};
+    }
+    @each $variant, $sets in $glass-variants {
+        :root:root[data-glass-variant="#{$variant}"] { @include glass-emit(map-get($sets, "light")); }
+    }
+    // Last, so the solid surfaces beat the translucent glass tokens of the variants (same specificity).
+    :root:root[data-glass-variant] { @include glass-solid-surfaces; }
+
+    :root[data-glass-variant] body.o_web_client::before { display: none; } // the blob layer (glass.scss)
+
+    :root[data-glass-variant] *,
+    :root[data-glass-variant] *::before,
+    :root[data-glass-variant] *::after {
+        // !important: component rules set these with higher specificity (hover, state and variant selectors)
+        box-shadow: none !important;
+        text-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+}
