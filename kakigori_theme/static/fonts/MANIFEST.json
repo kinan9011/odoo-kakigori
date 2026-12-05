@@ -282,6 +282,6 @@
       "package": "@fontsource-variable/work-sans@5.3.0"
     }
   },
-  "generated_by": "one-time import from @fontsource npm tarballs (see README)",
+  "generated_by": "one-time import from @fontsource npm tarballs (see doc/developer.rst)",
   "total_bytes": 1414464
 }

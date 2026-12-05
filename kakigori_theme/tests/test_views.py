@@ -177,6 +177,15 @@ class TestGlassLogin(HttpCase):
         for forbidden in ('t-raw', 't-html', 'sudo', 'markup', 'Markup', 'safe'):
             self.assertNotIn(forbidden, view.arch_db, forbidden)
 
+    def test_login_layout_extensions_survive_website_replace(self):
+        """`website.login_layout` (priority 20) replaces the whole `t-call` of `web.login_layout`: an extension applied
+        after it, that targets the replaced markup, fails view validation on a database with `website`."""
+        views = self.env['ir.ui.view'].search(
+            [('inherit_id.key', '=', 'web.login_layout'), ('key', '=like', 'kakigori_theme.%')]
+        )
+        self.assertTrue(views)
+        self.assertFalse(views.filtered(lambda view: view.priority > 20), views.mapped('key'))
+
     def test_login_stylesheet_is_scoped_and_local(self):
         html = self._login_page()
         hrefs = [h for h in re.findall(r'href="([^"]+\.css[^"]*)"', html) if 'assets_frontend' in h]

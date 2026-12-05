@@ -17,7 +17,7 @@ theme drawer; nothing is loaded from outside your server.
 ## What you get
 
 - **3 variants** (Clear, Aurora, Graphite), each with light and dark mode, and **3 menu layouts** (sidebar, icon bar, top menu).
-- **16 accent templates** plus your own light and dark accent (checked for contrast), **16 bundled fonts**, four text sizes.
+- **16 accent templates** plus your own light and dark accent (checked for contrast), **16 bundled fonts**, five text sizes.
 - **Look controls**: top bar, tabs, buttons, checkboxes, radios, fields and popup animation styles.
 - **7 login designs** with logo, headline, background and color mode; **PWA identity** (name, icons, start screen).
 - **5 productivity switches**: record preview, print preview, line search, bookmarks, language switcher.
@@ -45,6 +45,8 @@ block in Settings. Options are saved **per company**. Every user can choose dark
 - Debranding does not cover the portal "Powered by" line or the default `Dialog` title, and does not hide the database selector.
 - Made and tested with Chrome. Firefox and Safari are not tested yet. No screen reader pass has been done.
 - Community only. Not compatible with Enterprise.
+- With the `website` app installed, the login designer does not apply: `website` replaces the whole login layout with the website
+  layout. The backend theme is not affected.
 - A currency without a rate row is counted at 1.0 on the dashboard: keep a rate for every currency you use.
 - Cold first paint is about 130 ms slower than plain MuK Backend Theme on our test machine (see Performance).
 

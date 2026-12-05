@@ -819,16 +819,25 @@ class ResCompany(models.Model):
             if attachment.checksum
         }
 
-    @api.constrains('glass_login_bg_image', 'favicon', *(f'glass_pwa_{slot}' for slot in PWA_IMAGE_RULES))
+    @api.constrains('glass_login_bg_image', *(f'glass_pwa_{slot}' for slot in PWA_IMAGE_RULES))
     def _check_glass_images(self) -> None:
         """Whatever the write path (drawer, settings form, import, RPC, SQL), stored pictures are raster only and capped."""
+        self._glass_check_pictures([name for name in self._glass_picture_names() if name != 'favicon'])
+
+    @api.constrains('favicon')
+    def _check_glass_favicon(self) -> None:
+        """The favicon is core's field: checked only when it is written, so a favicon stored before this module
+        (an SVG, or larger than the cap) never blocks saving the login background or the PWA pictures."""
+        self._glass_check_pictures(['favicon'])
+
+    def _glass_check_pictures(self, names: list[str]) -> None:
         sizes = {
             (attachment.res_id, attachment.res_field): attachment.file_size
-            for attachment in self._glass_picture_attachments(self._glass_picture_names())
+            for attachment in self._glass_picture_attachments(names)
         }
         for company in self.sudo().with_context(bin_size=False):
             # the size is known without reading the content: refuse before anything is decoded
-            for name in self._glass_picture_names():
+            for name in names:
                 if sizes.get((company.id, name), 0) > MAX_IMAGE_BYTES:
                     raise ValidationError(
                         _('%(name)s is too large (maximum %(size)s MB).', name=company._fields[name].string, size=MAX_IMAGE_BYTES // (1024 * 1024))
@@ -837,7 +846,7 @@ class ResCompany(models.Model):
                 ('glass_login_bg_image', {'PNG', 'JPEG'}, _('PNG, JPEG or WEBP')),
                 ('favicon', {'PNG', 'JPEG', 'WEBP', 'ICO', 'GIF'}, _('PNG, JPEG, WEBP, ICO or GIF')),
             ):
-                value = company[name]
+                value = name in names and company[name]
                 if not value:
                     continue
                 try:
@@ -854,7 +863,7 @@ class ResCompany(models.Model):
                         _('%(name)s must be a %(formats)s picture (SVG is not allowed).', name=company._fields[name].string, formats=formats)
                     )
             for slot in PWA_IMAGE_RULES:
-                value = company[f'glass_pwa_{slot}']
+                value = f'glass_pwa_{slot}' in names and company[f'glass_pwa_{slot}']
                 if not value:
                     continue
                 try:

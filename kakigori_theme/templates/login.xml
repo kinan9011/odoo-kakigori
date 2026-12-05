@@ -23,6 +23,12 @@
                     t-att-href="request.env['ir.http']._glass_font_preload(glass_login['font_family'])"/>
             </t>
         </xpath>
+        <!-- a11y: the skip link of the portal layout targets #wrap, which the login layout never had. Same template
+             (default priority), not a later one: `website.login_layout` (priority 20) replaces the whole `t-call`, and a
+             later xpath on `div.container` would then fail view validation when `website` is installed. -->
+        <xpath expr="//div[hasclass('container')]" position="attributes">
+            <attribute name="id">wrap</attribute>
+        </xpath>
         <xpath expr="//div[hasclass('container')]" position="before">
             <div class="o_glass_login_art" aria-hidden="true">
                 <img t-if="glass_login['bg_image']" class="o_glass_login_photo" alt="" t-att-src="glass_login['bg_image']"/>
@@ -60,14 +66,6 @@
         <xpath expr="//a[@href='/web/database/manager']" position="attributes">
             <attribute name="class" separator=" " remove="border-end pe-2 me-1"/>
             <attribute name="t-attf-class">#{'border-end pe-2 me-1' if glass_login['show_powered'] else ''}</attribute>
-        </xpath>
-    </template>
-
-    <!-- a11y. Static strings only (translated by the view translations), no value from the database. -->
-    <template id="login_a11y_layout" inherit_id="web.login_layout" priority="30">
-        <!-- the skip link of the portal layout targets #wrap, which the login layout never had -->
-        <xpath expr="//div[hasclass('container')]" position="attributes">
-            <attribute name="id">wrap</attribute>
         </xpath>
     </template>
 

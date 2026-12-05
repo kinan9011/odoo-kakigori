@@ -94,10 +94,10 @@ export class ThemeDrawer extends Component {
     setup() {
         this.orm = useService('orm');
         this.notification = useService('notification');
+        // modal for the keyboard at every width (Tab stays inside, page hotkeys are off), so `aria-modal="true"` is always true
         useActiveElement('root');
         this.dialog = useService('dialog');
         useHotkey('escape', () => this.requestClose(), { global: true });
-        this.ui = useService('ui');
         // W13 (BL-063): focus returns to the opener on every way out, also when it never took focus (a synthetic or
         // touch click), in which case the theme button / user menu is the fallback
         this.opener = this.props.opener || document.activeElement;
@@ -179,14 +179,6 @@ export class ThemeDrawer extends Component {
                 }
             });
         });
-    }
-
-    /**
-     * Below 768px the drawer is a full sheet over the page: modal. From 768px it is a floating panel next to a live page,
-     * so `aria-modal` (which tells assistive technology the page is unavailable) would be false.
-     */
-    get isModal() {
-        return this.ui.isSmall;
     }
 
     // ------------------------------------------------------------------

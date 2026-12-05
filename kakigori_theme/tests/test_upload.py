@@ -237,6 +237,17 @@ class TestUploadStorage(TransactionCase):
         self.company.sudo().write({'favicon': False})
         self.assertFalse(self.company.sudo().with_context(bin_size=True).favicon)
 
+    def test_legacy_favicon_does_not_block_other_pictures(self):
+        """A favicon stored before this module (core allows an SVG) must not make saving the login background fail."""
+        attachments = self.env['ir.attachment'].sudo()
+        attachments.search([('res_model', '=', 'res.company'), ('res_id', '=', self.company.id), ('res_field', '=', 'favicon')]).unlink()
+        attachments.create({
+            'name': 'favicon', 'res_model': 'res.company', 'res_id': self.company.id, 'res_field': 'favicon', 'raw': SVG,
+        })
+        self.company.sudo().write({'glass_login_bg_image': base64.b64encode(make_image('JPEG', (32, 18)))})
+        with self.assertRaises(ValidationError):  # writing the favicon itself is still checked
+            self.company.sudo().write({'favicon': base64.b64encode(SVG)})
+
     def test_login_background_rejects_formats_the_helper_never_produces(self):
         for data in (make_image('GIF'), make_image('ICO', (16, 16))):
             with self.assertRaises(ValidationError):

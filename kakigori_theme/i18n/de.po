@@ -2822,6 +2822,12 @@ msgid "This month"
 msgstr "Dieser Monat"
 
 #. module: kakigori_theme
+#. odoo-javascript
+#: code:addons/kakigori_theme/static/src/core/lazy.js:0
+msgid "This page could not be loaded. Check the connection and reload."
+msgstr "Diese Seite konnte nicht geladen werden. Prüfen Sie die Verbindung und laden Sie neu."
+
+#. module: kakigori_theme
 #: model:ir.model.constraint,message:kakigori_theme.constraint_glass_bookmark_glass_bookmark_unique
 msgid "This page is already bookmarked."
 msgstr "Diese Seite ist bereits als Lesezeichen gespeichert."

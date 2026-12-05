@@ -96,7 +96,9 @@ written into a ``style`` attribute or a stylesheet. It applies to every page bui
 ``web.login_layout`` (login, sign-up, password reset) for the company of the public user
 (``request.env.company``). The public page only receives validated primitives
 (``res.company._glass_login_values``): no record, no email/phone/address. A picture background
-without a stored picture falls back to aurora.
+without a stored picture falls back to aurora. With ``website`` installed, ``website.login_layout`` (priority 20) replaces
+the ``t-call`` of ``web.login_layout``, so none of this applies there; every kakigori extension of that template therefore
+keeps the default priority (``tests/test_views.py`` asserts it), otherwise view validation would fail on such a database.
 
 - **Background picture**: ``/web/glass/login_background`` (public, GET). It takes no id (no company
   enumeration), serves the current company's picture only while ``picture`` is the chosen background,
@@ -209,8 +211,10 @@ How it coexists with ``muk_web_theme``
 
 - ``depends: muk_web_theme``, so this module is loaded after it in every asset
   bundle. Nothing in ``muk_web_theme`` is patched or copied.
-- Primary variables are inserted *after* ``muk_web_theme/.../variables.scss`` so
-  glass tokens can override them.
+- Primary variables are inserted *after* ``muk_web_theme/.../variables.scss``. They only define
+  ``$glass-*`` maps, mixins and one function (no ``$o-*`` / ``$mk*`` variable is redefined), so nothing of
+  ``muk_web_theme`` or ``muk_web_colors`` is overridden at compile time; the glass tokens recolor the page at runtime
+  through the ``--bs-*`` bridge (``webclient/views/bridge.scss``).
 - Backend styles are appended to ``web.assets_backend``; at equal specificity the
   later rule wins. Dark overrides live in ``web.assets_web_dark``.
 - Design tokens are runtime CSS custom properties (OKLCH + ``color-mix``), not

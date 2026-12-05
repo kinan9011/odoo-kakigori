@@ -15,7 +15,7 @@
     <t t-name="kakigori_theme.ThemeDrawer">
         <!-- on phones the drawer is a sheet; a tap outside it is Cancel (the same path as Esc) -->
         <div class="o_glass_drawer_backdrop d-print-none" aria-hidden="true" t-on-click="requestClose"/>
-        <aside class="o_glass_drawer d-print-none" t-ref="root" role="dialog" t-att-aria-modal="isModal ? 'true' : false"
+        <aside class="o_glass_drawer d-print-none" t-ref="root" role="dialog" aria-modal="true"
             aria-labelledby="o_glass_drawer_title" aria-describedby="o_glass_drawer_sub" tabindex="-1">
             <header class="o_glass_drawer_head">
                 <div class="o_glass_drawer_titles">

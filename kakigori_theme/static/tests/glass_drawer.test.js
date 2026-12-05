@@ -294,8 +294,8 @@ test.tags('kakigori_theme');
 test('the drawer is a modal dialog with the focus inside, Escape closes and reverts', async () => {
     await openDrawer();
     expect('.o_glass_drawer').toHaveAttribute('role', 'dialog');
-    // W13 (BL-063): at >= 768 the page behind stays usable, so the drawer does not claim to be modal
-    expect('.o_glass_drawer').not.toHaveAttribute('aria-modal');
+    // useActiveElement traps Tab and switches page hotkeys off at every width: the drawer is modal for assistive technology too
+    expect('.o_glass_drawer').toHaveAttribute('aria-modal', 'true');
     expect('.o_glass_drawer').toHaveAttribute('aria-labelledby', 'o_glass_drawer_title');
     expect('#o_glass_drawer_title').toHaveText('Theme settings');
     expect(queryFirst('.o_glass_drawer').contains(document.activeElement)).toBe(true);

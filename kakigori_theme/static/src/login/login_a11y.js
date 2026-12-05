@@ -46,8 +46,9 @@ export class GlassLoginA11y extends Interaction {
         for (const field of this.el.querySelectorAll('input[name="login"], input[name="password"]')) {
             field.readOnly = true;
         }
-        this.el.addEventListener('glass-idle', () => this.onIdle(button), { once: true });
-        window.addEventListener('pageshow', (ev) => ev.persisted && this.el.dispatchEvent(new Event('glass-idle')), { once: true });
+        // `addListener`: removed with the interaction (a raw listener on `window` would outlive it)
+        this.addListener(this.el, 'glass-idle', () => this.onIdle(button), { once: true });
+        this.addListener(window, 'pageshow', (ev) => ev.persisted && this.el.dispatchEvent(new Event('glass-idle')), { once: true });
     }
 
     onIdle(button) {

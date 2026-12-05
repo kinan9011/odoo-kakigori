@@ -239,7 +239,7 @@ class GlassDashboard(models.AbstractModel):
         return [
             {
                 'id': move.id,
-                'name': move.partner_id.display_name or '',
+                'name': move.invoice_partner_display_name or '',  # stored: a partner hidden by a record rule never raises
                 'ref': move.name or '',
                 'amount': move.amount_residual,
                 'currency_id': move.currency_id.id,

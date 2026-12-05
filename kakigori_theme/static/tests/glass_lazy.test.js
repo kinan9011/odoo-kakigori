@@ -4,7 +4,7 @@ import { animationFrame } from '@odoo/hoot-mock';
 
 import { assets } from '@web/core/assets';
 import { registry } from '@web/core/registry';
-import { mountWithCleanup, patchWithCleanup } from '@web/../tests/web_test_helpers';
+import { mockService, mountWithCleanup, patchWithCleanup } from '@web/../tests/web_test_helpers';
 
 import { defineMailModels } from '@mail/../tests/mail_test_helpers';
 
@@ -44,6 +44,22 @@ test('an unknown name fetches the glass bundle once, then resolves from the regi
     expect(await loadGlassLazy('kakigori_theme.Late')).toBe(Late);
     expect(calls).toEqual([GLASS_LAZY_BUNDLE]);
     expect(GLASS_LAZY_BUNDLE).toBe('kakigori_theme.assets_lazy');
+});
+
+test.tags('kakigori_theme');
+test('a bundle that cannot be fetched leaves the page empty and says so, without an error dialog', async () => {
+    const notices = [];
+    mockService('notification', { add: (message, options) => notices.push([message, options.type]) });
+    patchWithCleanup(assets, {
+        loadBundle: async () => {
+            throw new Error('network down');
+        },
+    });
+    const Lazy = glassLazy('kakigori_theme.Missing');
+    await mountWithCleanup(Lazy, { props: {} });
+    await animationFrame();
+    expect(notices).toEqual([['This page could not be loaded. Check the connection and reload.', 'warning']]);
+    expect('.o_dialog').toHaveCount(0);
 });
 
 test.tags('kakigori_theme');

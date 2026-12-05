@@ -133,10 +133,10 @@ class TestGlassA11ySources(BaseCase):
         js = (SRC / 'webclient/shell/patches.js').read_text()
         self.assertIn("return _t('Dark mode');", js)
 
-    def test_drawer_modal_only_when_small_and_tabs_control_one_panel(self):
+    def test_drawer_is_modal_and_tabs_control_one_panel(self):
         xml = (SRC / 'webclient/drawer/theme_drawer.xml').read_text()
-        self.assertNotIn('aria-modal="true"', xml)
-        self.assertIn('''t-att-aria-modal="isModal ? 'true' : false"''', xml)
+        self.assertIn('aria-modal="true"', xml)
+        self.assertNotIn('isModal', xml)
         self.assertIn("t-att-aria-controls=\"state.tab === tab.id ? 'o_glass_panel_' + tab.id : false\"", xml)
 
     def test_chart_has_a_data_table_and_is_hidden_from_assistive_tech(self):

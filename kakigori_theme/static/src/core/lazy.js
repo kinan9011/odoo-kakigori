@@ -6,7 +6,9 @@
 import { Component, onWillStart, xml } from '@odoo/owl';
 
 import { loadBundle } from '@web/core/assets';
+import { _t } from '@web/core/l10n/translation';
 import { registry } from '@web/core/registry';
+import { useService } from '@web/core/utils/hooks';
 
 export const GLASS_LAZY_BUNDLE = 'kakigori_theme.assets_lazy';
 
@@ -22,15 +24,24 @@ export async function loadGlassLazy(name) {
     return category.get(name);
 }
 
-/** A component class that renders the lazy component `name` with its own props once the bundle is there. */
+/**
+ * A component class that renders the lazy component `name` with its own props once the bundle is there. When the bundle
+ * cannot be fetched the page stays empty and a notification says so (like the drawer and the previews), instead of
+ * core's generic error dialog.
+ */
 export function glassLazy(name) {
     return class GlassLazy extends Component {
-        static template = xml`<t t-component="Component" t-props="props"/>`;
+        static template = xml`<t t-if="Component" t-component="Component" t-props="props"/>`;
         static props = ['*'];
 
         setup() {
+            const notification = useService('notification');
             onWillStart(async () => {
-                this.Component = await loadGlassLazy(name);
+                try {
+                    this.Component = await loadGlassLazy(name);
+                } catch {
+                    notification.add(_t('This page could not be loaded. Check the connection and reload.'), { type: 'warning' });
+                }
             });
         }
     };
