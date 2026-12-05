@@ -22,12 +22,12 @@
         flex-direction: column;
         overflow: hidden;
         border: 1px solid var(--border);
-        border-radius: calc(var(--r) + 8px);
+        border-radius: var(--r-xl);
         background: var(--pop);
         color: var(--fg);
         box-shadow: var(--modal-shadow);
         font-family: var(--glass-font);
-        font-size: calc(13px * var(--fz));
+        font-size: var(--fs-md);
         animation: o_glass_drawer_in var(--glass-dur, .26s) var(--glass-ease, cubic-bezier(.2, .8, .2, 1));
 
         &:focus { outline: 0; }
@@ -37,7 +37,7 @@
 
     // W17: on a wide screen the drawer starts under the top bar, so the systray icons that a switch adds or removes (AI,
     // bookmarks, language) stay in view while the page previews them. The 56px is the navbar height (header.scss).
-    @media (min-width: 1280px) {
+    @media (min-width: #{glass-bp("drawer-wide")}) {
         .o_glass_drawer { top: 66px; }
     }
 
@@ -60,7 +60,7 @@
     }
     .o_glass_drawer_title {
         margin: 0;
-        font-size: calc(16px * var(--fz));
+        font-size: var(--fs-xl);
         font-weight: 600;
         color: var(--fg);
     }
@@ -130,7 +130,7 @@
         border-radius: var(--r-pill, 999px);
         background: transparent;
         color: var(--muted);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
         font-weight: 500;
         cursor: pointer;
         &:hover { color: var(--fg); background: var(--hover); }
@@ -177,7 +177,7 @@
         margin: 0;
         padding-top: 6px;
         color: var(--muted);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
     }
     .o_glass_undo {
         padding: 0;
@@ -287,7 +287,7 @@
         border-radius: var(--r-pill);
         background: var(--acc-soft);
         color: var(--acc);
-        font-size: calc(11px * var(--fz));
+        font-size: var(--fs-xs);
         font-weight: 600;
     }
     .o_glass_custom_row {
@@ -326,7 +326,7 @@
     .o_glass_hex_error {
         flex-basis: 100%;
         color: var(--bad);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
     }
 
     // Fonts
@@ -340,7 +340,7 @@
         padding: 0;
         justify-content: center;
         border-radius: var(--r-sm);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
     }
 
     // Branding / Login (W6)
@@ -353,7 +353,7 @@
         background: var(--solid);
         color: var(--fg);
         font-family: inherit;
-        font-size: calc(13px * var(--fz));
+        font-size: var(--fs-md);
         &:focus { outline: 2px solid transparent; border-color: var(--acc); }
         &.is-invalid { border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-s); }
         &:focus-visible { @include glass-focus-ring(1px); }
@@ -368,7 +368,7 @@
         padding: 0 6px;
         justify-content: center;
         border-radius: var(--r-sm);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
         white-space: nowrap;
     }
     .o_glass_upload {
@@ -403,7 +403,7 @@
         border-radius: var(--r-sm);
         background: var(--solid);
         color: var(--fg);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
         font-weight: 500;
         cursor: pointer;
         &:hover { background: var(--hover); }
@@ -424,7 +424,7 @@
         border: 0;
         background: none;
         color: var(--acc);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
         font-weight: 500;
         cursor: pointer;
     }
@@ -486,7 +486,7 @@
         align-items: center;
         gap: 6px;
         color: var(--muted);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
         white-space: nowrap;
         &.o_glass_dirty_on { color: var(--fg); font-weight: 500; }
     }
@@ -513,7 +513,7 @@
         height: 34px;
         padding: 0 16px;
         border-radius: var(--btn-r);
-        font-size: calc(13px * var(--fz));
+        font-size: var(--fs-md);
         cursor: pointer;
         &:focus-visible { @include glass-focus-ring; }
     }
@@ -541,7 +541,7 @@
 }
 
 // BL-102: below 768px the drawer is a bottom sheet (top inset, rounded top, handle, scrim behind it)
-@media (max-width: 767.98px) {
+@media (max-width: #{glass-bp-max("md")}) {
     :root[data-glass-variant] .o_glass_drawer_backdrop {
         display: block;
         position: fixed;

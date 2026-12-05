@@ -1,0 +1,42 @@
+// Kakigori glass theme AI addon: accessibility layer of the AI controls (touch floor, forced colors) and the one
+// accent override of the Summarize link. They live here because the core theme knows nothing about this addon.
+// Loaded after every file of kakigori_theme (bundle order), and before ai.scss (a11y < ai).
+
+:root[data-glass-variant] {
+    // the Summarize link of the chatter takes the accent (.text-action is a higher-specificity grey)
+    .o-mail-Chatter-topbar .o_glass_ai_summarise.text-action { color: var(--acc); }
+
+    // Touch targets, same 44px rule as the core theme (webclient/a11y/a11y.scss)
+    @media (pointer: coarse), (max-width: #{glass-bp-max("md")}) {
+        .o_glass_ai_button,
+        .o_glass_ai_chip,
+        .o_glass_ai_summarise {
+            // documented !important: a floor that has to win over the per-control geometry (.btn heights), whatever their specificity
+            min-height: 44px !important;
+            min-width: 44px !important;
+        }
+        .o_glass_ai_chip,
+        .o_glass_ai_summarise {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+}
+
+// Forced colors (Windows High Contrast): system colour keywords only, same rules as forced_colors.scss of the core theme
+@media (forced-colors: active) {
+    :root[data-glass-variant] {
+        .o_glass_ai_chip,
+        .o_glass_ai_button {
+            border: 1px solid ButtonText;
+        }
+
+        // icon-only glyphs painted with CSS (MuK AI systray icon: ``background-color: currentColor`` through a mask):
+        // forced colours turn that background into Canvas, so the icon is painted with the button text colour
+        .mk_ai_systray_btn .mk_icon_ai {
+            forced-color-adjust: none;
+            background-color: ButtonText;
+        }
+    }
+}

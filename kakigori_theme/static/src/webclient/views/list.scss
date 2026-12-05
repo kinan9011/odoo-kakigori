@@ -5,7 +5,7 @@
     .o_list_renderer {
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: calc(var(--r) + 2px);
+        border-radius: var(--r-pop);
         box-shadow: var(--shadow);
         overflow: auto;
         color: var(--fg);
@@ -20,7 +20,7 @@
             vertical-align: middle;
             background: var(--hover);
             color: var(--muted);
-            font-size: calc(12px * var(--fz));
+            font-size: var(--fs-sm);
             font-weight: 600;
             border-bottom: 1px solid var(--border);
         }
@@ -121,7 +121,7 @@
     .o_control_panel .o_list_selection_box {
         gap: 8px;
         padding: 4px 8px;
-        border-radius: calc(var(--r) - 4px);
+        border-radius: var(--r-sm);
         background: var(--acc-soft);
         color: var(--acc);
         font-weight: 600;

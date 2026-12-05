@@ -4,7 +4,7 @@
 
 :root[data-glass-variant] {
     .o_control_panel {
-        @include glass-surface(calc(var(--r) + 6px));
+        @include glass-surface(var(--r-side));
         margin: 0 0 10px;
         padding: 12px 14px;
         gap: 10px;
@@ -86,7 +86,7 @@
                 color: var(--fg);
                 border: 0;
                 box-shadow: none;
-                font-size: calc(13px * var(--fz));
+                font-size: var(--fs-md);
                 &::placeholder {
                     color: var(--muted);
                 }
@@ -103,7 +103,7 @@
         border-radius: calc(var(--r) - 6px);
         background: var(--acc-soft);
         color: var(--acc);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
         font-weight: 500;
         white-space: nowrap;
         align-items: center;

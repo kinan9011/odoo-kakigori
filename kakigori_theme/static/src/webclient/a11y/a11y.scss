@@ -112,15 +112,35 @@
     // Touch targets (BL-056): DESIGN.md promises 44px on touch. Coarse pointers and phones; rows and rails that are already
     // taller are untouched. The CheckBox root handles clicks of its own box, so a 44px box is a 44px hit area.
     // ------------------------------------------------------------------
-    @media (pointer: coarse), (max-width: 767.98px) {
-        .o_glass_search_btn,
-        .o_glass_dark_btn,
-        .o_glass_appearance_btn,
-        .o_glass_bm_btn,
-        .o_glass_lang_btn,
-        .o_glass_ai_button,
-        .o_glass_ai_chip,
-        .o_glass_ai_summarise,
+    @media (pointer: coarse), (max-width: #{glass-bp-max("md")}) {
+        // Shell and navbar floors: no !important. `body.o_web_client` makes them outrank the per-control geometry of header.scss and
+        // layout.scss (equal specificity otherwise, and those files come later in the bundle)
+        body.o_web_client {
+            .o_glass_search_btn,
+            .o_glass_dark_btn,
+            .o_glass_appearance_btn,
+            .o_glass_bm_btn,
+            .o_glass_lang_btn,
+            .o_glass_panel_item,
+            .o_glass_strip_item,
+            .o_glass_presence_opt,
+            .o_glass_recent_app > a,
+            .o_main_navbar .o_menu_systray > .dropdown > .dropdown-toggle,
+            .o_main_navbar .o_menu_systray > button,
+            .o_main_navbar .o_menu_systray .o_nav_entry,
+            .o_main_navbar .o_menu_toggle,
+            .o_main_navbar .o_navbar_apps_menu .dropdown-toggle,
+            .o_main_navbar .o_back_button,
+            .o_main_navbar .o_menu_systray button,
+            .o_main_navbar .o_navbar_apps_menu button,
+            .o_main_navbar .o_menu_sections_more button,
+            .o_glass_sidebar_toggle,
+            .o_main_navbar .o_menu_systray .dropdown-toggle,
+            .o_main_navbar .o_menu_systray > a {
+                min-height: 44px;
+                min-width: 44px;
+            }
+        }
         .o_glass_chatter_pos,
         .o_glass_dash_range,
         .o_glass_dash_quick_btn,
@@ -143,43 +163,25 @@
         .o_glass_upload_btn,
         .o_glass_skip_link,
         .o_form_statusbar .o_statusbar_buttons .btn,
-        .o_glass_panel_item,
-        .o_glass_strip_item,
-        .o_glass_presence_opt,
-        .o_glass_recent_app > a,
         .o_kanban_header .o_kanban_config .btn,
         .o_kanban_header .o_kanban_quick_add,
-        .o_main_navbar .o_menu_systray > .dropdown > .dropdown-toggle,
-        .o_main_navbar .o_menu_systray > button,
-        .o_main_navbar .o_menu_systray .o_nav_entry,
-        .o_main_navbar .o_menu_toggle,
-        .o_main_navbar .o_navbar_apps_menu .dropdown-toggle,
         .o_cp_switch_buttons > button,
         .o_control_panel .o_cp_pager button,
         .o_control_panel .o_back_button,
-        .o_main_navbar .o_back_button,
         .o-mail-Chatter .btn,
         .o_form_buttons_view .btn,
         .o_form_buttons_edit .btn,
-        .o_main_navbar .o_menu_systray button,
-        .o_main_navbar .o_navbar_apps_menu button,
-        .o_main_navbar .o_menu_sections_more button,
-        .o_glass_sidebar_toggle,
-        .o_main_navbar .o_menu_systray .dropdown-toggle,
-        .o_main_navbar .o_menu_systray > a,
         .o_cp_searchview .o_searchview,
         .o_control_panel .o_control_panel_actions button,
         .o_control_panel .btn:not(.o_searchview_facet_label) {
-            // documented !important: these are floors that have to win over the per-control geometry of header.scss,
-            // controls.scss and the core control panel (min-width: 0, fixed 34px heights), whatever their specificity
+            // documented !important: these are floors that have to win over the per-control geometry of controls.scss and the
+            // core control panel (min-width: 0, fixed 34px heights), whatever their specificity
             min-height: 44px !important;
             min-width: 44px !important;
         }
         .o_cp_searchview .o_searchview {
             min-width: 0 !important; // the search box keeps its flexible width: only its height is the floor
         }
-        .o_glass_ai_chip,
-        .o_glass_ai_summarise,
         .o_glass_dash_viewall,
         .o_glass_dash_retry {
             display: inline-flex;

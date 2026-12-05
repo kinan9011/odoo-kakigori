@@ -4,7 +4,7 @@
 :root[data-glass-variant] {
     // Action bar: buttons + stage arrows
     .o_form_view .o_form_statusbar {
-        @include glass-surface(calc(var(--r) + 6px));
+        @include glass-surface(var(--r-side));
         margin: 0 0 10px;
         padding: 10px 12px;
         gap: 8px;
@@ -35,12 +35,12 @@
         --formView-sheet-padding-x: 32px;
         --formView-sheet-margin-x: 0;
         --formView-sheet-border-width: 1px;
-        --formView-sheet-border-radius: calc(var(--r) + 4px);
+        --formView-sheet-border-radius: var(--r-lg);
         margin: 0;
         padding: 28px 32px;
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: calc(var(--r) + 4px);
+        border-radius: var(--r-lg);
         box-shadow: var(--shadow);
         color: var(--fg);
         gap: 22px;
@@ -165,7 +165,7 @@
             top: 50%;
             transform: translateY(-50%);
             font-family: FontAwesome;
-            font-size: calc(13px * var(--fz));
+            font-size: var(--fs-md);
             color: var(--bad);
             pointer-events: none;
         }

@@ -18,7 +18,7 @@
             padding: 10px;
             gap: 2px;
             border: 1px solid var(--border);
-            border-radius: calc(var(--r) + 4px);
+            border-radius: var(--r-lg);
             background: var(--card); // BL-104
             box-shadow: var(--shadow), var(--hl);
 
@@ -26,10 +26,10 @@
                 height: 34px;
                 line-height: 34px;
                 padding: 0 10px;
-                border-radius: calc(var(--r) - 4px);
+                border-radius: var(--r-sm);
                 color: var(--muted);
                 font-weight: 500;
-                font-size: calc(13px * var(--fz));
+                font-size: var(--fs-md);
                 &:hover {
                     color: var(--fg);
                 }
@@ -56,7 +56,7 @@
             gap: 10px;
 
             .settingSearchHeader {
-                border-radius: calc(var(--r) + 4px);
+                border-radius: var(--r-lg);
                 background: var(--glass);
             }
 
@@ -72,7 +72,7 @@
                 > div {
                     padding: 20px 24px;
                     border: 1px solid var(--border);
-                    border-radius: calc(var(--r) + 4px);
+                    border-radius: var(--r-lg);
                     background: var(--card);
                     box-shadow: var(--shadow);
                 }

@@ -279,5 +279,30 @@ class TestGlassContrast(BaseCase):
             self.assertNotRegex(text, r'(?<![-\w])box-shadow:\s*var\(--focus-ring\)', f'{path.name}: use @include glass-focus-ring')
         forced = (SRC / 'scss/forced_colors.scss').read_text()
         self.assertIn('@media (forced-colors: active)', forced)
-        for needle in ('Highlight', 'ButtonText', ':focus-visible', '.form-check-input', 'mk_icon_ai'):
+        for needle in ('Highlight', 'ButtonText', ':focus-visible', '.form-check-input'):
             self.assertIn(needle, forced)
+        # W7 (#336): the MuK AI icon rule is the AI addon's, in its own forced-colors block
+        ai_forced = (Path(__file__).parents[2] / 'kakigori_theme_ai/static/src/a11y.scss').read_text()
+        self.assertIn('@media (forced-colors: active)', ai_forced)
+        self.assertIn('mk_icon_ai', ai_forced)
+        self.assertIn('ButtonText', ai_forced)
+
+    def test_ad_hoc_focus_outlines_use_the_mixin(self):
+        """#335: only the inset outline of list cells (BL-047) keeps its own accent outline; every other ring is the recipe."""
+        found = {path.name for path in SRC.rglob('*.scss') if re.search(r'outline:\s*2px solid var\(--acc\)', path.read_text())}
+        self.assertEqual(found, {'list.scss'})
+
+    def test_forced_colors_glyph_is_built_by_the_function(self):
+        """#335: the forced-colors check glyph comes from glass-glyph(), not a hand copy of the data: URI."""
+        forced = (SRC / 'scss/forced_colors.scss').read_text()
+        self.assertIn('glass-glyph($glass-check-path, $glass-glyph-light)', forced)
+        self.assertNotIn('data:image/svg+xml', forced)
+
+    def test_no_unused_keyframes(self):
+        """#335: every keyframe of the theme is referenced by a stylesheet, a script or the options table."""
+        sources = ''.join(path.read_text() for ext in ('*.scss', '*.js', '*.xml') for path in SRC.rglob(ext))
+        for path in SRC.rglob('*.scss'):
+            for name in re.findall(r'@keyframes\s+([\w-]+)', path.read_text()):
+                with self.subTest(keyframes=name):
+                    self.assertGreater(len(re.findall(r'(?<![\w-])' + re.escape(name) + r'(?![\w-])', sources)), 1, f'{name} is never used')
+

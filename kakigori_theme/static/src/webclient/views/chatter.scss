@@ -12,7 +12,7 @@
         min-width: 0;
         margin: 0 0 0 10px;
         border: 1px solid var(--border);
-        border-radius: calc(var(--r) + 4px);
+        border-radius: var(--r-lg);
         background: var(--card); // BL-104: the message thread is data, no blur
         box-shadow: var(--shadow), var(--hl);
         overflow: hidden;
@@ -27,7 +27,7 @@
     .o-mail-Form-chatter.o-isInFormSheetBg {
         margin-top: 10px;
         border: 1px solid var(--border);
-        border-radius: calc(var(--r) + 4px);
+        border-radius: var(--r-lg);
         background: var(--card);
         box-shadow: var(--shadow);
         overflow: hidden;
@@ -87,13 +87,13 @@
     .o_glass_chatter_pos {
         color: var(--muted);
         &:hover { color: var(--acc); }
-        &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+        &:focus-visible { @include glass-focus-ring; }
     }
     .o-mail-Followers .btn,
     .o-mail-Chatter-attachFiles,
     .o-mail-Followers-counter {
         color: var(--muted);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
     }
     // W17: the tools of the header (search, notifications, attach, followers, position) are quiet tokens, not Bootstrap grey
     // (4.67:1) and MuK's steel blue (3.6:1); the hit area is 28px wide. `.text-action` is an !important utility.
@@ -112,7 +112,7 @@
             background: var(--solid);
             color: var(--fg);
             border: 1px solid var(--border-strong);
-            border-radius: calc(var(--r) + 2px);
+            border-radius: var(--r-pop);
         }
         .o-mail-Composer-send {
             border-radius: var(--btn-r);
@@ -143,7 +143,7 @@
         }
         .o-mail-Message-bubble {
             border: 1px solid var(--border);
-            border-radius: calc(var(--r) - 2px);
+            border-radius: var(--r-inner);
             background: var(--card);
             color: var(--fg);
         }

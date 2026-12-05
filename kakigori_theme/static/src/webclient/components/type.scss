@@ -30,11 +30,11 @@
         font-weight: 600;
     }
     h5, .h5, h6, .h6 {
-        font-size: calc(13px * var(--fz));
+        font-size: var(--fs-md);
         font-weight: 500;
     }
     .small, small {
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
     }
 
     // Numbers line up in columns
@@ -64,6 +64,6 @@
         border-radius: var(--r-xs);
         background: var(--hover);
         color: var(--fg);
-        font-size: calc(11px * var(--fz));
+        font-size: var(--fs-xs);
     }
 }

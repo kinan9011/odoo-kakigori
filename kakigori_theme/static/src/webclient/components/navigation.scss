@@ -95,7 +95,7 @@
             padding: 0 calc(12px * var(--fz));
             margin: 0 0 8px;
             border: 1px solid var(--border-strong);
-            border-radius: calc(var(--r) - 4px);
+            border-radius: var(--r-sm);
             background: var(--glass-2);
             &.active,
             &.active:hover {
@@ -111,7 +111,7 @@
         padding: 3px;
         margin-bottom: 8px;
         border: 1px solid var(--border);
-        border-radius: calc(var(--r) - 2px);
+        border-radius: var(--r-inner);
         background: var(--hover);
         .nav-link {
             min-height: calc(28px * var(--fz));
@@ -209,7 +209,7 @@
             inset: -4px -6px;
             z-index: -1;
             border: 1px solid var(--border);
-            border-radius: calc(var(--r) - 2px);
+            border-radius: var(--r-inner);
             background: var(--hover);
             pointer-events: none;
         }

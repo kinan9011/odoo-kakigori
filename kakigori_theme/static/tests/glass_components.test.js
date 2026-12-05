@@ -218,3 +218,40 @@ test('breadcrumb list is transparent and its links use the token colors (no whit
     expect(css(list, 'backgroundColor')).toBe('rgba(0, 0, 0, 0)');
     expect(css(fixture.querySelector('#crumb'), 'backgroundColor')).toBe('rgba(0, 0, 0, 0)');
 });
+
+test.tags('kakigori_theme');
+test('radius tokens follow the variant radius: the scale steps and the inner step', () => {
+    const fixture = mount('<div id="r_probe"></div>');
+    const probe = fixture.querySelector('#r_probe');
+    const radius = (token) => {
+        probe.style.borderRadius = `var(${token})`;
+        return css(probe, 'borderTopLeftRadius');
+    };
+    const steps = { '--r-inner': -2, '--r-sm': -4, '--r-md': 0, '--r-pop': 2, '--r-lg': 4, '--r-side': 6, '--r-xl': 8 };
+    for (const [variant, base] of Object.entries({ clear: 12, aurora: 18, graphite: 8 })) {
+        setGlass({ variant });
+        for (const [token, delta] of Object.entries(steps)) {
+            expect(radius(token)).toBe(`${base + delta}px`, { message: `${token} in ${variant}` });
+        }
+    }
+});
+
+test.tags('kakigori_theme');
+test('type scale tokens keep scaling with the text size option', () => {
+    const fixture = mount('<div id="fs_probe"></div>');
+    const probe = fixture.querySelector('#fs_probe');
+    const size = (token) => {
+        probe.style.fontSize = `var(${token})`;
+        return parseFloat(css(probe, 'fontSize'));
+    };
+    const scale = { '--fs-xs': 11, '--fs-sm': 12, '--fs-md': 13, '--fs-lg': 14, '--fs-xl': 16 };
+    for (const base of [12, 13, 15, 16]) {
+        setGlass({ 'font-size': String(base) });
+        for (const [token, px] of Object.entries(scale)) {
+            const expected = (px * base) / 13;
+            expect(Math.abs(size(token) - expected) < 0.01).toBe(true, {
+                message: `${token} at ${base}px option: ${size(token)} instead of ${expected}`,
+            });
+        }
+    }
+});

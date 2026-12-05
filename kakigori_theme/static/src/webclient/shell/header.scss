@@ -8,8 +8,8 @@
 
 :root[data-glass-menu] {
     --glass-ico: 34px;
-    --glass-ico-r: calc(var(--r) - 4px);
-    --glass-chip-r: calc(var(--r) - 2px);
+    --glass-ico-r: var(--r-sm);
+    --glass-chip-r: var(--r-inner);
 
     .o_navbar {
         margin: 10px 10px 0 10px;
@@ -97,7 +97,7 @@
             justify-content: flex-start;
             border-color: var(--border-strong);
             background: var(--glass-2);
-            font-size: calc(13px * var(--fz));
+            font-size: var(--fs-md);
             white-space: nowrap;
             overflow: hidden;
         }
@@ -160,7 +160,7 @@
         border-radius: calc(var(--r) - 5px);
         background: var(--acc-soft);
         color: var(--acc);
-        font-size: calc(11px * var(--fz));
+        font-size: var(--fs-xs);
         font-weight: 600;
     }
 
@@ -184,7 +184,7 @@
         box-shadow: none;
         color: var(--muted);
         font-family: var(--glass-font-mono);
-        font-size: calc(11px * var(--fz));
+        font-size: var(--fs-xs);
     }
 
     // Appearance menu rows (BL-074): icon, name and scope, one tap target each
@@ -209,7 +209,7 @@
     }
     .o_glass_appearance_text { flex: 1; display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
     .o_glass_appearance_name { font-weight: 500; }
-    .o_glass_appearance_scope { color: var(--muted); font-size: calc(12px * var(--fz)); }
+    .o_glass_appearance_scope { color: var(--muted); font-size: var(--fs-sm); }
     .o_glass_appearance_check { color: var(--acc); }
 }
 
@@ -254,8 +254,8 @@
 
 :root[data-glass-topbar="tiles"] {
     --glass-ico: 40px;
-    --glass-ico-r: calc(var(--r) - 2px);
-    --glass-chip-r: calc(var(--r) - 2px);
+    --glass-ico-r: var(--r-inner);
+    --glass-chip-r: var(--r-inner);
 
     .o_main_navbar {
         padding: 0 0 0 8px;
@@ -319,14 +319,14 @@
 
     .o_glass_user_name {
         font-weight: 600;
-        font-size: calc(14px * var(--fz));
+        font-size: var(--fs-lg);
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
     .o_glass_user_login {
         color: var(--muted);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
         overflow: hidden;
         text-overflow: ellipsis;
     }
@@ -338,7 +338,7 @@
         border-radius: var(--r-sm);
         background: var(--hover);
         font-family: var(--glass-font-mono);
-        font-size: calc(11px * var(--fz));
+        font-size: var(--fs-xs);
     }
 
     .o_glass_presence {
@@ -363,7 +363,7 @@
         border-radius: calc(var(--r) - 6px);
         background: transparent;
         color: var(--fg);
-        font-size: calc(12px * var(--fz));
+        font-size: var(--fs-sm);
         font-weight: 500;
 
         &[data-status="online"] { --dot: var(--ok); }
@@ -414,7 +414,7 @@
 // ----------------------------------------------------------------------
 
 // Tablets (768px): the 250px search field is an icon, so the systray, company switcher and user menu stay on screen.
-@media (max-width: 1099.98px) {
+@media (max-width: #{glass-bp-max("nav")}) {
     :root[data-glass-menu] {
         .o_main_navbar {
             min-width: 0;

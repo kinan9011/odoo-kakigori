@@ -8,6 +8,7 @@ from odoo.tests.common import BaseCase, HttpCase, new_test_user
 from .common import skip_if_website
 
 SRC = Path(__file__).parents[1] / 'static/src'
+AI_SRC = Path(__file__).parents[2] / 'kakigori_theme_ai/static/src'
 TEMPLATES = Path(__file__).parents[1] / 'templates'
 
 
@@ -151,17 +152,21 @@ class TestGlassA11ySources(BaseCase):
 
     def test_touch_target_block_is_44px(self):
         scss = (SRC / 'webclient/a11y/a11y.scss').read_text()
-        block = scss.split('@media (pointer: coarse), (max-width: 767.98px) {', 1)[1]
+        block = scss.split('@media (pointer: coarse), (max-width: #{glass-bp-max("md")}) {', 1)[1]
         self.assertIn('min-height: 44px;', block)
         self.assertIn('min-width: 44px;', block)
         self.assertIn('unquote("max(16px, 1em)")', block)
-        for selector in ('.o_glass_dash_range', '.o_glass_drawer_close', '.o_glass_ai_chip', '.o_main_navbar .o_menu_toggle', '.o_control_panel .btn'):
+        for selector in ('.o_glass_dash_range', '.o_glass_drawer_close', '.o_main_navbar .o_menu_toggle', '.o_control_panel .btn'):
             self.assertIn(selector, block)
+        # W7 (#336): the AI chip's touch floor lives in the AI addon, which the core theme does not name
+        ai_block = (AI_SRC / 'a11y.scss').read_text().split('@media (pointer: coarse), (max-width: #{glass-bp-max("md")}) {', 1)[1]
+        self.assertIn('.o_glass_ai_chip', ai_block)
+        self.assertIn('min-height: 44px !important;', ai_block)
 
     def test_touch_floor_reaches_every_primary_control_family(self):
         """W17 (A2-1): status bar actions, shell panel / strip / presence items, launcher recents and kanban header buttons."""
         scss = (SRC / 'webclient/a11y/a11y.scss').read_text()
-        block = scss.split('@media (pointer: coarse), (max-width: 767.98px) {', 1)[1]
+        block = scss.split('@media (pointer: coarse), (max-width: #{glass-bp-max("md")}) {', 1)[1]
         floor = block.split('min-height: 44px !important;', 1)[0]
         for selector in (
             '.o_form_statusbar .o_statusbar_buttons .btn', '.o_glass_panel_item', '.o_glass_strip_item',
@@ -169,6 +174,35 @@ class TestGlassA11ySources(BaseCase):
         ):
             with self.subTest(selector=selector):
                 self.assertIn(selector, floor)
+
+    def test_shell_floors_win_by_specificity_not_important(self):
+        """W7 (#336): the shell / navbar floors outrank header.scss and layout.scss with `body.o_web_client`, only core-fighting floors keep !important."""
+        scss = (SRC / 'webclient/a11y/a11y.scss').read_text()
+        block = scss.split('@media (pointer: coarse), (max-width: #{glass-bp-max("md")}) {', 1)[1]
+        shell = block.split('body.o_web_client {', 1)[1].split('}', 1)[0]
+        self.assertNotIn('!important', shell)
+        for selector in ('.o_main_navbar .o_menu_toggle', '.o_glass_sidebar_toggle', '.o_glass_search_btn', '.o_glass_panel_item'):
+            self.assertIn(selector, shell)
+        important = block.split('min-height: 44px !important;', 1)[0].split('}', 1)[1]
+        for selector in ('.o_control_panel .btn:not(.o_searchview_facet_label)', '.o_cp_searchview .o_searchview'):
+            self.assertIn(selector, important)
+        for selector in ('.o_main_navbar', '.o_glass_sidebar_toggle'):
+            self.assertNotIn(selector, important)
+
+    def test_core_scss_names_no_class_of_another_addon(self):
+        """W7 (#336): the core theme knows nothing about the AI addon or MuK AI: their classes are styled in kakigori_theme_ai."""
+        prefixes = ('o_glass_ai', 'mk_ai', 'mk_icon_ai')
+        for path in sorted(SRC.rglob('*')):
+            if path.suffix in ('.scss', '.css'):
+                text = path.read_text()
+                for prefix in prefixes:
+                    with self.subTest(path=str(path.relative_to(SRC)), prefix=prefix):
+                        self.assertNotIn(prefix, text)
+        ai = (AI_SRC / 'a11y.scss').read_text()
+        for needle in ('.o_glass_ai_button', '.o_glass_ai_chip', '.o_glass_ai_summarise', '.mk_ai_systray_btn .mk_icon_ai', 'ButtonText',
+                       '@media (forced-colors: active)', '.o-mail-Chatter-topbar .o_glass_ai_summarise.text-action'):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, ai)
 
     def test_a11y_inherits_are_attribute_only_with_constant_strings(self):
         xml = re.sub(r'<!--.*?-->', '', (SRC / 'webclient/a11y/a11y.xml').read_text(), flags=re.S)
@@ -191,7 +225,7 @@ class TestGlassA11ySources(BaseCase):
     def test_login_dark_seams_and_touch_rules(self):
         """BL-048 / BL-051: stock Bootstrap colours are remapped on the card, touch gets 48px fields with 16px text."""
         scss = (SRC / 'login/login.scss').read_text()
-        for needle in ('.card-body .text-muted', '.list-group-item', '.alert-danger', 'var(--bad-s)', '@media (max-width: 576px), (pointer: coarse)',
+        for needle in ('.card-body .text-muted', '.list-group-item', '.alert-danger', 'var(--bad-s)', '@media (max-width: #{glass-bp-max("sm")}), (pointer: coarse)',
                        'min-height: 48px;', 'font-size: 16px;', 'min-height: 44px;', '@include glass-focus-ring'):
             with self.subTest(needle=needle):
                 self.assertIn(needle, scss)

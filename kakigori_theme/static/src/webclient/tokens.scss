@@ -5,7 +5,7 @@
 
 // Component tokens shared by W2 (focus ring, shadows, hover recipe, control shapes).
 :root[data-glass-variant] {
-    --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--acc);
+    @include glass-focus-ring-token;
     --seg-shadow: 0 1px 2px oklch(0 0 0 / .08);
     --pop-shadow: 0 20px 50px -12px oklch(0 0 0 / .3);
     --modal-shadow: 0 30px 70px -20px oklch(0 0 0 / .4);
@@ -14,12 +14,7 @@
 }
 
 // Accent templates
-@each $key, $hc in $glass-accent-templates {
-    :root[data-glass-accent="#{$key}"] {
-        --acc-h: #{nth($hc, 1)};
-        --acc-c: #{nth($hc, 2)};
-    }
-}
+@include glass-accent-template-tokens;
 
 // Buttons
 :root[data-glass-buttons="pill"] { --btn-r: 999px; }

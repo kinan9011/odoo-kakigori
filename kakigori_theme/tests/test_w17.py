@@ -175,7 +175,7 @@ class TestGlassWaveSeventeenSources(BaseCase):
 
     def test_dashboard_layout_has_no_orphan_tiles_and_every_period_is_reachable(self):
         text = strip_comments((WEB / 'dashboard/dashboard.scss').read_text())
-        self.assertRegex(text, r'@media \(max-width: 899px\) \{\s*\.o_glass_dash_myday,\s*\.o_glass_dash_period \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}')
+        self.assertRegex(text, r'@media \(max-width: #\{glass-bp-max\("dash-wide"\)\}\) \{\s*\.o_glass_dash_myday,\s*\.o_glass_dash_period \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}')
         self.assertIn('flex-wrap: wrap; overflow: visible', text)
 
     def test_colour_help_matches_what_the_colour_does(self):

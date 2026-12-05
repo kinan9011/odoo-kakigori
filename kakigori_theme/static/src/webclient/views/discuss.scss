@@ -28,7 +28,7 @@
         min-width: 0;
         padding: 12px 10px;
         border: 1px solid var(--border);
-        border-radius: calc(var(--r) + 4px);
+        border-radius: var(--r-lg);
         background: var(--card); // BL-104
         box-shadow: var(--shadow), var(--hl);
         color: var(--muted);
@@ -39,7 +39,7 @@
         .btn {
             color: var(--muted);
             font-weight: 500;
-            border-radius: calc(var(--r) - 4px);
+            border-radius: var(--r-sm);
             &:hover {
                 background: var(--hover);
                 color: var(--fg);
@@ -50,14 +50,14 @@
             }
         }
         .o-mail-DiscussSidebarCategory-title {
-            font-size: calc(11px * var(--fz));
+            font-size: var(--fs-xs);
         }
     }
 
     .o-mail-DiscussContent {
         min-width: 0;
         border: 1px solid var(--border);
-        border-radius: calc(var(--r) + 4px);
+        border-radius: var(--r-lg);
         background: var(--card);
         box-shadow: var(--shadow);
         overflow: hidden;
@@ -88,7 +88,7 @@
             background: var(--solid);
             color: var(--fg);
             border: 1px solid var(--border-strong);
-            border-radius: calc(var(--r) + 2px);
+            border-radius: var(--r-pop);
         }
         .o-mail-Composer-send {
             background: var(--acc);
@@ -129,13 +129,11 @@
         min-width: 18px;
         height: 18px;
         padding: 0 5px;
-        font-size: calc(11px * var(--fz));
+        font-size: var(--fs-xs);
         line-height: 18px;
         position: static;
     }
     // the smallest text is 12px at the 12px option too
     .o-mail-Message-author,
-    .o-mail-Message-header strong { font-size: calc(12px * var(--fz)); }
-    // the Summarize link of the chatter takes the accent (.text-action is a higher-specificity grey)
-    .o-mail-Chatter-topbar .o_glass_ai_summarise.text-action { color: var(--acc); }
+    .o-mail-Message-header strong { font-size: var(--fs-sm); }
 }

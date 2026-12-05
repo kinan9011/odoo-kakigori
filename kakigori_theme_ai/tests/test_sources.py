@@ -25,7 +25,7 @@ class TestGlassAISources(TransactionCase):
         self.assertEqual(
             {p.name for p in FILES},
             {
-                'ai.js', 'ai.scss', 'ai_tab.js', 'ai_tab.xml', 'chatter_summary.js', 'chatter_summary.xml',
+                'a11y.scss', 'ai.js', 'ai.scss', 'ai_tab.js', 'ai_tab.xml', 'chatter_summary.js', 'chatter_summary.xml',
                 'discuss_draft.js', 'privacy.js', 'result_dialog.js', 'result_dialog.xml', 'search_ai.js', 'search_ai.xml',
                 'systray.js', 'systray.xml',
             },

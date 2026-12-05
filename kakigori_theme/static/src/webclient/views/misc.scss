@@ -5,7 +5,7 @@
     .o_pivot,
     .o_graph_renderer {
         border: 1px solid var(--border);
-        border-radius: calc(var(--r) + 2px);
+        border-radius: var(--r-pop);
         background: var(--card);
         box-shadow: var(--shadow);
         color: var(--fg);
@@ -39,7 +39,7 @@
     .o_search_panel {
         padding: 12px;
         border: 1px solid var(--border);
-        border-radius: calc(var(--r) + 4px);
+        border-radius: var(--r-lg);
         background: var(--card); // BL-104
         box-shadow: var(--shadow), var(--hl);
         color: var(--fg);
@@ -52,7 +52,7 @@
         .o_search_panel_category_value .active {
             background: var(--acc-soft);
             color: var(--acc);
-            border-radius: calc(var(--r) - 4px);
+            border-radius: var(--r-sm);
         }
         .o_search_panel_counter {
             color: var(--muted);

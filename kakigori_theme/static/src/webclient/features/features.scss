@@ -24,7 +24,7 @@
         cursor: pointer;
 
         &:hover { background: var(--acc-soft); color: var(--acc); }
-        &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+        &:focus-visible { @include glass-focus-ring; }
         &.active,
         &[aria-pressed="true"] { background: var(--acc); color: var(--acc-fg); }
 
@@ -64,7 +64,7 @@
         background: var(--fld-bg);
         color: var(--muted);
 
-        &:focus-within { outline: 2px solid var(--acc); outline-offset: 1px; }
+        &:focus-within { @include glass-focus-ring(1px); }
 
         .o_glass_line_search_input {
             flex: 1;
@@ -74,7 +74,7 @@
             background: transparent;
             color: var(--fg);
             font: inherit;
-            font-size: calc(13px * var(--fz));
+            font-size: var(--fs-md);
         }
     }
 
@@ -134,7 +134,7 @@
             cursor: pointer;
 
             &:hover { background: var(--hover); color: var(--fg); }
-            &:focus-visible { outline: 2px solid var(--acc); }
+            &:focus-visible { @include glass-focus-ring; }
         }
     }
 

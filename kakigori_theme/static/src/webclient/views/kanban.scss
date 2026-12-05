@@ -34,7 +34,7 @@
             padding: 12px;
             gap: 8px;
             border: 1px solid var(--border);
-            border-radius: calc(var(--r) + 4px);
+            border-radius: var(--r-lg);
             // BL-080: a quiet tint behind solid cards (the cards carry the content)
             background: color-mix(in oklch, var(--solid) 55%, transparent);
         }
@@ -53,7 +53,7 @@
         color: var(--fg);
 
         .o_column_title {
-            font-size: calc(14px * var(--fz));
+            font-size: var(--fs-lg);
             font-weight: 600;
         }
         .o_kanban_counter {
@@ -150,7 +150,7 @@
     .o_column_quick_create .o_quick_create_unfolded {
         padding: 12px;
         border: 1px solid var(--border-strong);
-        border-radius: calc(var(--r) + 4px);
+        border-radius: var(--r-lg);
         background: var(--solid);
     }
 

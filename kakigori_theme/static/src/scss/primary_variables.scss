@@ -59,6 +59,7 @@ $glass-popup-anims: (
 // Tokens shared by both modes (default variant = Clear).
 $glass-tokens-common: (
     "r": "12px",
+    "r-inner": "calc(var(--r) - 2px)",
     "r-sm": "calc(var(--r) - 4px)",
     "r-md": "var(--r)",
     "r-pop": "calc(var(--r) + 2px)",
@@ -79,7 +80,6 @@ $glass-tokens-common: (
     "acc-h": "255",
     "acc-c": ".17",
     "acc-soft": "color-mix(in oklch, var(--acc) 12%, transparent)",
-    "dash": "var(--acc)",
     "btn-r": "var(--r-sm)",
     "glass-btn-bg": "var(--primary)",
     "glass-btn-fg": "var(--primary-fg)",
@@ -92,6 +92,12 @@ $glass-tokens-common: (
     "glass-ease": "cubic-bezier(.2,.8,.2,1)",
     "glass-dur": ".22s",
     "fz": "1",
+    // type scale at the 13px option, scaled by --fz (the text size option): the sizes that repeat. Other sizes stay calc(Npx * var(--fz))
+    "fs-xs": "calc(11px * var(--fz))",
+    "fs-sm": "calc(12px * var(--fz))",
+    "fs-md": "calc(13px * var(--fz))",
+    "fs-lg": "calc(14px * var(--fz))",
+    "fs-xl": "calc(16px * var(--fz))",
 );
 
 $glass-tokens-light: (
@@ -243,6 +249,37 @@ $glass-glyph-dark: "%23111";
             --fz: calc(#{$size} / 13);
         }
     }
+}
+
+// Breakpoints of every width media query (one map instead of raw px). "sm" and "md" are Bootstrap's grid breakpoints
+// (the layout partials use its media-breakpoint-* mixins for the same values). glass-bp-max() is the "down" edge, as in Bootstrap.
+$glass-breakpoints: (
+    "sm": 576px,
+    "md": 768px,
+    "dash-wide": 900px,
+    "nav": 1100px,
+    "drawer-wide": 1280px,
+);
+@function glass-bp($name) {
+    @return map-get($glass-breakpoints, $name);
+}
+@function glass-bp-max($name) {
+    @return map-get($glass-breakpoints, $name) - .02px;
+}
+
+// Accent templates: hue / chroma of each <html data-glass-accent> key (backend: tokens.scss, login page: login.scss).
+@mixin glass-accent-template-tokens {
+    @each $key, $hc in $glass-accent-templates {
+        :root[data-glass-accent="#{$key}"] {
+            --acc-h: #{nth($hc, 1)};
+            --acc-c: #{nth($hc, 2)};
+        }
+    }
+}
+
+// The focus ring value (a box-shadow: 2px gap in the page colour, then 2px of accent); the recipe below draws it.
+@mixin glass-focus-ring-token {
+    --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--acc);
 }
 
 // W13 (BL-045): one focus recipe. ``--focus-ring`` is a box-shadow, which forced-colors mode removes, so each ring

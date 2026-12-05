@@ -15,12 +15,7 @@
 
 // Accent templates (backend: tokens.scss). A custom hex accent arrives as the --glass-acc-* properties of the <html> style
 // (templates/login.xml, validated and clamped server side) and the glass tokens above already read them.
-@each $key, $hc in $glass-accent-templates {
-    :root[data-glass-accent="#{$key}"] {
-        --acc-h: #{nth($hc, 1)};
-        --acc-c: #{nth($hc, 2)};
-    }
-}
+@include glass-accent-template-tokens;
 // Text size option (12-16px), same tokens as the backend
 @include glass-font-size-tokens;
 
@@ -64,7 +59,7 @@
 // Design recipes (design `lgMap`): the card box + where it sits. Defaults = "card".
 :root[data-glass-variant] {
     --lg-cw: 400px;
-    --lg-cr: calc(var(--r) + 8px);
+    --lg-cr: var(--r-xl);
     --lg-cp: 32px;
     --lg-card-bg: var(--glass-2);
     --lg-card-bf: var(--glass-bf);
@@ -81,7 +76,7 @@
 }
 :root[data-glass-login-design="default"] {
     --lg-cw: 360px;
-    --lg-cr: calc(var(--r) + 2px);
+    --lg-cr: var(--r-pop);
     --lg-cp: 28px;
     // glass over the soft blobs, as the card design does (the card stays legible: --glass-2 is .8 white)
     --lg-card-bg: var(--glass-2);
@@ -138,14 +133,14 @@
     --lg-hero-in: none;
 }
 // The in-card headline of the split design is replaced by the side panel text on narrow screens.
-@media (max-width: 767.98px) {
+@media (max-width: #{glass-bp-max("md")}) {
     :root[data-glass-variant] {
         --lg-art-w: 100%;
         --lg-jc: center;
         --lg-ai: center;
         --lg-pad: 16px;
         --lg-cw: 100%;
-        --lg-cr: calc(var(--r) + 8px);
+        --lg-cr: var(--r-xl);
         --lg-cp: 24px;
         --lg-hero-out: none;
         --lg-hero-in: block;
@@ -163,7 +158,7 @@
 }
 
 :root[data-glass-variant] {
-    --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--acc);
+    @include glass-focus-ring-token;
     background: var(--bg);
 
     body {
@@ -509,7 +504,7 @@
 
     // W13 (BL-051): touch ergonomics. 48px fields and buttons, 16px text (no iOS focus zoom), 44px hit areas for the text links,
     // the footer links stack. Phones and every coarse pointer.
-    @media (max-width: 576px), (pointer: coarse) {
+    @media (max-width: #{glass-bp-max("sm")}), (pointer: coarse) {
         .o_database_list {
             // W17: one type scale in the column (labels 14, links and the passkey bar 15-16, small print 13) and the label row
             // shares a baseline with "Reset Password"
