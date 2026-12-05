@@ -3,10 +3,11 @@ import { click, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
 import { advanceTime, animationFrame, Deferred } from '@odoo/hoot-mock';
 
 import { currencies } from '@web/core/currency';
+import { localization } from '@web/core/l10n/localization';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 
-import { mockService, mountWithCleanup, onRpc, patchTranslations, patchWithCleanup } from '@web/../tests/web_test_helpers';
+import { makeMockEnv, mockService, mountWithCleanup, onRpc, patchTranslations, patchWithCleanup } from '@web/../tests/web_test_helpers';
 
 import { defineMailModels } from '@mail/../tests/mail_test_helpers';
 
@@ -22,7 +23,6 @@ import {
     QUICK_ACTIONS,
     RANGE_KEYS,
     deltaPill,
-    greetingName,
     isEmptyData,
     kpiAction,
     kpiCards,
@@ -30,10 +30,12 @@ import {
     myDayCards,
     overdueDomain,
 } from '@kakigori_theme/webclient/dashboard/dashboard';
+import { greetingName } from '@kakigori_theme/webclient/shell/utils';
 
 describe.current.tags('desktop');
 defineMailModels();
 
+const { Settings } = luxon;
 const EVIL = '<img src=x onerror="window.__glassPwn=1">';
 
 function payload(extra = {}) {
@@ -102,9 +104,23 @@ test('chartLayout survives junk: negative, text, missing values and non arrays',
 
 test.tags('kakigori_theme');
 test('compactValue keeps numbers readable', () => {
-    expect(compactValue(6200)).toBe('6.2k');
+    patchWithCleanup(Settings, { defaultLocale: 'en-US' });
+    expect(compactValue(6200)).toBe('6.2K');
     expect(compactValue(950)).toBe('950');
+    expect(compactValue(950.4)).toBe('950');
+    expect(compactValue(1240000)).toBe('1.2M');
+    expect(compactValue(-6200)).toBe('-6.2K');
     expect(compactValue('x')).toBe('0');
+});
+
+test.tags('kakigori_theme');
+test('compactValue follows the language of the user, no hardcoded k suffix (kakigori#323)', () => {
+    patchWithCleanup(Settings, { defaultLocale: 'de-DE' });
+    // German has no thousands suffix: thousands are written out with the German separator
+    expect(compactValue(6200)).toBe('6200');
+    expect(compactValue(12400)).toBe('12.400');
+    expect(compactValue(1240000)).toBe('1,2\u00a0Mio.');
+    expect(compactValue(950)).toBe('950');
 });
 
 test.tags('kakigori_theme');
@@ -173,10 +189,25 @@ test('chart table rows show the week start date when the server sends one and es
     const data = payload();
     data.chart.bars = data.chart.bars.map((bar, i) => ({ ...bar, start: i === 0 ? '2026-09-14' : EVIL }));
     await open(data);
-    expect(queryAllTexts('table.o_glass_chart_table tbody tr th')[0]).toBe('W38 (2026-09-14)');
+    expect(queryAllTexts('table.o_glass_chart_table tbody tr th')[0]).toBe('W38 (09/14/2026)'); // the user's date format, not ISO
     expect(queryAllTexts('table.o_glass_chart_table tbody tr th')[1]).toBe('W39'); // not a date: ignored, never rendered
     expect(queryAll('table.o_glass_chart_table img')).toHaveLength(0);
     expect(window.__glassPwn).toBe(undefined);
+});
+
+test.tags('kakigori_theme');
+test('chart table dates and the "My day" group follow the language of the user (kakigori#323)', async () => {
+    await makeMockEnv(); // the mock environment resets the localization: patch after it
+    patchWithCleanup(localization, { dateFormat: 'dd.MM.yyyy' });
+    patchWithCleanup(Settings, { defaultLocale: 'de-DE' });
+    const data = payload();
+    data.chart.bars = data.chart.bars.map((bar, i) => ({ ...bar, start: i === 0 ? '2026-09-14' : null }));
+    await open(data);
+    expect(queryAllTexts('table.o_glass_chart_table tbody tr th')[0]).toBe('W38 (14.09.2026)');
+    expect(queryAllTexts('.o_glass_chart_value').slice(0, 4)).toEqual(['6200', '8900', '5400', '11.200']);
+    // aria-label is only valid on an element with a role
+    expect('.o_glass_dash_myday').toHaveAttribute('role', 'group');
+    expect('.o_glass_dash_myday').toHaveAttribute('aria-label', 'My day');
 });
 
 test.tags('kakigori_theme');

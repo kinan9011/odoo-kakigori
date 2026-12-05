@@ -1,5 +1,3 @@
-import { useEffect } from '@odoo/owl';
-
 import { browser } from '@web/core/browser/browser';
 import { _t } from '@web/core/l10n/translation';
 import { registry } from '@web/core/registry';
@@ -14,33 +12,21 @@ import { rovingFocus } from '../shell/utils';
  * title); nothing read from the page is used as markup, and an existing name is never overwritten.
  */
 
-/** Selection checkboxes of the list (the header one selects all, group headers select their rows). */
+/**
+ * Sort state of a column header (BL-071): the sorted column says so (core renders only an arrow icon); the CSS gives it the accent.
+ * Read by the `aria-sort` attribute of the header cell (a11y.xml), so it follows the render that changes the sort order and
+ * costs nothing per row. `false` leaves the cell without the attribute (not sortable).
+ */
 patch(ListRenderer.prototype, {
-    setup() {
-        super.setup(...arguments);
-        useEffect(() => {
-            const root = this.rootRef?.el;
-            if (!root) {
-                return;
-            }
-            for (const input of root.querySelectorAll('.o_list_record_selector input.form-check-input:not([aria-label])')) {
-                input.setAttribute('aria-label', input.closest('thead') ? _t('Select all records') : _t('Select record'));
-            }
-            // BL-071: the sorted column says so (core renders only an arrow icon); the CSS gives it the accent
-            const sorted = this.props.list?.orderBy?.[0];
-            for (const th of root.querySelectorAll('thead th.o_column_sortable')) {
-                if (sorted && th.dataset.name === sorted.name) {
-                    th.setAttribute('aria-sort', sorted.asc ? 'ascending' : 'descending');
-                } else {
-                    th.setAttribute('aria-sort', 'none');
-                }
-            }
-            for (const button of root.querySelectorAll('.o_optional_columns_dropdown button:not([aria-label]), .o_optional_columns_dropdown_toggle:not([aria-label])')) {
-                if (!button.textContent.trim()) {
-                    button.setAttribute('aria-label', _t('Optional columns'));
-                }
-            }
-        });
+    glassAriaSort(column) {
+        if (!this.isSortable(column)) {
+            return false;
+        }
+        const sorted = this.props.list?.orderBy?.[0];
+        if (sorted?.name !== column.name) {
+            return 'none';
+        }
+        return sorted.asc ? 'ascending' : 'descending';
     },
 });
 
@@ -108,6 +94,16 @@ export function repairAria(root = document) {
     for (const el of all('.o_searchview_facet[role="listitem"]')) {
         el.removeAttribute('role');
         el.removeAttribute('aria-label');
+    }
+    // selection checkboxes of the list (the header one selects all, group headers select their rows) and the icon-only optional
+    // columns toggle: they are new DOM when a list, a row or a group is rendered, so the added-node repair names them once
+    for (const input of all('.o_list_record_selector input.form-check-input:not([aria-label])')) {
+        input.setAttribute('aria-label', input.closest('thead') ? _t('Select all records') : _t('Select record'));
+    }
+    for (const button of all('.o_optional_columns_dropdown button:not([aria-label]), .o_optional_columns_dropdown_toggle:not([aria-label])')) {
+        if (!button.textContent.trim()) {
+            button.setAttribute('aria-label', _t('Optional columns'));
+        }
     }
     // an icon with the invalid role "image"
     for (const el of all('[role="image"]')) {
@@ -193,11 +189,32 @@ export function repairLandmarks() {
     }
 }
 
+// The class of a field widget is the one class change that matters (W14, BL-084: o_field_invalid). Core sets it by rendering and
+// the properties field by hand, always on the widget root, so only those roots are watched, never the class of the whole page.
+// A MutationObserver holds its targets weakly: roots that leave the page need no cleanup. Services have no teardown in Odoo, so
+// both observers live as long as the page, like the one this replaces.
+const FIELD_CLASS = { attributes: true, attributeFilter: ['class'] };
+
 registry.category('services').add('glass_a11y', {
     start() {
         // only what changed is repaired: the added nodes and the elements whose ARIA attributes changed, once per frame
         const queue = new Set();
         let frame = 0;
+        const fieldObserver = new MutationObserver((records) => {
+            for (const record of records) {
+                queue.add(record.target);
+            }
+            schedule();
+        });
+        const watchFields = (node) => {
+            const fields = node.querySelectorAll ? [...node.querySelectorAll('.o_field_widget')] : [];
+            if (node.matches?.('.o_field_widget')) {
+                fields.unshift(node);
+            }
+            for (const field of fields) {
+                fieldObserver.observe(field, FIELD_CLASS);
+            }
+        };
         const schedule = () => {
             if (!frame) {
                 frame = browser.requestAnimationFrame(() => {
@@ -207,6 +224,7 @@ registry.category('services').add('glass_a11y', {
                     for (const node of nodes) {
                         if (node.isConnected) {
                             repairAria(node);
+                            watchFields(node);
                         }
                     }
                     repairLandmarks();
@@ -216,10 +234,7 @@ registry.category('services').add('glass_a11y', {
         const observer = new MutationObserver((records) => {
             for (const record of records) {
                 if (record.type === 'attributes') {
-                    // a class change matters only for the field validity marker (cheap test, classes change all the time)
-                    if (record.attributeName !== 'class' || record.target.matches?.('.o_field_widget')) {
-                        queue.add(record.target);
-                    }
+                    queue.add(record.target);
                 } else {
                     for (const node of record.addedNodes) {
                         if (node.nodeType === Node.ELEMENT_NODE) {
@@ -228,13 +243,15 @@ registry.category('services').add('glass_a11y', {
                     }
                 }
             }
-            schedule();
+            if (queue.size) {
+                schedule(); // a removal or a text change adds nothing to repair: no frame
+            }
         });
         observer.observe(document.body, {
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ['aria-selected', 'aria-label', 'aria-expanded', 'aria-autocomplete', 'role', 'class'],
+            attributeFilter: ['aria-selected', 'aria-label', 'aria-expanded', 'aria-autocomplete', 'role'],
         });
         queue.add(document.body);
         schedule();

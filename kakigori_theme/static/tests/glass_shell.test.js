@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from '@odoo/hoot';
 import { click, fill, press, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
-import { advanceTime, animationFrame } from '@odoo/hoot-mock';
+import { advanceTime, animationFrame, mockDate } from '@odoo/hoot-mock';
 
 import { browser } from '@web/core/browser/browser';
 import { cookie } from '@web/core/browser/cookie';
@@ -509,6 +509,32 @@ async function openLauncher() {
     await mountWithCleanup(NavBar);
     await contains('.o_navbar_apps_menu button.dropdown-toggle').click();
 }
+
+async function launcherGreetingOf(fullName) {
+    mockDate('2026-11-14 09:30:00');
+    patchWithCleanup(user, {
+        get name() {
+            return fullName;
+        },
+    });
+    await openLauncher();
+    return queryFirst('.o_glass_launcher_greeting');
+}
+
+test.tags('kakigori_theme');
+test('launcher greeting has no dangling comma for an empty user name (kakigori#319)', async () => {
+    expect(await launcherGreetingOf('')).toHaveText('Good morning');
+});
+
+test.tags('kakigori_theme');
+test('launcher greeting does not greet a role name like "Administrator" (kakigori#319)', async () => {
+    expect(await launcherGreetingOf('Administrator')).toHaveText('Good morning');
+});
+
+test.tags('kakigori_theme');
+test('launcher greeting uses the first name of a real user (kakigori#319)', async () => {
+    expect(await launcherGreetingOf('Mitchell Admin')).toHaveText('Good morning, Mitchell');
+});
 
 test.tags('kakigori_theme');
 test('launcher shows eyebrow, greeting, search and one tinted tile per app', async () => {

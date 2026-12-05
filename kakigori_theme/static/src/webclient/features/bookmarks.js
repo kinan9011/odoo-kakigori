@@ -177,8 +177,16 @@ export class GlassBookmarks extends Component {
     }
 
     async remove(item) {
-        await this.orm.unlink('glass.bookmark', [item.id]);
-        await this.load();
+        if (this.state.busy) {
+            return; // a double click would unlink a record that is already gone (MissingError dialog)
+        }
+        this.state.busy = true;
+        try {
+            await this.orm.unlink('glass.bookmark', [item.id]);
+            await this.load();
+        } finally {
+            this.state.busy = false;
+        }
     }
 
     onOpenChanged(isOpen) {

@@ -81,18 +81,28 @@ patch(ListController.prototype, {
     },
 
     async glassTogglePreview(record) {
-        if (this.glassPreview.resId === record.resId) {
+        // a second click on the pill whose bundle is still loading is a close: `resId` is not set yet, so the pending load is cancelled
+        if (this.glassPreview.resId === record.resId || this.glassPreviewLoading === record.resId) {
+            this.glassPreviewLoading = null;
             this.glassPreview.resId = null;
             return;
         }
         // W17 (FF-3): load the panel first. A bundle that fails to load inside the mounted list left `resId` set, so every
         // later render of the list mounted the failing panel again. Now nothing changes until the code is there.
+        this.glassPreviewLoading = record.resId; // not reactive: nothing renders from it
         try {
             await loadGlassLazy('kakigori_theme.RecordPreview');
         } catch {
-            this.glassPreviewNotification.add(_t('The preview could not be loaded. Check the connection and try again.'), { type: 'warning' });
+            if (this.glassPreviewLoading === record.resId) {
+                this.glassPreviewLoading = null;
+                this.glassPreviewNotification.add(_t('The preview could not be loaded. Check the connection and try again.'), { type: 'warning' });
+            }
             return;
         }
+        if (this.glassPreviewLoading !== record.resId) {
+            return; // closed, or another row was asked, while the bundle loaded
+        }
+        this.glassPreviewLoading = null;
         this.glassPreview.resId = record.resId;
     },
 

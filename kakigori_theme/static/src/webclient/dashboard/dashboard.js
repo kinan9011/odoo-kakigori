@@ -8,7 +8,7 @@ import { useService } from '@web/core/utils/hooks';
 import { escape } from '@web/core/utils/strings';
 import { formatMonetary } from '@web/views/fields/formatters';
 
-import { dayPart } from '../shell/utils';
+import { greetingText } from '../shell/utils';
 import { GlassBarChart } from './bar_chart';
 
 const { DateTime } = luxon;
@@ -192,13 +192,6 @@ export function isEmptyData(data) {
     return [...kpiValues, ...day, ...bars].every((value) => value === 0) && !(data.overdue || []).length;
 }
 
-/** "Mitchell Admin" -> "Mitchell"; an account named after its role ("Administrator") gets a plain greeting (BL-098). */
-const ROLE_NAMES = new Set(['administrator', 'admin', 'odoobot', 'root', 'user', 'demo']);
-export function greetingName(fullName) {
-    const first = (fullName || '').trim().split(/\s+/)[0] || '';
-    return ROLE_NAMES.has(first.toLowerCase()) ? '' : first;
-}
-
 /** Domain of the "View all" button (a constant, the date is today's). */
 export function overdueDomain(today) {
     return [
@@ -344,15 +337,7 @@ export class GlassDashboard extends Component {
     }
 
     get greeting() {
-        const name = greetingName(user.name);
-        const part = dayPart(DateTime.now().hour);
-        if (!name) {
-            return { morning: _t('Good morning'), afternoon: _t('Good afternoon') }[part] || _t('Good evening');
-        }
-        if (part === 'morning') {
-            return _t('Good morning, %s', name);
-        }
-        return part === 'afternoon' ? _t('Good afternoon, %s', name) : _t('Good evening, %s', name);
+        return greetingText(user.name, DateTime.now().hour);
     }
 
     get rangeLine() {

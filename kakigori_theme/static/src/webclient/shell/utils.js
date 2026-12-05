@@ -1,5 +1,7 @@
 import { reactive } from '@odoo/owl';
 
+import { _t } from '@web/core/l10n/translation';
+
 /**
  * Pure helpers of the glass shell (header, menu layouts, home launcher).
  *
@@ -106,6 +108,26 @@ export function dayPart(hour) {
         return 'morning';
     }
     return hour < 18 ? 'afternoon' : 'evening';
+}
+
+/** "Mitchell Admin" -> "Mitchell"; an account named after its role ("Administrator") gets a plain greeting (BL-098). */
+const ROLE_NAMES = new Set(['administrator', 'admin', 'odoobot', 'root', 'user', 'demo']);
+export function greetingName(fullName) {
+    const first = (fullName || '').trim().split(/\s+/)[0] || '';
+    return ROLE_NAMES.has(first.toLowerCase()) ? '' : first;
+}
+
+/** The greeting of the dashboard hero and the home launcher: "Good morning, Mitchell", or "Good morning" without a usable name. */
+export function greetingText(fullName, hour) {
+    const name = greetingName(fullName);
+    const part = dayPart(hour);
+    if (!name) {
+        return { morning: _t('Good morning'), afternoon: _t('Good afternoon') }[part] || _t('Good evening');
+    }
+    if (part === 'morning') {
+        return _t('Good morning, %s', name);
+    }
+    return part === 'afternoon' ? _t('Good afternoon, %s', name) : _t('Good evening, %s', name);
 }
 
 /**

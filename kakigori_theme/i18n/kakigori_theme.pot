@@ -1000,40 +1000,37 @@ msgstr ""
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good afternoon"
 msgstr ""
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
-#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good afternoon, %s"
 msgstr ""
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good evening"
 msgstr ""
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
-#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good evening, %s"
 msgstr ""
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good morning"
 msgstr ""
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
-#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good morning, %s"
 msgstr ""
 

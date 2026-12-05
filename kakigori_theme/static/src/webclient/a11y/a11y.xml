@@ -51,6 +51,14 @@
         </xpath>
     </t>
 
+    <!-- List headers: the sorted column says so. The state is computed per column by the renderer (no scan of the page after
+         each render); attribute only, core's header markup stays as it is. -->
+    <t t-name="kakigori_theme.A11yListRenderer" t-inherit="web.ListRenderer" t-inherit-mode="extension">
+        <xpath expr="//th[@t-att-data-name='column.name']" position="attributes">
+            <attribute name="t-att-aria-sort">glassAriaSort(column)</attribute>
+        </xpath>
+    </t>
+
     <!-- Avatars are decorative (the name is the text next to them); an empty alt keeps them out of the audit and the reading order -->
     <t t-name="kakigori_theme.A11yAvatar" t-inherit="mail.Avatar" t-inherit-mode="extension">
         <xpath expr="//img" position="attributes">

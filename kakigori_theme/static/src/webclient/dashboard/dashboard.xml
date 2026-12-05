@@ -117,7 +117,7 @@
                         <p t-if="myDayCalm" class="o_glass_dash_calm">
                             <i class="fa fa-check" aria-hidden="true"/> Nothing due: you are all caught up.
                         </p>
-                        <div t-elif="myDay.length" class="o_glass_dash_grid o_glass_dash_myday" aria-label="My day">
+                        <div t-elif="myDay.length" class="o_glass_dash_grid o_glass_dash_myday" role="group" aria-label="My day">
                             <button t-foreach="myDayShown" t-as="card" t-key="card.key" type="button" class="o_glass_dash_stat"
                                 t-att-data-key="card.key" t-on-click="() => this.openMyDay(card.key)">
                                 <span t-att-class="'o_glass_dash_stat_icon o_glass_tone_' + card.tone"><i t-att-class="'fa ' + card.icon" aria-hidden="true"/></span>

@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, test } from '@odoo/hoot';
+import { after, beforeEach, describe, expect, test } from '@odoo/hoot';
 import { click, edit, fill, press, queryAll, queryAllTexts, queryFirst } from '@odoo/hoot-dom';
 import { Deferred, advanceTime, animationFrame } from '@odoo/hoot-mock';
 
 import { browser } from '@web/core/browser/browser';
 import { assets } from '@web/core/assets';
+import { clearProcessedTemplates, registerTemplate, registerTemplateExtension } from '@web/core/templates';
 import { registry } from '@web/core/registry';
 import { user } from '@web/core/user';
 import { MainComponentsContainer } from '@web/core/main_components_container';
@@ -117,7 +118,20 @@ class GOrder extends models.Model {
 
     _records = [{ id: 1, name: 'Order 1', line_ids: [1, 2, 3], tag_ids: [1, 2, 3] }];
 }
-defineModels([GItem, GLine, GOrder]);
+
+class GBig extends models.Model {
+    _name = 'gbig';
+
+    name = fields.Char();
+    amount = fields.Float();
+
+    _records = Array.from({ length: 500 }, (_, i) => ({ id: i + 1, name: `Row ${i + 1}`, amount: i }));
+
+    _views = {
+        'list,false': `<list editable="bottom" limit="500"><field name="name"/><field name="amount"/></list>`,
+    };
+}
+defineModels([GItem, GLine, GOrder, GBig]);
 
 const ALL_ON = { rec_preview: true, print_preview: true, line_search: true, bookmarks: true, lang_switch: true };
 let company;
@@ -392,6 +406,191 @@ test('list: selection checkboxes get names (BL-065)', async () => {
     expect(boxes[1].getAttribute('aria-label')).toBe('Select record');
 });
 
+// ----------------------------------------------------------------------
+// List accessibility repairs without a per-render effect (kakigori#331): every repair still happens for what is added later
+// ----------------------------------------------------------------------
+
+const EDITABLE = `<list editable="bottom"><field name="name"/><field name="amount"/></list>`;
+const OPTIONAL = `<list><field name="name"/><field name="amount" optional="hide"/></list>`;
+
+function unlabelledSelectors() {
+    return queryAll('.o_list_record_selector input.form-check-input').filter((input) => !input.hasAttribute('aria-label'));
+}
+
+test.tags('kakigori_theme');
+test('list: the selector of a row added later is named (kakigori#331)', async () => {
+    await mountView({ type: 'list', resModel: 'gitem', arch: EDITABLE });
+    await settle();
+    expect(queryAll('.o_list_record_selector input.form-check-input')).toHaveLength(4);
+    await click('.o_list_button_add');
+    await settle();
+    expect('.o_selected_row').toHaveCount(1);
+    expect(queryAll('.o_list_record_selector input.form-check-input').length).toBeGreaterThan(4);
+    expect(unlabelledSelectors()).toHaveLength(0);
+    expect(queryFirst('.o_selected_row .o_list_record_selector input')).toHaveAttribute('aria-label', 'Select record');
+});
+
+test.tags('kakigori_theme');
+test('list: the selectors of the rows of an expanded group are named (kakigori#331)', async () => {
+    await mountView({ type: 'list', resModel: 'gitem', groupBy: ['stage'] });
+    await settle();
+    expect(queryAll('.o_data_row')).toHaveLength(0);
+    await click('.o_group_header:eq(0)');
+    await settle();
+    expect(queryAll('.o_data_row').length).toBeGreaterThan(0);
+    expect(queryAll('.o_data_row .o_list_record_selector input.form-check-input').length).toBeGreaterThan(0);
+    expect(unlabelledSelectors()).toHaveLength(0);
+});
+
+test.tags('kakigori_theme');
+test('list: the icon-only optional columns toggle is named (kakigori#331)', async () => {
+    await mountView({ type: 'list', resModel: 'gitem', arch: OPTIONAL });
+    await settle();
+    expect('.o_optional_columns_dropdown button').toHaveAttribute('aria-label', 'Optional columns');
+});
+
+test.tags('kakigori_theme');
+test('list: a column shown later gets its sort state, a click on it sorts and says so (kakigori#331)', async () => {
+    await mountView({ type: 'list', resModel: 'gitem', arch: OPTIONAL });
+    await settle();
+    expect('thead th[data-name="amount"]').toHaveCount(0);
+    await click('.o_optional_columns_dropdown button');
+    await animationFrame();
+    await click('.o-dropdown--menu .o-checkbox input');
+    await settle();
+    expect('thead th[data-name="amount"]').toHaveCount(1);
+    expect('thead th[data-name="amount"]').toHaveAttribute('aria-sort', 'none');
+    expect('thead th[data-name="name"]').toHaveAttribute('aria-sort', 'none');
+    await click('thead th[data-name="amount"]');
+    await settle();
+    expect('thead th[data-name="amount"]').toHaveAttribute('aria-sort', 'ascending');
+    expect('thead th[data-name="name"]').toHaveAttribute('aria-sort', 'none');
+});
+
+test.tags('kakigori_theme');
+test("list: another module's inherit on the sortable header cell still applies next to aria-sort (kakigori#331)", async () => {
+    const template = `
+        <t t-inherit="web.ListRenderer" t-inherit-mode="extension">
+            <xpath expr="//th[@t-att-data-name='column.name']" position="attributes">
+                <attribute name="data-other-module">1</attribute>
+            </xpath>
+        </t>`;
+    const url = '/web/static/src/other_module_list.xml'; // a web url: the runner only keeps templates of the modules the test depends on
+    after(registerTemplate('other_module.ListAnchor', url, '<t t-name="other_module.ListAnchor"/>'));
+    after(registerTemplateExtension('web.ListRenderer', url, template));
+    clearProcessedTemplates();
+    after(() => clearProcessedTemplates());
+    await mountList();
+    await settle();
+    expect('thead th[data-name="name"]').toHaveAttribute('data-other-module', '1');
+    expect('thead th[data-name="name"]').toHaveAttribute('aria-sort', 'none');
+});
+
+test.tags('kakigori_theme');
+test('form: a field that turns invalid and valid again on a mounted form is described to assistive technology (kakigori#331)', async () => {
+    await mountView({
+        type: 'form',
+        resModel: 'gitem',
+        resId: 1,
+        arch: `<form><field name="name" required="1"/></form>`,
+    });
+    await settle();
+    expect('.o_field_widget[name="name"] input').not.toHaveAttribute('aria-invalid');
+    await contains('.o_field_widget[name="name"] input').edit('', { confirm: 'blur' });
+    await contains('.o_form_button_save').click();
+    await settle();
+    expect('.o_field_widget[name="name"]').toHaveClass('o_field_invalid');
+    expect('.o_field_widget[name="name"] input').toHaveAttribute('aria-invalid', 'true');
+    expect('.o_field_widget[name="name"] input').toHaveAttribute('aria-description', 'This field is required');
+    await contains('.o_field_widget[name="name"] input').edit('Fixed', { confirm: 'blur' });
+    await settle();
+    expect('.o_field_widget[name="name"]').not.toHaveClass('o_field_invalid');
+    expect('.o_field_widget[name="name"] input').not.toHaveAttribute('aria-invalid');
+    expect('.o_field_widget[name="name"] input').not.toHaveAttribute('aria-description');
+});
+
+test.tags('kakigori_theme');
+test('class changes outside of fields do not start a repair pass (kakigori#331)', async () => {
+    await mountList();
+    await settle();
+    // every repair pass ends with the landmark check: a pass that ran is a pass that was woken
+    const original = document.querySelector;
+    let passes = 0;
+    document.querySelector = function (selector) {
+        if (String(selector).includes('o-mail-Discuss')) {
+            passes++;
+        }
+        return original.apply(this, arguments);
+    };
+    after(() => (document.querySelector = original));
+    const row = queryFirst('.o_data_row');
+    for (let i = 0; i < 5; i++) {
+        row.classList.toggle('o_glass_probe');
+        document.body.classList.toggle('o_glass_probe');
+    }
+    await animationFrame();
+    await animationFrame();
+    expect(passes).toBe(0);
+});
+
+test.tags('kakigori_theme');
+test('removing a node or changing text starts no repair pass, only an added element does (kakigori#331)', async () => {
+    await mountList();
+    await settle();
+    const probe = document.createElement('div');
+    document.body.append(probe);
+    await settle(); // the added element is repaired: that pass is not what is measured
+    // every repair pass ends with the landmark check: a pass that ran is a pass that was woken
+    const original = document.querySelector;
+    let passes = 0;
+    document.querySelector = function (selector) {
+        if (String(selector).includes('o-mail-Discuss')) {
+            passes++;
+        }
+        return original.apply(this, arguments);
+    };
+    after(() => (document.querySelector = original));
+    probe.textContent = 'changed'; // a text node is no element: nothing to repair
+    probe.remove(); // a removal leaves nothing to repair
+    await animationFrame();
+    await animationFrame();
+    expect(passes).toBe(0);
+    document.body.append(probe); // control: an added element does start one pass
+    await animationFrame();
+    await animationFrame();
+    expect(passes).toBe(1);
+    probe.remove();
+});
+
+test.tags('kakigori_theme');
+test('list of 500 editable rows: unrelated renders do not scan the list again (kakigori#331)', async () => {
+    // before the fix the per-render effect ran 3 selector scans over the whole list root on each of the 10 renders (30 scans)
+    const original = Element.prototype.querySelectorAll;
+    const REPAIR = /o_list_record_selector|o_column_sortable|o_optional_columns/;
+    let scans = 0;
+    let counting = false;
+    Element.prototype.querySelectorAll = function (selector) {
+        if (counting && this.classList?.contains('o_list_renderer') && REPAIR.test(selector)) {
+            scans++;
+        }
+        return original.apply(this, arguments);
+    };
+    after(() => (Element.prototype.querySelectorAll = original));
+    await mountView({ type: 'list', resModel: 'gbig' });
+    await settle();
+    expect('.o_data_row').toHaveCount(500);
+    expect(unlabelledSelectors()).toHaveLength(0);
+    counting = true;
+    for (let i = 0; i < 10; i++) {
+        await click(`.o_data_row:eq(${i}) .o_list_record_selector input`); // a selection re-renders the list, nothing is added
+        await settle();
+    }
+    counting = false;
+    expect('.o_data_row_selected').toHaveCount(10);
+    expect(scans).toBe(0);
+    expect(unlabelledSelectors()).toHaveLength(0);
+});
+
 test.tags('kakigori_theme');
 test('record preview: when the record leaves the list, focus moves to the list instead of <body> (BL-069)', async () => {
     let filtered = false;
@@ -595,6 +794,86 @@ test('record preview: when the lazy bundle cannot be loaded nothing opens, the l
 });
 
 test.tags('kakigori_theme');
+test('record preview: a second click on the same pill while the bundle loads closes the panel again (kakigori#321)', async () => {
+    await mountList();
+    const lazy = registry.category('lazy_components');
+    const saved = lazy.get('kakigori_theme.RecordPreview');
+    lazy.remove('kakigori_theme.RecordPreview');
+    const loading = new Deferred();
+    patchWithCleanup(assets, { loadBundle: () => loading });
+    await click('.o_data_row:eq(0) .o_glass_preview_pill');
+    await click('.o_data_row:eq(0) .o_glass_preview_pill');
+    lazy.add('kakigori_theme.RecordPreview', saved);
+    loading.resolve();
+    await settle();
+    expect('.o_glass_record_preview').toHaveCount(0);
+    expect('.o_data_row:eq(0) .o_glass_preview_pill').toHaveAttribute('aria-pressed', 'false');
+    // the token is gone: the next click opens the panel
+    await click('.o_data_row:eq(0) .o_glass_preview_pill');
+    await settle();
+    expect('.o_glass_record_preview').toHaveCount(1);
+});
+
+test.tags('kakigori_theme');
+test('record preview: clicking another row while the bundle loads previews the last row only (kakigori#321)', async () => {
+    await mountList();
+    const lazy = registry.category('lazy_components');
+    const saved = lazy.get('kakigori_theme.RecordPreview');
+    lazy.remove('kakigori_theme.RecordPreview');
+    const loading = new Deferred();
+    patchWithCleanup(assets, { loadBundle: () => loading });
+    await click('.o_data_row:eq(0) .o_glass_preview_pill');
+    await click('.o_data_row:eq(1) .o_glass_preview_pill');
+    lazy.add('kakigori_theme.RecordPreview', saved);
+    loading.resolve();
+    await settle();
+    expect('.o_data_row:eq(0) .o_glass_preview_pill').toHaveAttribute('aria-pressed', 'false');
+    expect('.o_data_row:eq(1) .o_glass_preview_pill').toHaveAttribute('aria-pressed', 'true');
+});
+
+test.tags('kakigori_theme');
+test('record preview: a rejected load clears the loading mark, so the next click opens (kakigori#321)', async () => {
+    await mountList();
+    const lazy = registry.category('lazy_components');
+    const saved = lazy.get('kakigori_theme.RecordPreview');
+    lazy.remove('kakigori_theme.RecordPreview');
+    patchWithCleanup(assets, { loadBundle: () => Promise.reject(new Error('offline')) });
+    await click('.o_data_row:eq(0) .o_glass_preview_pill');
+    await settle();
+    expect('.o_notification').toHaveCount(1);
+    expect('.o_data_row:eq(0) .o_glass_preview_pill').toHaveAttribute('aria-pressed', 'false');
+    // back online: one click opens (a stale loading mark would have turned it into a close)
+    lazy.add('kakigori_theme.RecordPreview', saved);
+    await click('.o_data_row:eq(0) .o_glass_preview_pill');
+    await settle();
+    expect('.o_glass_record_preview').toHaveCount(1);
+});
+
+test.tags('kakigori_theme');
+test('record preview: a load of an older row that fails neither warns nor cancels the row asked since (kakigori#321)', async () => {
+    await mountList();
+    const lazy = registry.category('lazy_components');
+    const saved = lazy.get('kakigori_theme.RecordPreview');
+    lazy.remove('kakigori_theme.RecordPreview');
+    const loads = [new Deferred(), new Deferred()]; // one per click: row A, then row B
+    patchWithCleanup(assets, { loadBundle: () => loads.shift() });
+    const [loadA, loadB] = [...loads];
+    await click('.o_data_row:eq(0) .o_glass_preview_pill');
+    await click('.o_data_row:eq(1) .o_glass_preview_pill');
+    loadA.reject(new Error('offline'));
+    await settle();
+    expect('.o_notification').toHaveCount(0);
+    expect('.o_glass_record_preview').toHaveCount(0);
+    lazy.add('kakigori_theme.RecordPreview', saved);
+    loadB.resolve();
+    await settle();
+    expect('.o_notification').toHaveCount(0);
+    expect('.o_glass_record_preview').toHaveCount(1);
+    expect('.o_data_row:eq(0) .o_glass_preview_pill').toHaveAttribute('aria-pressed', 'false');
+    expect('.o_data_row:eq(1) .o_glass_preview_pill').toHaveAttribute('aria-pressed', 'true');
+});
+
+test.tags('kakigori_theme');
 test('print preview: handler leaves everything else to core', async () => {
     const env = getMockEnv();
     expect(glassPrintHandler({ ...REPORT, report_type: 'qweb-html' }, {}, env)).toBe(false);
@@ -762,6 +1041,51 @@ test('bookmarks: add sends only the validated tuple and a short name, remove unl
     await contains('.o_glass_bm_btn').click();
     await contains('.o_glass_bm_row:eq(0) .o_glass_bm_remove').click();
     expect(calls.unlink).toEqual([[1]]);
+});
+
+test.tags('kakigori_theme');
+test('bookmarks: a double click on remove sends one unlink, so no MissingError dialog (kakigori#320)', async () => {
+    mockBookmarks();
+    const release = new Deferred();
+    onRpc('glass.bookmark', 'unlink', async ({ args }) => {
+        calls.unlink.push(args[0]);
+        await release;
+        stored = stored.filter((item) => !args[0].includes(item.id));
+        return true;
+    });
+    const bookmarks = await mountWithCleanup(GlassBookmarks);
+    await contains('.o_glass_bm_btn').click();
+    const remove = queryFirst('.o_glass_bm_row .o_glass_bm_remove');
+    click(remove);
+    click(remove);
+    await animationFrame();
+    expect(calls.unlink).toEqual([[1]]);
+    expect(bookmarks.state.busy).toBe(true);
+    release.resolve();
+    await settle();
+    expect(calls.unlink).toEqual([[1]]);
+    expect(bookmarks.state.busy).toBe(false);
+});
+
+test.tags('kakigori_theme');
+test('bookmarks: a failing remove resets the busy flag so the next click works (kakigori#320)', async () => {
+    mockBookmarks();
+    let fail = true;
+    onRpc('glass.bookmark', 'unlink', ({ args }) => {
+        calls.unlink.push(args[0]);
+        if (fail) {
+            throw new Error('boom');
+        }
+        stored = stored.filter((item) => !args[0].includes(item.id));
+        return true;
+    });
+    const bookmarks = await mountWithCleanup(GlassBookmarks);
+    await expect(bookmarks.remove(stored[0])).rejects.toThrow();
+    expect(bookmarks.state.busy).toBe(false);
+    fail = false;
+    await bookmarks.remove(stored[0]);
+    expect(calls.unlink).toEqual([[1], [1]]);
+    expect(bookmarks.state.busy).toBe(false);
 });
 
 test.tags('kakigori_theme');

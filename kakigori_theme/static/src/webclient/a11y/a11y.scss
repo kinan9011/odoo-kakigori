@@ -85,7 +85,7 @@
         background-color: transparent !important; // documented: core sets bg / btn utilities with !important
         color: var(--acc);
     }
-    // BL-071: the sorted column header (aria-sort is set by a11y.js) is accent text and heavier
+    // BL-071: the sorted column header (aria-sort is set by a11y.xml) is accent text and heavier
     .o_list_table thead th[aria-sort="ascending"],
     .o_list_table thead th[aria-sort="descending"] {
         color: var(--acc);

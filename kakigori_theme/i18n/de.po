@@ -1044,40 +1044,37 @@ msgstr "Glas-Kapsel"
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good afternoon"
 msgstr "Guten Tag"
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
-#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good afternoon, %s"
 msgstr "Guten Tag, %s"
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good evening"
 msgstr "Guten Abend"
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
-#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good evening, %s"
 msgstr "Guten Abend, %s"
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good morning"
 msgstr "Guten Morgen"
 
 #. module: kakigori_theme
 #. odoo-javascript
-#: code:addons/kakigori_theme/static/src/webclient/dashboard/dashboard.js:0
-#: code:addons/kakigori_theme/static/src/webclient/shell/patches.js:0
+#: code:addons/kakigori_theme/static/src/webclient/shell/utils.js:0
 msgid "Good morning, %s"
 msgstr "Guten Morgen, %s"
 

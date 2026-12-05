@@ -27,10 +27,10 @@ import { GlassAppStrip, GlassMenuPanel } from './shell';
 import {
     appHue,
     applySidebarType,
-    dayPart,
     filterLauncher,
     glassIconSrc,
     glassMenuLayout,
+    greetingText,
     readSidebarType,
     rovingFocus,
     shellState,
@@ -261,13 +261,7 @@ patch(NavBar.prototype, {
     },
 
     get launcherGreeting() {
-        const name = (user.name || '').trim().split(/\s+/)[0] || '';
-        const hour = DateTime.now().hour;
-        const part = dayPart(hour);
-        if (part === 'morning') {
-            return _t('Good morning, %s', name);
-        }
-        return part === 'afternoon' ? _t('Good afternoon, %s', name) : _t('Good evening, %s', name);
+        return greetingText(user.name, DateTime.now().hour);
     },
 
     launcherHue(item) {

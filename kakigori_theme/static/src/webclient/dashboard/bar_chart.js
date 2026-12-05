@@ -1,22 +1,21 @@
 import { Component, onMounted, onWillUnmount, useRef, useState } from '@odoo/owl';
 
+import { formatDate } from '@web/core/l10n/dates';
 import { _t } from '@web/core/l10n/translation';
 
 export const CHART_WIDTH = 400;
 export const CHART_HEIGHT = 200;
-const { DateTime } = luxon;
+const { DateTime, Settings } = luxon;
 export const MIN_WIDTH = 240;
 export const MAX_BAR = 24; // BL-088: the spec bar, not the 44px of the fixed 400px picture
 const LABEL_ROOM = 18; // room under the bars for the week label
 const VALUE_ROOM = 16; // room above the tallest bar for its value
 
-/** Compact value above a bar: 6200 -> "6.2k". */
+/** Compact value above a bar in the language of the user: 6200 -> "6.2K" (en), "6200" (de: no thousands suffix). */
 export function compactValue(value) {
     const number = Number(value) || 0;
-    if (Math.abs(number) >= 1000) {
-        return `${Math.round(number / 100) / 10}k`;
-    }
-    return String(Math.round(number));
+    const options = { notation: 'compact', maximumFractionDigits: Math.abs(number) >= 1000 ? 1 : 0 };
+    return new Intl.NumberFormat(Settings.defaultLocale || undefined, options).format(number);
 }
 
 /** "Nov 9" from the week start the server sends (an ISO day), else the week number. */
@@ -118,10 +117,6 @@ export class GlassBarChart extends Component {
     /** Row header of the data table: the week number, with the week start date when the server sent one. */
     rowLabel(bar) {
         const start = this.props.bars[bar.key]?.start;
-        return /^\d{4}-\d{2}-\d{2}$/.test(start) ? `${bar.label} (${start})` : bar.label;
-    }
-
-    barTitle(bar) {
-        return `${bar.label}: ${this.rowValue(bar)}`;
+        return /^\d{4}-\d{2}-\d{2}$/.test(start) ? `${bar.label} (${formatDate(DateTime.fromISO(start))})` : bar.label;
     }
 }
